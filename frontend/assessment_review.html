@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 评估审核</title>
+    <!-- 引入外部CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    
+    <!-- 引入自定义CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- 引入Chart.js图表库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/ui.js" defer></script>
+    <style>
+        .assessment-review-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* 待审核列表样式 */
+        .pending-assessments {
+            padding: 3rem 0;
+            background-color: #f9f9f9;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #003366;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background-color: #d61f27;
+        }
+        
+        .assessment-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .assessment-table th,
+        .assessment-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .assessment-table th {
+            background-color: #003366;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .assessment-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .status-submitted {
+            background-color: #ffc107;
+            color: #856404;
+        }
+        
+        .status-approved {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .status-rejected {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary,
+        .btn-danger {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background-color: #003366;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #005099;
+        }
+        
+        .btn-danger {
+            background-color: #d61f27;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #b71c1c;
+        }
+        
+        /* 评估详情模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #003366;
+        }
+        
+        .close-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            background: none;
+            border: none;
+        }
+        
+        .close-btn:hover {
+            color: #000;
+        }
+        
+        /* 评估详情内容 */
+        .assessment-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        
+        .detail-section {
+            background-color: #f9f9f9;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #003366;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+            color: #003366;
+        }
+        
+        .dimension-scores {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .dimension-score-item {
+            background-color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        .dimension-score-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #003366;
+        }
+        
+        .dimension-score-name {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+        
+        /* 问题与答案列表 */
+        .questions-list {
+            margin-top: 1rem;
+        }
+        
+        .question-item {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .question-content {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #003366;
+        }
+        
+        .question-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .answer-content {
+            padding: 1rem;
+            background-color: #f0f7ff;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+        }
+        
+        /* 媒体文件列表 */
+        .media-files {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .media-file-item {
+            background-color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .media-icon {
+            font-size: 2rem;
+            color: #003366;
+        }
+        
+        .media-info {
+            flex: 1;
+        }
+        
+        .media-name {
+            font-weight: bold;
+            margin-bottom: 0.2rem;
+        }
+        
+        .media-size {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        /* 审核操作表单 */
+        .review-form {
+            margin-top: 2rem;
+            padding: 2rem;
+            background-color: #f0f7ff;
+            border-radius: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #003366;
+        }
+        
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+        
+        /* 审核历史 */
+        .review-history {
+            margin-top: 2rem;
+        }
+        
+        .history-item {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .history-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .history-comments {
+            padding: 1rem;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            border-left: 3px solid #003366;
+        }
+        
+        /* 分页控件 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+            gap: 0.5rem;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            background-color: white;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .page-btn:hover:not(:disabled) {
+            background-color: #003366;
+            color: white;
+            border-color: #003366;
+        }
+        
+        .page-btn.active {
+            background-color: #003366;
+            color: white;
+            border-color: #003366;
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="assessment-review-container">
+        <!-- 导航栏 -->
+        <header class="header">
+            <div class="container-fluid">
+                <nav class="navbar navbar-expand-lg navbar-dark">
+                    <!-- 平台Logo -->
+                    <a href="index.html" class="navbar-brand">
+                        <i class="fas fa-shield-alt"></i>
+                        领导力评估平台
+                    </a>
+                    
+                    <button class="navbar-toggler" type="button" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    
+                    <!-- 主导航菜单 -->
+                    <div class="navbar-menu collapse navbar-collapse">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a href="index.html" class="nav-link" data-module="home"><i class="fas fa-home"></i> 首页</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" id="assessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="assessment">
+                                    <i class="fas fa-shield-alt"></i> 评估中心
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="assessmentDropdown">
+                                    <li><a href="assessment.html" class="dropdown-item" data-module="assessment"><i class="fas fa-shield-alt"></i> 领导力评估</a></li>
+                                    <li><a href="reports.html" class="dropdown-item" data-module="reports"><i class="fas fa-file-alt"></i> 评估报告</a></li>
+                                    <li><a href="assessment_review.html" class="dropdown-item active" data-module="assessment"><i class="fas fa-search"></i> 评估审核</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" id="trainingDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="resources">
+                                    <i class="fas fa-shield-alt"></i> 学习训练
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="trainingDropdown">
+                                    <li><a href="cases.html" class="dropdown-item" data-module="cases"><i class="fas fa-folder-open"></i> 通用案例库</a></li>
+                                    <li><a href="ai_case_generator.html" class="dropdown-item" data-module="ai"><i class="fas fa-magic"></i> AI定制化案例生成器</a></li>
+                                    <li><a href="leadership_model.html" class="dropdown-item" data-module="resources"><i class="fas fa-graduation-cap"></i> 学习资源</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="ai_chat.html" class="nav-link" data-module="ai"><i class="fas fa-robot"></i> AI助手</a>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 用户信息与登录状态 -->
+                    <div id="user-nav" class="navbar-user">
+                        <!-- 由nav.js动态生成 -->
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <!-- 待审核评估列表 -->
+        <section class="pending-assessments">
+            <div class="container">
+                <h2 class="section-title">待审核评估</h2>
+                <div class="content">
+                    <table class="assessment-table">
+                        <thead>
+                            <tr>
+                                <th>评估ID</th>
+                                <th>学员姓名</th>
+                                <th>开始时间</th>
+                                <th>结束时间</th>
+                                <th>总分</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pending-assessments-list">
+                            <!-- 待审核评估数据将通过JavaScript动态填充 -->
+                        </tbody>
+                    </table>
+                    <div class="pagination" id="pagination">
+                        <!-- 分页控件将通过JavaScript动态填充 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 已完成审核列表 -->
+        <section class="completed-reviews">
+            <div class="container">
+                <h2 class="section-title">已完成审核</h2>
+                <div class="content">
+                    <table class="assessment-table">
+                        <thead>
+                            <tr>
+                                <th>评估ID</th>
+                                <th>学员姓名</th>
+                                <th>审核时间</th>
+                                <th>审核员</th>
+                                <th>总分</th>
+                                <th>审核结果</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="completed-assessments-list">
+                            <!-- 已完成审核数据将通过JavaScript动态填充 -->
+                        </tbody>
+                    </table>
+                    <div class="pagination" id="completed-pagination">
+                        <!-- 分页控件将通过JavaScript动态填充 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 评估详情模态框 -->
+        <div id="assessment-detail-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">评估详情 - ID: <span id="modal-assessment-id">0</span></h3>
+                    <button class="close-btn" onclick="closeModal()">&times;</button>
+                </div>
+                
+                <div class="assessment-details">
+                    <!-- 学员信息 -->
+                    <div class="detail-section">
+                        <div class="section-header">
+                            <i class="fas fa-user"></i>
+                            <h4>学员信息</h4>
+                        </div>
+                        <div class="user-info">
+                            <p><strong>姓名:</strong> <span id="student-name">张三</span></p>
+                            <p><strong>部门:</strong> <span id="student-department">政治工作部</span></p>
+                            <p><strong>职位:</strong> <span id="student-position">干事</span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- 评估基本信息 -->
+                    <div class="detail-section">
+                        <div class="section-header">
+                            <i class="fas fa-file-alt"></i>
+                            <h4>评估基本信息</h4>
+                        </div>
+                        <div class="assessment-info">
+                            <p><strong>开始时间:</strong> <span id="assessment-start-time">2023-05-01 09:00:00</span></p>
+                            <p><strong>结束时间:</strong> <span id="assessment-end-time">2023-05-01 10:30:00</span></p>
+                            <p><strong>总分:</strong> <span id="assessment-total-score">85</span></p>
+                            <p><strong>当前状态:</strong> <span id="assessment-status">已提交</span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- 维度得分 -->
+                    <div class="detail-section">
+                        <div class="section-header">
+                            <i class="fas fa-chart-radar"></i>
+                            <h4>维度得分</h4>
+                        </div>
+                        <div class="dimension-scores" id="dimension-scores">
+                            <!-- 维度得分将通过JavaScript动态填充 -->
+                        </div>
+                    </div>
+                    
+                    <!-- AI分析结果 -->
+                    <div class="detail-section">
+                        <div class="section-header">
+                            <i class="fas fa-robot"></i>
+                            <h4>AI分析结果</h4>
+                        </div>
+                        <div class="ai-analysis" id="ai-analysis">
+                            <!-- AI分析结果将通过JavaScript动态填充 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 问题与答案 -->
+                    <div class="detail-section">
+                        <div class="section-header">
+                            <i class="fas fa-question-circle"></i>
+                            <h4>问题与答案</h4>
+                        </div>
+                        <div class="questions-list" id="questions-list">
+                            <!-- 问题与答案将通过JavaScript动态填充 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 媒体文件 -->
+                    <div class="detail-section">
+                        <div class="section-header">
+                            <i class="fas fa-file-upload"></i>
+                            <h4>上传材料</h4>
+                        </div>
+                        <div class="media-files" id="media-files">
+                            <!-- 媒体文件将通过JavaScript动态填充 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 审核历史 -->
+                    <div class="review-history" id="review-history">
+                        <h4>审核历史</h4>
+                        <!-- 审核历史将通过JavaScript动态填充 -->
+                    </div>
+                    
+                    <!-- 审核操作 -->
+                    <div class="review-form" id="review-form">
+                        <h4>审核操作</h4>
+                        <div class="form-group">
+                            <label class="form-label" for="review-status">审核结果:</label>
+                            <select class="form-select" id="review-status">
+                                <option value="approved">通过</option>
+                                <option value="rejected">驳回</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="review-comments">评语:</label>
+                            <textarea class="form-textarea" id="review-comments" placeholder="请输入审核评语..."></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn-danger" onclick="closeModal()">取消</button>
+                            <button class="btn-primary" id="submit-review-btn">提交审核</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-info">
+                        <p>© 2023 领导力评估平台 版权所有</p>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#">使用帮助</a>
+                        <a href="#">隐私政策</a>
+                        <a href="#">联系我们</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载待审核评估列表
+            loadPendingAssessments();
+            // 加载已完成审核列表
+            loadCompletedAssessments();
+        });
+        
+        // 加载待审核评估列表
+        function loadPendingAssessments() {
+            // 这里应该是实际的API调用
+            // 模拟数据
+            const pendingAssessments = [
+                { id: 1, user_name: '张三', start_time: '2023-05-01 09:00:00', end_time: '2023-05-01 10:30:00', total_score: 85, status: 'submitted' },
+                { id: 2, user_name: '李四', start_time: '2023-05-01 13:00:00', end_time: '2023-05-01 14:15:00', total_score: 78, status: 'submitted' },
+                { id: 3, user_name: '王五', start_time: '2023-05-02 08:30:00', end_time: '2023-05-02 09:45:00', total_score: 92, status: 'submitted' }
+            ];
+            
+            const tableBody = document.getElementById('pending-assessments-list');
+            tableBody.innerHTML = '';
+            
+            pendingAssessments.forEach(assessment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${assessment.id}</td>
+                    <td>${assessment.user_name}</td>
+                    <td>${assessment.start_time}</td>
+                    <td>${assessment.end_time}</td>
+                    <td>${assessment.total_score}</td>
+                    <td><span class="status-badge status-${assessment.status}">${getStatusText(assessment.status)}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-primary" onclick="viewAssessmentDetail(${assessment.id})">查看详情</button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // 加载已完成审核列表
+        function loadCompletedAssessments() {
+            // 这里应该是实际的API调用
+            // 模拟数据
+            const completedAssessments = [
+                { id: 4, user_name: '赵六', review_time: '2023-04-30 15:30:00', reviewer: '管理员', total_score: 88, status: 'approved' },
+                { id: 5, user_name: '钱七', review_time: '2023-04-30 16:15:00', reviewer: '管理员', total_score: 72, status: 'rejected' }
+            ];
+            
+            const tableBody = document.getElementById('completed-assessments-list');
+            tableBody.innerHTML = '';
+            
+            completedAssessments.forEach(assessment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${assessment.id}</td>
+                    <td>${assessment.user_name}</td>
+                    <td>${assessment.review_time}</td>
+                    <td>${assessment.reviewer}</td>
+                    <td>${assessment.total_score}</td>
+                    <td><span class="status-badge status-${assessment.status}">${getStatusText(assessment.status)}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-primary" onclick="viewAssessmentDetail(${assessment.id})">查看详情</button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // 获取状态文本
+        function getStatusText(status) {
+            const statusMap = {
+                'submitted': '待审核',
+                'approved': '已通过',
+                'rejected': '已驳回'
+            };
+            return statusMap[status] || status;
+        }
+        
+        // 查看评估详情
+        function viewAssessmentDetail(assessmentId) {
+            // 这里应该是实际的API调用
+            // 模拟数据
+            const assessmentData = {
+                id: assessmentId,
+                user_name: '张三',
+                department: '政治工作部',
+                position: '干事',
+                start_time: '2023-05-01 09:00:00',
+                end_time: '2023-05-01 10:30:00',
+                total_score: 85,
+                status: 'submitted',
+                dimensions: [
+                    { id: 1, name: '前瞻力', score: 8 },
+                    { id: 2, name: '感召力', score: 9 },
+                    { id: 3, name: '影响力', score: 8 },
+                    { id: 4, name: '决断力', score: 9 },
+                    { id: 5, name: '控制力', score: 9 }
+                ],
+                ai_analysis: '根据学员的评估结果和上传材料，该学员在感召力和决断力方面表现优异，能够有效地影响和激励团队成员。在控制力方面也表现出色，能够很好地掌控局面。前瞻力和影响力方面还有提升空间，建议参加相关的培训课程以进一步发展这些能力。',
+                questions: [
+                    {
+                        id: 1,
+                        content: '您如何制定团队的长期发展规划？',
+                        dimension: '前瞻力',
+                        difficulty: 'medium',
+                        answer: '我会定期与团队成员沟通，了解市场趋势和团队能力，然后制定3-5年的发展规划，并分解为每年的具体目标。'
+                    },
+                    {
+                        id: 2,
+                        content: '当团队成员之间发生冲突时，您通常如何处理？',
+                        dimension: '感召力',
+                        difficulty: 'medium',
+                        answer: '我会先倾听双方的意见，了解冲突的根源，然后引导双方换位思考，寻找共同利益点，最终达成共识。'
+                    }
+                ],
+                media_files: [
+                    {
+                        id: 1,
+                        name: '团队建设活动照片.jpg',
+                        type: 'image/jpeg',
+                        size: '2.5MB'
+                    },
+                    {
+                        id: 2,
+                        name: '项目计划书.docx',
+                        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                        size: '1.8MB'
+                    }
+                ],
+                review_history: [
+                    // 这里可以添加历史审核记录
+                ]
+            };
+            
+            // 填充模态框数据
+            document.getElementById('modal-assessment-id').textContent = assessmentData.id;
+            document.getElementById('student-name').textContent = assessmentData.user_name;
+            document.getElementById('student-department').textContent = assessmentData.department;
+            document.getElementById('student-position').textContent = assessmentData.position;
+            document.getElementById('assessment-start-time').textContent = assessmentData.start_time;
+            document.getElementById('assessment-end-time').textContent = assessmentData.end_time;
+            document.getElementById('assessment-total-score').textContent = assessmentData.total_score;
+            document.getElementById('assessment-status').textContent = getStatusText(assessmentData.status);
+            
+            // 填充维度得分
+            const dimensionScoresContainer = document.getElementById('dimension-scores');
+            dimensionScoresContainer.innerHTML = '';
+            assessmentData.dimensions.forEach(dimension => {
+                const dimensionItem = document.createElement('div');
+                dimensionItem.className = 'dimension-score-item';
+                dimensionItem.innerHTML = `
+                    <div class="dimension-score-value">${dimension.score}</div>
+                    <div class="dimension-score-name">${dimension.name}</div>
+                `;
+                dimensionScoresContainer.appendChild(dimensionItem);
+            });
+            
+            // 填充AI分析结果
+            document.getElementById('ai-analysis').textContent = assessmentData.ai_analysis;
+            
+            // 填充问题与答案
+            const questionsListContainer = document.getElementById('questions-list');
+            questionsListContainer.innerHTML = '';
+            assessmentData.questions.forEach(question => {
+                const questionItem = document.createElement('div');
+                questionItem.className = 'question-item';
+                questionItem.innerHTML = `
+                    <div class="question-content">${question.content}</div>
+                    <div class="question-meta">
+                        <span>维度: ${question.dimension}</span>
+                        <span>难度: ${getDifficultyText(question.difficulty)}</span>
+                    </div>
+                    <div class="answer-content">
+                        <strong>答案:</strong> ${question.answer}
+                    </div>
+                `;
+                questionsListContainer.appendChild(questionItem);
+            });
+            
+            // 填充媒体文件
+            const mediaFilesContainer = document.getElementById('media-files');
+            mediaFilesContainer.innerHTML = '';
+            assessmentData.media_files.forEach(file => {
+                const mediaItem = document.createElement('div');
+                mediaItem.className = 'media-file-item';
+                const fileIcon = getFileIcon(file.type);
+                mediaItem.innerHTML = `
+                    <div class="media-icon">${fileIcon}</div>
+                    <div class="media-info">
+                        <div class="media-name">${file.name}</div>
+                        <div class="media-size">${file.size}</div>
+                    </div>
+                    <button class="btn-primary" onclick="downloadMediaFile(${file.id})"><i class="fas fa-download"></i></button>
+                `;
+                mediaFilesContainer.appendChild(mediaItem);
+            });
+            
+            // 填充审核历史
+            const reviewHistoryContainer = document.getElementById('review-history');
+            if (assessmentData.review_history && assessmentData.review_history.length > 0) {
+                let historyHTML = '<div class="history-list">';
+                assessmentData.review_history.forEach(history => {
+                    historyHTML += `
+                        <div class="history-item">
+                            <div class="history-meta">
+                                <span>审核员: ${history.reviewer}</span>
+                                <span>${history.review_time}</span>
+                            </div>
+                            <div class="history-comments">
+                                <strong>审核结果: ${getStatusText(history.status)}</strong>
+                                <p>${history.comments}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                historyHTML += '</div>';
+                reviewHistoryContainer.innerHTML = `<h4>审核历史</h4>${historyHTML}`;
+            } else {
+                reviewHistoryContainer.innerHTML = '<h4>审核历史</h4><p>暂无审核记录</p>';
+            }
+            
+            // 显示审核表单（如果状态为待审核）
+            const reviewForm = document.getElementById('review-form');
+            if (assessmentData.status === 'submitted') {
+                reviewForm.style.display = 'block';
+                // 设置提交审核按钮的点击事件
+                document.getElementById('submit-review-btn').onclick = function() {
+                    submitReview(assessmentData.id);
+                };
+            } else {
+                reviewForm.style.display = 'none';
+            }
+            
+            // 显示模态框
+            document.getElementById('assessment-detail-modal').style.display = 'block';
+        }
+        
+        // 获取难度文本
+        function getDifficultyText(difficulty) {
+            const difficultyMap = {
+                'easy': '初级',
+                'medium': '中级',
+                'hard': '高级'
+            };
+            return difficultyMap[difficulty] || difficulty;
+        }
+        
+        // 获取文件图标
+        function getFileIcon(fileType) {
+            if (fileType.includes('image/')) {
+                return '<i class="fas fa-image"></i>';
+            } else if (fileType.includes('word')) {
+                return '<i class="fas fa-file-word"></i>';
+            } else if (fileType.includes('excel')) {
+                return '<i class="fas fa-file-excel"></i>';
+            } else if (fileType.includes('pdf')) {
+                return '<i class="fas fa-file-pdf"></i>';
+            } else if (fileType.includes('audio/')) {
+                return '<i class="fas fa-file-audio"></i>';
+            } else if (fileType.includes('video/')) {
+                return '<i class="fas fa-file-video"></i>';
+            } else {
+                return '<i class="fas fa-file"></i>';
+            }
+        }
+        
+        // 下载媒体文件
+        function downloadMediaFile(fileId) {
+            // 这里应该是实际的文件下载逻辑
+            alert(`下载文件ID: ${fileId}`);
+        }
+        
+        // 提交审核
+        function submitReview(assessmentId) {
+            const status = document.getElementById('review-status').value;
+            const comments = document.getElementById('review-comments').value;
+            
+            // 这里应该是实际的API调用
+            // 模拟提交成功
+            alert(`审核已提交: ${getStatusText(status)}`);
+            
+            // 关闭模态框
+            closeModal();
+            
+            // 重新加载列表
+            loadPendingAssessments();
+            loadCompletedAssessments();
+        }
+        
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('assessment-detail-modal').style.display = 'none';
+        }
+        
+        // 点击模态框外部关闭模态框
+        window.onclick = function(event) {
+            const modal = document.getElementById('assessment-detail-modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+    <!-- 引入外部JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 引入自定义JS -->
+    <script src="js/nav.js"></script>
+    
+    <!-- 页面初始化脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化导航栏管理器
+            NavManager.init();
+        });
+    </script>
+</body>
+</html>

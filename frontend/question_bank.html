@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 题库管理</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js 图表库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/ui.js" defer></script>
+    <style>
+        .question-bank-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* 题库概览 */
+        .question-overview {
+            padding: 3rem 0;
+            background-color: #f9f9f9;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #003366;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background-color: #d61f27;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            color: #003366;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        /* 题目列表 */
+        .question-list-section {
+            padding: 3rem 0;
+            background-color: white;
+        }
+        
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .filter-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .search-input,
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .search-input {
+            width: 250px;
+        }
+        
+        .btn-primary,
+        .btn-success {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background-color: #003366;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #005099;
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+        }
+        
+        .question-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .question-table th,
+        .question-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .question-table th {
+            background-color: #003366;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .question-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .difficulty-easy {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .difficulty-medium {
+            background-color: #ffc107;
+            color: #856404;
+        }
+        
+        .difficulty-hard {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-edit,
+        .btn-delete,
+        .btn-preview {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .btn-edit {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background-color: #0056b3;
+        }
+        
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background-color: #c82333;
+        }
+        
+        .btn-preview {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-preview:hover {
+            background-color: #5a6268;
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #003366;
+        }
+        
+        .close-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            background: none;
+            border: none;
+        }
+        
+        .close-btn:hover {
+            color: #000;
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #003366;
+        }
+        
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .btn-cancel {
+            padding: 0.7rem 1.5rem;
+            border: 1px solid #ddd;
+            background-color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .btn-cancel:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* 选项管理 */
+        .options-container {
+            margin-top: 1rem;
+        }
+        
+        .option-item {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+        }
+        
+        .option-input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .btn-remove-option {
+            padding: 0.5rem 1rem;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-remove-option:hover {
+            background-color: #c82333;
+        }
+        
+        .btn-add-option {
+            padding: 0.5rem 1rem;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-add-option:hover {
+            background-color: #218838;
+        }
+        
+        /* 分页控件 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+            gap: 0.5rem;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            background-color: white;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .page-btn:hover:not(:disabled) {
+            background-color: #003366;
+            color: white;
+            border-color: #003366;
+        }
+        
+        .page-btn.active {
+            background-color: #003366;
+            color: white;
+            border-color: #003366;
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="question-bank-container">
+        <!-- 导航栏 -->
+        <header class="header">
+            <div class="container-fluid">
+                <nav class="navbar navbar-expand-lg navbar-dark">
+                    <!-- 平台Logo -->
+                    <a href="index.html" class="navbar-brand">
+                        <i class="fas fa-shield-alt"></i>
+                        领导力评估平台
+                    </a>
+                    
+                    <button class="navbar-toggler" type="button" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    
+                    <!-- 主导航菜单 -->
+                    <div class="navbar-menu collapse navbar-collapse">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a href="index.html" class="nav-link" data-module="home"><i class="fas fa-home"></i> 首页</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" id="assessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="assessment">
+                                    <i class="fas fa-shield-alt"></i> 评估中心
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="assessmentDropdown">
+                                    <li><a href="assessment.html" class="dropdown-item" data-module="assessment"><i class="fas fa-shield-alt"></i> 领导力评估</a></li>
+                                    <li><a href="reports.html" class="dropdown-item" data-module="reports"><i class="fas fa-file-alt"></i> 评估报告</a></li>
+                                    <li><a href="assessment_review.html" class="dropdown-item" data-module="assessment"><i class="fas fa-search"></i> 评估审核</a></li>
+                                    <li><a href="question_bank.html" class="dropdown-item active" data-module="admin"><i class="fas fa-question-circle"></i> 题库管理</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" id="trainingDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="resources">
+                                    <i class="fas fa-shield-alt"></i> 学习训练
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="trainingDropdown">
+                                    <li><a href="cases.html" class="dropdown-item" data-module="cases"><i class="fas fa-folder-open"></i> 通用案例库</a></li>
+                                    <li><a href="ai_case_generator.html" class="dropdown-item" data-module="ai"><i class="fas fa-magic"></i> AI定制化案例生成器</a></li>
+                                    <li><a href="leadership_model.html" class="dropdown-item" data-module="resources"><i class="fas fa-graduation-cap"></i> 学习资源</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="ai_chat.html" class="nav-link" data-module="ai"><i class="fas fa-robot"></i> AI助手</a>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 用户信息与登录状态 -->
+                    <div id="user-nav" class="navbar-user">
+                        <!-- 由nav.js动态生成 -->
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <!-- 题库概览 -->
+        <section class="question-overview">
+            <div class="container">
+                <h2 class="section-title">题库概览</h2>
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-question-circle"></i></div>
+                        <div class="stat-number">120</div>
+                        <div class="stat-label">题目总数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
+                        <div class="stat-number">5</div>
+                        <div class="stat-label">评估维度</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-file-export"></i></div>
+                        <div class="stat-number">3</div>
+                        <div class="stat-label">题目版本</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                        <div class="stat-number">15</div>
+                        <div class="stat-label">本月新增</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 题目列表 -->
+        <section class="question-list-section">
+            <div class="container">
+                <div class="list-header">
+                    <div class="filter-controls">
+                        <input type="text" id="search-input" class="search-input" placeholder="搜索题目内容...">
+                        <select id="dimension-filter" class="filter-select">
+                            <option value="">所有维度</option>
+                            <option value="1">前瞻力</option>
+                            <option value="2">感召力</option>
+                            <option value="3">影响力</option>
+                            <option value="4">决断力</option>
+                            <option value="5">控制力</option>
+                        </select>
+                        <select id="difficulty-filter" class="filter-select">
+                            <option value="">所有难度</option>
+                            <option value="easy">初级</option>
+                            <option value="medium">中级</option>
+                            <option value="hard">高级</option>
+                        </select>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn-success" id="export-btn">
+                            <i class="fas fa-file-export"></i>
+                            导出题库
+                        </button>
+                        <button class="btn-primary" id="add-question-btn">
+                            <i class="fas fa-plus"></i>
+                            添加题目
+                        </button>
+                    </div>
+                </div>
+                
+                <table class="question-table">
+                    <thead>
+                        <tr>
+                            <th>题目ID</th>
+                            <th>题目内容</th>
+                            <th>维度</th>
+                            <th>难度</th>
+                            <th>版本</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="questions-list">
+                        <!-- 题目数据将通过JavaScript动态填充 -->
+                    </tbody>
+                </table>
+                
+                <div class="pagination" id="pagination">
+                    <!-- 分页控件将通过JavaScript动态填充 -->
+                    <button class="page-btn" id="prev-page" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="page-btn active" data-page="1">1</button>
+                    <button class="page-btn" data-page="2">2</button>
+                    <button class="page-btn" data-page="3">3</button>
+                    <button class="page-btn" id="next-page">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 添加/编辑题目模态框 -->
+        <div id="question-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="modal-title">添加题目</h3>
+                    <button class="close-btn" onclick="closeQuestionModal()">&times;</button>
+                </div>
+                
+                <form id="question-form">
+                    <input type="hidden" id="question-id">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="question-content">题目内容:</label>
+                        <textarea class="form-textarea" id="question-content" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="question-type">题目类型:</label>
+                        <select class="form-select" id="question-type">
+                            <option value="single_choice">单选题</option>
+                            <option value="multiple_choice">多选题</option>
+                            <option value="text">简答题</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="dimension-id">评估维度:</label>
+                        <select class="form-select" id="dimension-id" required>
+                            <option value="1">前瞻力</option>
+                            <option value="2">感召力</option>
+                            <option value="3">影响力</option>
+                            <option value="4">决断力</option>
+                            <option value="5">控制力</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="difficulty">难度:</label>
+                        <select class="form-select" id="difficulty">
+                            <option value="easy">初级</option>
+                            <option value="medium">中级</option>
+                            <option value="hard">高级</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">选项:</label>
+                        <div class="options-container" id="options-container">
+                            <div class="option-item">
+                                <input type="text" class="option-input" placeholder="选项内容">
+                                <button type="button" class="btn-remove-option">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            <div class="option-item">
+                                <input type="text" class="option-input" placeholder="选项内容">
+                                <button type="button" class="btn-remove-option">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add-option" id="add-option-btn">
+                            <i class="fas fa-plus"></i>
+                            添加选项
+                        </button>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="closeQuestionModal()">取消</button>
+                        <button type="submit" class="btn-primary">保存题目</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 确认删除模态框 -->
+        <div id="delete-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">确认删除</h3>
+                    <button class="close-btn" onclick="closeDeleteModal()">&times;</button>
+                </div>
+                
+                <div class="modal-body">
+                    <p>确定要删除这个题目吗？此操作不可撤销。</p>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn-cancel" onclick="closeDeleteModal()">取消</button>
+                    <button class="btn-danger" id="confirm-delete-btn">删除</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 题目预览模态框 -->
+        <div id="preview-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">题目预览</h3>
+                    <button class="close-btn" onclick="closePreviewModal()">&times;</button>
+                </div>
+                
+                <div class="modal-body" id="preview-content">
+                    <!-- 题目预览内容将通过JavaScript动态填充 -->
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn-primary" onclick="closePreviewModal()">关闭</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-info">
+                        <p>© 2023 领导力评估平台 版权所有</p>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#">使用帮助</a>
+                        <a href="#">隐私政策</a>
+                        <a href="#">联系我们</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载题目列表
+            loadQuestions();
+            
+            // 添加题目按钮点击事件
+            document.getElementById('add-question-btn').addEventListener('click', openAddQuestionModal);
+            
+            // 导出按钮点击事件
+            document.getElementById('export-btn').addEventListener('click', exportQuestions);
+            
+            // 搜索和筛选事件
+            document.getElementById('search-input').addEventListener('input', loadQuestions);
+            document.getElementById('dimension-filter').addEventListener('change', loadQuestions);
+            document.getElementById('difficulty-filter').addEventListener('change', loadQuestions);
+            
+            // 分页按钮事件
+            document.querySelectorAll('.page-btn[data-page]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    goToPage(parseInt(this.getAttribute('data-page')));
+                });
+            });
+            document.getElementById('prev-page').addEventListener('click', goToPrevPage);
+            document.getElementById('next-page').addEventListener('click', goToNextPage);
+            
+            // 题目表单提交事件
+            document.getElementById('question-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveQuestion();
+            });
+            
+            // 添加选项按钮点击事件
+            document.getElementById('add-option-btn').addEventListener('click', addOption);
+            
+            // 确认删除按钮点击事件
+            document.getElementById('confirm-delete-btn').addEventListener('click', confirmDeleteQuestion);
+        });
+        
+        // 加载题目列表
+        function loadQuestions() {
+            // 获取搜索和筛选条件
+            const search = document.getElementById('search-input').value;
+            const dimensionId = document.getElementById('dimension-filter').value;
+            const difficulty = document.getElementById('difficulty-filter').value;
+            
+            // 这里应该是实际的API调用
+            // 模拟数据
+            const questions = [
+                { id: 1, content: '您如何制定团队的长期发展规划？', dimension: '前瞻力', difficulty: 'medium', version: 1, created_at: '2023-04-01 10:00:00' },
+                { id: 2, content: '当团队成员之间发生冲突时，您通常如何处理？', dimension: '感召力', difficulty: 'medium', version: 1, created_at: '2023-04-02 14:30:00' },
+                { id: 3, content: '请描述一次您成功影响他人接受您观点的经历。', dimension: '影响力', difficulty: 'hard', version: 2, created_at: '2023-04-03 09:15:00' },
+                { id: 4, content: '在面对紧急决策时，您通常如何做出判断？', dimension: '决断力', difficulty: 'hard', version: 1, created_at: '2023-04-05 16:45:00' },
+                { id: 5, content: '您如何确保团队按照计划执行任务？', dimension: '控制力', difficulty: 'medium', version: 1, created_at: '2023-04-07 11:20:00' }
+            ];
+            
+            // 根据搜索和筛选条件过滤题目
+            let filteredQuestions = questions;
+            if (search) {
+                filteredQuestions = filteredQuestions.filter(q => q.content.includes(search));
+            }
+            if (dimensionId) {
+                // 注意：这里简化了维度筛选逻辑，实际应该根据dimensionId来筛选
+                filteredQuestions = filteredQuestions.filter(q => q.dimension === getDimensionName(dimensionId));
+            }
+            if (difficulty) {
+                filteredQuestions = filteredQuestions.filter(q => q.difficulty === difficulty);
+            }
+            
+            const tableBody = document.getElementById('questions-list');
+            tableBody.innerHTML = '';
+            
+            filteredQuestions.forEach(question => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${question.id}</td>
+                    <td>${question.content}</td>
+                    <td>${question.dimension}</td>
+                    <td><span class="difficulty-badge difficulty-${question.difficulty}">${getDifficultyText(question.difficulty)}</span></td>
+                    <td>${question.version}</td>
+                    <td>${question.created_at}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-preview" onclick="previewQuestion(${question.id})">
+                                <i class="fas fa-eye"></i>
+                                预览
+                            </button>
+                            <button class="btn-edit" onclick="editQuestion(${question.id})">
+                                <i class="fas fa-edit"></i>
+                                编辑
+                            </button>
+                            <button class="btn-delete" onclick="deleteQuestion(${question.id})">
+                                <i class="fas fa-trash"></i>
+                                删除
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // 获取维度名称
+        function getDimensionName(dimensionId) {
+            const dimensionMap = {
+                '1': '前瞻力',
+                '2': '感召力',
+                '3': '影响力',
+                '4': '决断力',
+                '5': '控制力'
+            };
+            return dimensionMap[dimensionId] || '';
+        }
+        
+        // 获取难度文本
+        function getDifficultyText(difficulty) {
+            const difficultyMap = {
+                'easy': '初级',
+                'medium': '中级',
+                'hard': '高级'
+            };
+            return difficultyMap[difficulty] || difficulty;
+        }
+        
+        // 打开添加题目模态框
+        function openAddQuestionModal() {
+            document.getElementById('modal-title').textContent = '添加题目';
+            document.getElementById('question-form').reset();
+            document.getElementById('question-id').value = '';
+            
+            // 重置选项容器，只保留两个空选项
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = `
+                <div class="option-item">
+                    <input type="text" class="option-input" placeholder="选项内容">
+                    <button type="button" class="btn-remove-option">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <div class="option-item">
+                    <input type="text" class="option-input" placeholder="选项内容">
+                    <button type="button" class="btn-remove-option">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            
+            // 重新绑定移除选项按钮的事件
+            bindRemoveOptionEvents();
+            
+            // 显示模态框
+            document.getElementById('question-modal').style.display = 'block';
+        }
+        
+        // 编辑题目
+        function editQuestion(questionId) {
+            // 这里应该是实际的API调用获取题目详情
+            // 模拟数据
+            const questionData = {
+                id: questionId,
+                content: '您如何制定团队的长期发展规划？',
+                question_type: 'single_choice',
+                dimension_id: '1',
+                difficulty: 'medium',
+                options: ['根据上级指示制定', '与团队成员共同讨论制定', '参考其他团队的规划', '根据个人经验制定']
+            };
+            
+            // 填充表单数据
+            document.getElementById('modal-title').textContent = '编辑题目';
+            document.getElementById('question-id').value = questionData.id;
+            document.getElementById('question-content').value = questionData.content;
+            document.getElementById('question-type').value = questionData.question_type;
+            document.getElementById('dimension-id').value = questionData.dimension_id;
+            document.getElementById('difficulty').value = questionData.difficulty;
+            
+            // 填充选项
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            questionData.options.forEach(option => {
+                const optionItem = document.createElement('div');
+                optionItem.className = 'option-item';
+                optionItem.innerHTML = `
+                    <input type="text" class="option-input" placeholder="选项内容" value="${option}">
+                    <button type="button" class="btn-remove-option">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                optionsContainer.appendChild(optionItem);
+            });
+            
+            // 绑定移除选项按钮的事件
+            bindRemoveOptionEvents();
+            
+            // 显示模态框
+            document.getElementById('question-modal').style.display = 'block';
+        }
+        
+        // 删除题目
+        function deleteQuestion(questionId) {
+            // 存储要删除的题目ID
+            document.getElementById('confirm-delete-btn').setAttribute('data-question-id', questionId);
+            
+            // 显示确认删除模态框
+            document.getElementById('delete-modal').style.display = 'block';
+        }
+        
+        // 确认删除题目
+        function confirmDeleteQuestion() {
+            const questionId = document.getElementById('confirm-delete-btn').getAttribute('data-question-id');
+            
+            // 这里应该是实际的API调用删除题目
+            // 模拟删除成功
+            alert(`题目ID ${questionId} 已删除`);
+            
+            // 关闭模态框
+            closeDeleteModal();
+            
+            // 重新加载题目列表
+            loadQuestions();
+        }
+        
+        // 预览题目
+        function previewQuestion(questionId) {
+            // 这里应该是实际的API调用获取题目详情
+            // 模拟数据
+            const questionData = {
+                id: questionId,
+                content: '您如何制定团队的长期发展规划？',
+                question_type: 'single_choice',
+                dimension: '前瞻力',
+                difficulty: 'medium',
+                options: ['根据上级指示制定', '与团队成员共同讨论制定', '参考其他团队的规划', '根据个人经验制定']
+            };
+            
+            // 构建预览内容
+            let previewHTML = `
+                <div class="question-preview">
+                    <h4>题目ID: ${questionData.id}</h4>
+                    <p class="preview-content">${questionData.content}</p>
+                    <div class="preview-meta">
+                        <span>维度: ${questionData.dimension}</span>
+                        <span>难度: ${getDifficultyText(questionData.difficulty)}</span>
+                        <span>类型: ${getQuestionTypeText(questionData.question_type)}</span>
+                    </div>
+            `;
+            
+            // 添加选项
+            if (questionData.question_type === 'single_choice' || questionData.question_type === 'multiple_choice') {
+                previewHTML += '<div class="preview-options">';
+                questionData.options.forEach((option, index) => {
+                    const optionType = questionData.question_type === 'single_choice' ? 'radio' : 'checkbox';
+                    previewHTML += `
+                        <div class="preview-option">
+                            <input type="${optionType}" id="preview-option-${index}" disabled>
+                            <label for="preview-option-${index}">${String.fromCharCode(65 + index)}. ${option}</label>
+                        </div>
+                    `;
+                });
+                previewHTML += '</div>';
+            }
+            
+            previewHTML += '</div>';
+            
+            // 设置预览内容
+            document.getElementById('preview-content').innerHTML = previewHTML;
+            
+            // 显示预览模态框
+            document.getElementById('preview-modal').style.display = 'block';
+        }
+        
+        // 获取题目类型文本
+        function getQuestionTypeText(questionType) {
+            const typeMap = {
+                'single_choice': '单选题',
+                'multiple_choice': '多选题',
+                'text': '简答题'
+            };
+            return typeMap[questionType] || questionType;
+        }
+        
+        // 添加选项
+        function addOption() {
+            const optionsContainer = document.getElementById('options-container');
+            const optionItem = document.createElement('div');
+            optionItem.className = 'option-item';
+            optionItem.innerHTML = `
+                <input type="text" class="option-input" placeholder="选项内容">
+                <button type="button" class="btn-remove-option">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            optionsContainer.appendChild(optionItem);
+            
+            // 绑定移除选项按钮的事件
+            optionItem.querySelector('.btn-remove-option').addEventListener('click', function() {
+                optionItem.remove();
+            });
+        }
+        
+        // 绑定移除选项按钮的事件
+        function bindRemoveOptionEvents() {
+            document.querySelectorAll('.btn-remove-option').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const optionItem = this.closest('.option-item');
+                    optionItem.remove();
+                });
+            });
+        }
+        
+        // 保存题目
+        function saveQuestion() {
+            const questionId = document.getElementById('question-id').value;
+            const content = document.getElementById('question-content').value;
+            const questionType = document.getElementById('question-type').value;
+            const dimensionId = document.getElementById('dimension-id').value;
+            const difficulty = document.getElementById('difficulty').value;
+            
+            // 获取选项
+            const options = [];
+            document.querySelectorAll('.option-input').forEach(input => {
+                const optionText = input.value.trim();
+                if (optionText) {
+                    options.push(optionText);
+                }
+            });
+            
+            // 验证表单
+            if (!content) {
+                alert('请输入题目内容');
+                return;
+            }
+            
+            if ((questionType === 'single_choice' || questionType === 'multiple_choice') && options.length < 2) {
+                alert('单选题和多选题至少需要2个选项');
+                return;
+            }
+            
+            // 这里应该是实际的API调用保存题目
+            // 模拟保存成功
+            const action = questionId ? '更新' : '添加';
+            alert(`题目${action}成功`);
+            
+            // 关闭模态框
+            closeQuestionModal();
+            
+            // 重新加载题目列表
+            loadQuestions();
+        }
+        
+        // 导出题目
+        function exportQuestions() {
+            // 这里应该是实际的API调用导出题目
+            // 模拟导出成功
+            alert('题目导出成功');
+        }
+        
+        // 分页功能
+        function goToPage(page) {
+            // 这里应该是实际的API调用获取对应页的题目
+            // 模拟切换页码
+            document.querySelectorAll('.page-btn[data-page]').forEach(btn => {
+                btn.classList.remove('active');
+                if (parseInt(btn.getAttribute('data-page')) === page) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // 更新上一页/下一页按钮状态
+            document.getElementById('prev-page').disabled = page === 1;
+            document.getElementById('next-page').disabled = page === 3; // 假设总共有3页
+        }
+        
+        function goToPrevPage() {
+            const activePage = parseInt(document.querySelector('.page-btn.active').getAttribute('data-page'));
+            if (activePage > 1) {
+                goToPage(activePage - 1);
+            }
+        }
+        
+        function goToNextPage() {
+            const activePage = parseInt(document.querySelector('.page-btn.active').getAttribute('data-page'));
+            if (activePage < 3) { // 假设总共有3页
+                goToPage(activePage + 1);
+            }
+        }
+        
+        // 关闭模态框
+        function closeQuestionModal() {
+            document.getElementById('question-modal').style.display = 'none';
+        }
+        
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').style.display = 'none';
+        }
+        
+        function closePreviewModal() {
+            document.getElementById('preview-modal').style.display = 'none';
+        }
+        
+        // 点击模态框外部关闭模态框
+        window.onclick = function(event) {
+            const modals = [
+                document.getElementById('question-modal'),
+                document.getElementById('delete-modal'),
+                document.getElementById('preview-modal')
+            ];
+            
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>问卷预览 - 领导力评估平台</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .preview-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .questionnaire-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e6e6e6;
+        }
+        .questionnaire-title {
+            font-size: 28px;
+            color: #003366;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .questionnaire-description {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.6;
+        }
+        .question-container {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 6px;
+        }
+        .question-number {
+            font-weight: 600;
+            color: #003366;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .question-text {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 8px 0;
+        }
+        .option input[type="radio"],
+        .option input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        .option label {
+            cursor: pointer;
+            font-size: 15px;
+            color: #444;
+        }
+        .scale-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #666;
+            margin-top: -5px;
+        }
+        .scale-inputs {
+            display: flex;
+            gap: 10px;
+        }
+        .scale-inputs input[type="radio"] {
+            transform: scale(1.2);
+        }
+        .text-input,
+        .textarea-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+        .close-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #003366;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+        .close-btn:hover {
+            background: #002244;
+        }
+        .timer-display {
+            text-align: center;
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 4px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #ff9800;
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        .required-mark {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .preview-container {
+                padding: 15px;
+                margin: 10px;
+            }
+            .questionnaire-title {
+                font-size: 24px;
+            }
+            .questionnaire-description {
+                font-size: 14px;
+            }
+            .question-container {
+                padding: 15px;
+            }
+            .close-btn {
+                top: 10px;
+                right: 10px;
+                width: 35px;
+                height: 35px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="close-btn" onclick="window.close()">×</button>
+    
+    <div class="preview-container">
+        <div class="questionnaire-header">
+            <h1 class="questionnaire-title" id="questionnaire-title">问卷标题</h1>
+            <p class="questionnaire-description" id="questionnaire-description">问卷描述内容将显示在这里。</p>
+            <span class="status-badge">预览模式</span>
+        </div>
+        
+        <div class="timer-display">
+            <strong>预计完成时间：</strong><span id="estimated-time">10分钟</span>
+        </div>
+        
+        <div id="questions-container">
+            <!-- 问题将通过JavaScript动态生成 -->
+            <div class="loading">
+                <p>正在加载问卷内容...</p>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e6e6e6;">
+            <p style="color: #666;">此为预览模式，您的选择不会被保存</p>
+        </div>
+    </div>
+
+    <!-- 引入必要的脚本 -->
+    <script src="../js/auth.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/questionnaire.js"></script>
+    
+    <script>
+        // 获取URL中的问卷ID
+        function getQuestionnaireId() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('id');
+        }
+        
+        // 加载问卷数据
+        async function loadQuestionnaire() {
+            try {
+                const questionnaireId = getQuestionnaireId();
+                if (!questionnaireId) {
+                    throw new Error('未指定问卷ID');
+                }
+                
+                // 获取问卷详情
+                const questionnaire = await Questionnaire.getQuestionnaireById(questionnaireId);
+                
+                // 填充问卷基本信息
+                document.getElementById('questionnaire-title').textContent = questionnaire.title;
+                document.getElementById('questionnaire-description').textContent = questionnaire.description || '无描述';
+                document.getElementById('estimated-time').textContent = questionnaire.estimated_time || '10分钟';
+                
+                // 渲染问题列表
+                renderQuestions(questionnaire.questions || []);
+                
+            } catch (error) {
+                console.error('加载问卷失败:', error);
+                document.getElementById('questions-container').innerHTML = `
+                    <div style="text-align: center; color: #e74c3c; padding: 40px;">
+                        <p>加载问卷失败：${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // 渲染问题列表
+        function renderQuestions(questions) {
+            const container = document.getElementById('questions-container');
+            
+            if (questions.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; color: #666; padding: 40px;">
+                        <p>该问卷暂无问题</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            
+            questions.forEach((question, index) => {
+                const questionNumber = index + 1;
+                const requiredMark = question.is_required ? '<span class="required-mark">*</span>' : '';
+                
+                html += `
+                    <div class="question-container">
+                        <div class="question-number">问题 ${questionNumber}${requiredMark}</div>
+                        <div class="question-text">${question.content}</div>
+                `;
+                
+                // 根据问题类型渲染不同的选项
+                switch (question.type) {
+                    case 'single_choice':
+                        html += renderSingleChoiceQuestion(question);
+                        break;
+                    case 'multiple_choice':
+                        html += renderMultipleChoiceQuestion(question);
+                        break;
+                    case 'scale':
+                        html += renderScaleQuestion(question);
+                        break;
+                    case 'text':
+                        html += renderTextQuestion(question);
+                        break;
+                    case 'textarea':
+                        html += renderTextareaQuestion(question);
+                        break;
+                    default:
+                        html += '<p>未知问题类型</p>';
+                }
+                
+                html += '</div>';
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // 渲染单选题
+        function renderSingleChoiceQuestion(question) {
+            let html = '<div class="options">';
+            
+            question.options.forEach((option, index) => {
+                html += `
+                    <div class="option">
+                        <input type="radio" id="q${question.id}_option${index}" name="q${question.id}" value="${option}">
+                        <label for="q${question.id}_option${index}">${option}</label>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            return html;
+        }
+        
+        // 渲染多选题
+        function renderMultipleChoiceQuestion(question) {
+            let html = '<div class="options">';
+            
+            question.options.forEach((option, index) => {
+                html += `
+                    <div class="option">
+                        <input type="checkbox" id="q${question.id}_option${index}" name="q${question.id}" value="${option}">
+                        <label for="q${question.id}_option${index}">${option}</label>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            return html;
+        }
+        
+        // 渲染评分题
+        function renderScaleQuestion(question) {
+            const scaleRange = question.scale_range || 5;
+            const leftLabel = question.scale_left_label || '非常不符合';
+            const rightLabel = question.scale_right_label || '非常符合';
+            
+            let html = `
+                <div class="scale-option">
+                    <div class="scale-inputs">
+            `;
+            
+            for (let i = 1; i <= scaleRange; i++) {
+                html += `
+                    <input type="radio" id="q${question.id}_scale${i}" name="q${question.id}" value="${i}">
+                    <label for="q${question.id}_scale${i}">${i}</label>
+                `;
+            }
+            
+            html += `
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>${leftLabel}</span>
+                    <span>${rightLabel}</span>
+                </div>
+            `;
+            
+            return html;
+        }
+        
+        // 渲染文本输入题
+        function renderTextQuestion(question) {
+            return `
+                <input type="text" class="text-input" placeholder="请输入您的答案" disabled>
+            `;
+        }
+        
+        // 渲染多行文本输入题
+        function renderTextareaQuestion(question) {
+            return `
+                <textarea class="textarea-input" placeholder="请输入您的答案" disabled></textarea>
+            `;
+        }
+        
+        // 页面加载时执行
+        document.addEventListener('DOMContentLoaded', function() {
+            loadQuestionnaire();
+        });
+    </script>
+</body>
+</html>

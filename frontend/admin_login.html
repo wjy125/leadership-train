@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 管理员登录</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            padding: 2rem;
+        }
+        
+        .admin-login-wrapper {
+            display: flex;
+            max-width: 900px;
+            width: 100%;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .login-banner {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary-color), #003366);
+            color: white;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .banner-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+        
+        .banner-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+        
+        .banner-features {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .feature-icon {
+            background-color: rgba(255, 255, 255, 0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .feature-text {
+            font-size: 0.9rem;
+        }
+        
+        .login-form {
+            flex: 1;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .form-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background-color: white;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 85, 170, 0.1);
+        }
+        
+        .form-input-group {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+        
+        .form-input-with-icon {
+            padding-left: 3rem;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .remember-me input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary-color);
+        }
+        
+        .remember-me label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .forgot-password {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        
+        .forgot-password:hover {
+            color: var(--secondary-color);
+        }
+        
+        .login-button {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .login-button:hover {
+            background-color: #003366;
+            transform: translateY(-2px);
+        }
+        
+        .login-button:disabled {
+            background-color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* 普通用户登录按钮样式 */
+        .user-login-button {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .user-login-button:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .security-info {
+            margin-top: 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+        
+        .security-icon {
+            display: inline-block;
+            margin-bottom: 0.5rem;
+            color: var(--accent-color);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .admin-login-wrapper {
+                flex-direction: column;
+                max-width: 400px;
+            }
+            
+            .login-banner {
+                padding: 2rem;
+            }
+            
+            .banner-title {
+                font-size: 1.8rem;
+            }
+            
+            .login-form {
+                padding: 2rem;
+            }
+            
+            .form-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-login-container">
+        <div class="admin-login-wrapper">
+            <!-- 左侧Banner -->
+            <div class="login-banner">
+                <h1 class="banner-title">
+                    <i class="fas fa-shield-alt"></i><br>
+                    管理员控制台
+                </h1>
+                <p class="banner-description">
+                    欢迎使用领导力评估平台管理员控制台，管理系统资源、监控平台运行状态。
+                </p>
+                <div class="banner-features">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <span class="feature-text">题库与评估管理</span>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <span class="feature-text">案例资源维护</span>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-users-cog"></i>
+                        </div>
+                        <span class="feature-text">用户权限控制</span>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <span class="feature-text">数据可视化监控</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧登录表单 -->
+            <div class="login-form">
+                <h2 class="form-title">管理员登录</h2>
+                <p class="form-subtitle">请输入您的管理员账号和密码</p>
+                
+                <form id="adminLoginForm">
+                    <div class="form-group">
+                        <label for="username" class="form-label">管理员账号</label>
+                        <div class="form-input-group">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" id="username" class="form-input form-input-with-icon" placeholder="请输入管理员账号" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password" class="form-label">密码</label>
+                        <div class="form-input-group">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="password" class="form-input form-input-with-icon" placeholder="请输入密码" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <div class="remember-me">
+                            <input type="checkbox" id="remember-me">
+                            <label for="remember-me">记住我</label>
+                        </div>
+                        <a href="#" class="forgot-password">忘记密码？</a>
+                    </div>
+                    
+                    <button type="submit" class="login-button">
+                        <i class="fas fa-sign-in-alt"></i> 登录
+                    </button>
+
+                    <!-- 跳转到普通用户登录界面的按钮 -->
+                    <button type="button" class="user-login-button" onclick="window.location.href='login.html'">
+                        <i class="fas fa-user"></i> 普通用户登录
+                    </button>
+                </form>
+                
+                <div class="security-info">
+                    <div class="security-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <p>本系统采用军密级安全保护机制，仅授权管理员访问</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 引入认证模块 -->
+    <script src="js/auth.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const adminLoginForm = document.getElementById('adminLoginForm');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const rememberMeCheckbox = document.getElementById('remember-me');
+            const loginButton = adminLoginForm.querySelector('.login-button');
+            
+            // 表单提交事件
+            adminLoginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // 获取表单数据
+                const username = usernameInput.value.trim();
+                const password = passwordInput.value;
+                const rememberMe = rememberMeCheckbox.checked;
+                
+                // 简单验证
+                if (!username || !password) {
+                    alert('请输入管理员账号和密码');
+                    return;
+                }
+                
+                // 禁用登录按钮，防止重复提交
+                loginButton.disabled = true;
+                loginButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 登录中...';
+                
+                try {
+                    // 使用统一的Auth模块进行登录
+                    const result = await Auth.login(username, password, rememberMe);
+                    
+                    if (result.success) {
+                        // 获取登录成功后的用户信息
+                        const userInfo = Auth.getUserInfo();
+                        
+                        // 验证是否是管理员角色
+                        if (userInfo && (userInfo.role === 'admin' || userInfo.role === 'super_admin')) {
+                            // 跳转到管理员首页
+                            window.location.href = 'admin_dashboard.html';
+                        } else {
+                            // 非管理员账号，退出登录并提示
+                            Auth.logout({ confirm: false });
+                            alert('您的账号没有管理员权限');
+                        }
+                    } else {
+                        // 显示错误信息
+                        alert(result.message || '登录失败，请重试');
+                    }
+                } catch (error) {
+                    console.error('登录错误:', error);
+                    alert(error.message || '登录过程中发生错误，请稍后重试');
+                } finally {
+                    // 恢复登录按钮状态
+                    loginButton.disabled = false;
+                    loginButton.innerHTML = '<i class="fas fa-sign-in-alt"></i> 登录';
+                }
+            });
+            
+            // 忘记密码功能
+            document.querySelector('.forgot-password').addEventListener('click', (e) => {
+                e.preventDefault();
+                alert('如需重置管理员密码，请联系系统超级管理员');
+            });
+        });
+    </script>
+</body>
+</html>

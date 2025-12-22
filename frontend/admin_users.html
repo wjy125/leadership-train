@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 用户管理</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js 图表库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏导航 */
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+        }
+        
+        .sidebar.collapsed {
+            width: 80px;
+        }
+        
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .sidebar.collapsed .sidebar-logo span {
+            display: none;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 1rem;
+        }
+        
+        .menu-title {
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin: 1rem 0 0.5rem 1rem;
+        }
+        
+        .menu-item {
+            margin-bottom: 0.3rem;
+        }
+        
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem 1rem;
+            border-radius: var(--border-radius);
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .menu-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .sidebar.collapsed .menu-link span {
+            display: none;
+        }
+        
+        .menu-link i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            transition: var(--transition);
+        }
+        
+        .sidebar.collapsed ~ .main-content {
+            margin-left: 80px;
+        }
+        
+        /* 顶部导航栏 */
+        .admin-header {
+            background-color: white;
+            box-shadow: var(--shadow);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+        
+        .toggle-sidebar:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .header-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .notification-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        .notification-btn:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 10px;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .user-profile:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .user-role {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        /* 内容区域 */
+        .content {
+            padding: 2rem;
+            background-color: var(--bg-color);
+        }
+        
+        /* 用户管理头部 */
+        .users-header {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .users-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-input {
+            padding: 0.8rem 3rem 0.8rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            min-width: 250px;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 85, 170, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+        
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #003366;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background-color: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(0, 51, 102, 0.05);
+        }
+        
+        /* 用户统计 */
+        .users-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-item {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stat-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .stat-count {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        /* 用户列表 */
+        .users-table-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .table-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-select {
+            padding: 0.6rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            background-color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 85, 170, 0.1);
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .users-table th,
+        .users-table td {
+            padding: 1rem 2rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .users-table th {
+            background-color: var(--bg-color);
+            font-weight: bold;
+            color: var(--primary-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .users-table tr:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .users-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .user-avatar-small {
+            width: 32px;
+            height: 32px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        
+        .user-info-small {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .user-name-small {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .user-role-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .role-user {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+        }
+        
+        .role-instructor {
+            background-color: rgba(0, 85, 170, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .role-admin {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+        }
+        
+        .status-inactive {
+            background-color: rgba(149, 165, 166, 0.1);
+            color: #95a5a6;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            padding: 0.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        
+        .btn-view {
+            background-color: rgba(0, 85, 170, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .btn-view:hover {
+            background-color: rgba(0, 85, 170, 0.2);
+        }
+        
+        .btn-edit {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+        }
+        
+        .btn-edit:hover {
+            background-color: rgba(46, 204, 113, 0.2);
+        }
+        
+        .btn-delete {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        
+        .btn-delete:hover {
+            background-color: rgba(231, 76, 60, 0.2);
+        }
+        
+        /* 分页 */
+        .pagination {
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .pagination-info {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 0.8rem;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            color: var(--text-primary);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .page-btn:hover:not(:disabled) {
+            background-color: var(--bg-color);
+        }
+        
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .page-btn:disabled {
+            color: var(--text-secondary);
+            cursor: not-allowed;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .users-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .users-actions {
+                justify-content: space-between;
+            }
+            
+            .search-input {
+                min-width: auto;
+                flex: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .sidebar-header span {
+                display: none;
+            }
+            
+            .menu-link span {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .admin-header {
+                padding: 1rem;
+            }
+            
+            .header-title {
+                font-size: 1.1rem;
+            }
+            
+            .content {
+                padding: 1rem;
+            }
+            
+            .users-header {
+                padding: 1rem;
+            }
+            
+            .section-title {
+                font-size: 1.3rem;
+            }
+            
+            .users-actions {
+                flex-direction: column;
+            }
+            
+            .users-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-header {
+                padding: 1rem;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .table-controls {
+                justify-content: space-between;
+            }
+            
+            .users-table th,
+            .users-table td {
+                padding: 0.8rem 1rem;
+            }
+            
+            .pagination {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>管理控制台</span>
+                </div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="menu-title">主菜单</li>
+                <li class="menu-item">
+                    <a href="admin_dashboard.html" class="menu-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>仪表盘</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_users.html" class="menu-link active">
+                        <i class="fas fa-users"></i>
+                        <span>用户管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_assessments.html" class="menu-link">
+                        <i class="fas fa-tasks"></i>
+                        <span>评估管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_questions.html" class="menu-link">
+                        <i class="fas fa-question-circle"></i>
+                        <span>题库管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_cases.html" class="menu-link">
+                        <i class="fas fa-book"></i>
+                        <span>案例管理</span>
+                    </a>
+                </li>
+                
+                <li class="menu-title">系统设置</li>
+                <li class="menu-item">
+                    <a href="admin_reports.html" class="menu-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>数据报表</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_settings.html" class="menu-link">
+                        <i class="fas fa-cog"></i>
+                        <span>系统设置</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_login.html" class="menu-link logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 顶部导航栏 -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar" id="toggle-sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="header-title">用户管理</h1>
+                </div>
+                
+                <div class="header-right">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name">超级管理员</span>
+                            <span class="user-role">系统管理</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- 内容区域 -->
+            <div class="content">
+                <!-- 用户管理头部 -->
+                <div class="users-header">
+                    <h2 class="section-title">用户管理</h2>
+                    <div class="users-actions">
+                        <div class="search-box">
+                            <input type="text" class="search-input" placeholder="搜索用户（姓名/账号/部门）">
+                            <i class="fas fa-search search-icon"></i>
+                        </div>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 添加用户
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 用户统计 -->
+                <div class="users-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-users stat-icon"></i>
+                        <div class="stat-count">1,258</div>
+                        <div class="stat-label">总用户数</div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <i class="fas fa-user-check stat-icon"></i>
+                        <div class="stat-count">1,189</div>
+                        <div class="stat-label">活跃用户</div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <i class="fas fa-chalkboard-teacher stat-icon"></i>
+                        <div class="stat-count">45</div>
+                        <div class="stat-label">教官用户</div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <i class="fas fa-user-shield stat-icon"></i>
+                        <div class="stat-count">12</div>
+                        <div class="stat-label">管理员</div>
+                    </div>
+                </div>
+                
+                <!-- 用户列表 -->
+                <div class="users-table-container">
+                    <div class="table-header">
+                        <div class="table-controls">
+                            <select class="filter-select">
+                                <option value="all">所有角色</option>
+                                <option value="user">学员</option>
+                                <option value="instructor">教员</option>
+                                <option value="admin">管理员</option>
+                            </select>
+                            <select class="filter-select">
+                                <option value="all">所有状态</option>
+                                <option value="active">活跃</option>
+                                <option value="inactive">非活跃</option>
+                            </select>
+                            <select class="filter-select">
+                                <option value="all">所有部门</option>
+                                <option value="major">专业</option>
+                                <option value="teaching">教研室</option>
+                                <option value="student">学员队</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-outline">
+                            <i class="fas fa-download"></i> 导出用户
+                        </button>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>用户信息</th>
+                                    <th>账号</th>
+                                    <th>部门</th>
+                                    <th>角色</th>
+                                    <th>状态</th>
+                                    <th>最近登录</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="user-info-small">
+                                            <div class="user-avatar-small">张</div>
+                                            <span class="user-name-small">张三</span>
+                                        </div>
+                                    </td>
+                                    <td>zhangsan@mil.edu</td>
+                                    <td>战略部</td>
+                                    <td>
+                                        <span class="user-role-badge role-user">普通用户</span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-active">活跃</span>
+                                    </td>
+                                    <td>2025-09-30 14:30</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑用户">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除用户">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td>
+                                        <div class="user-info-small">
+                                            <div class="user-avatar-small">李</div>
+                                            <span class="user-name-small">李四</span>
+                                        </div>
+                                    </td>
+                                    <td>lisi@mil.edu</td>
+                                    <td>战术部</td>
+                                    <td>
+                                        <span class="user-role-badge role-instructor">教官</span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-active">活跃</span>
+                                    </td>
+                                    <td>2025-09-30 10:15</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑用户">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除用户">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td>
+                                        <div class="user-info-small">
+                                            <div class="user-avatar-small">王</div>
+                                            <span class="user-name-small">王五</span>
+                                        </div>
+                                    </td>
+                                    <td>wangwu@mil.edu</td>
+                                    <td>训练部</td>
+                                    <td>
+                                        <span class="user-role-badge role-user">普通用户</span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-active">活跃</span>
+                                    </td>
+                                    <td>2025-09-29 16:45</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑用户">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除用户">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td>
+                                        <div class="user-info-small">
+                                            <div class="user-avatar-small">赵</div>
+                                            <span class="user-name-small">赵六</span>
+                                        </div>
+                                    </td>
+                                    <td>zhaoliu@mil.edu</td>
+                                    <td>后勤部</td>
+                                    <td>
+                                        <span class="user-role-badge role-user">普通用户</span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-inactive">非活跃</span>
+                                    </td>
+                                    <td>2025-09-25 09:20</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑用户">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除用户">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td>
+                                        <div class="user-info-small">
+                                            <div class="user-avatar-small">孙</div>
+                                            <span class="user-name-small">孙七</span>
+                                        </div>
+                                    </td>
+                                    <td>sunqi@mil.edu</td>
+                                    <td>战略部</td>
+                                    <td>
+                                        <span class="user-role-badge role-admin">管理员</span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-active">活跃</span>
+                                    </td>
+                                    <td>2025-09-30 15:00</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑用户">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除用户">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- 分页 -->
+                    <div class="pagination">
+                        <div class="pagination-info">
+                            显示 1 至 5 条，共 1,258 条
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="page-btn" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn">2</button>
+                            <button class="page-btn">3</button>
+                            <button class="page-btn">4</button>
+                            <button class="page-btn">5</button>
+                            <span>...</span>
+                            <button class="page-btn">252</button>
+                            <button class="page-btn">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 检查用户是否登录及权限
+            if (!window.Auth.isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            const currentUser = window.Auth.getUserInfo();
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
+                // 非管理员和教员角色无权访问此页面
+                showError('您没有权限访问此页面');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 2000);
+                return;
+            }
+            
+            // 侧边栏折叠切换
+            const toggleSidebar = document.getElementById('toggle-sidebar');
+            const sidebar = document.getElementById('sidebar');
+            
+            toggleSidebar.addEventListener('click', () => {
+                sidebar.classList.toggle('collapsed');
+            });
+            
+            // 退出登录功能 - 改进版，使用统一的Auth.logout方法
+            document.querySelectorAll('.logout').forEach(function(logoutElement) {
+                logoutElement.addEventListener('click', function(e) {
+                    // 首先阻止所有默认行为
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // 使用改进的Auth.logout方法，传入管理员模式参数
+                    Auth.logout({
+                        confirmMessage: '确定要退出登录吗？',
+                        adminMode: true,
+                        redirectUrl: 'admin_login.html',
+                        onConfirm: function() {
+                            console.log('管理员已确认退出登录');
+                        }
+                    });
+                });
+            });
+            
+            // 初始化页面数据
+            let currentPage = 1;
+            let pageSize = 10;
+            let currentFilters = {
+                search: '',
+                role: ''
+            };
+            
+            // 获取用户列表并渲染
+            async function loadUsers() {
+                try {
+                    showLoading('user-table-body');
+                    
+                    const params = {
+                        page: currentPage,
+                        page_size: pageSize,
+                        ...currentFilters
+                    };
+                    
+                    const response = await window.Users.getUsers(params);
+                    
+                    if (response && response.results) {
+                        renderUserTable(response.results);
+                        updatePagination(response.count);
+                    }
+                } catch (error) {
+                    console.error('加载用户列表失败:', error);
+                    showError('加载用户列表失败');
+                } finally {
+                    hideLoading('user-table-body');
+                }
+            }
+            
+            // 渲染用户列表表格
+            function renderUserTable(users) {
+                const tableBody = document.getElementById('user-table-body');
+                tableBody.innerHTML = '';
+                
+                if (users.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="text-center">暂无用户数据</td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                users.forEach(user => {
+                    const roleText = user.role === 'admin' ? '管理员' : 
+                                    user.role === 'teacher' ? '教员' : '学员';
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            <div class="checkbox-item">
+                                <input type="checkbox" class="user-checkbox" data-id="${user.id}">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="user-info">
+                                <div class="user-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="user-details">
+                                    <div class="user-name">${user.username}</div>
+                                    <div class="user-name-small">${user.username}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${user.full_name || '-'}</td>
+                        <td>${user.email || '-'}</td>
+                        <td>${user.phone || '-'}</td>
+                        <td>${roleText}</td>
+                        <td>${user.created_at ? new Date(user.created_at).toLocaleDateString() : '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-view action-btn" data-id="${user.id}">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-edit action-btn" data-id="${user.id}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-delete action-btn" data-id="${user.id}" data-name="${user.username}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+                
+                // 绑定用户操作按钮事件
+                bindUserActionEvents();
+            }
+            
+            // 更新分页控件
+            function updatePagination(totalCount) {
+                const totalPages = Math.ceil(totalCount / pageSize);
+                const pagination = document.querySelector('.pagination');
+                
+                // 清空现有分页
+                pagination.innerHTML = '';
+                
+                // 添加上一页按钮
+                const prevBtn = document.createElement('button');
+                prevBtn.className = `page-btn ${currentPage === 1 ? 'disabled' : ''}`;
+                prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+                prevBtn.addEventListener('click', () => {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        loadUsers();
+                    }
+                });
+                pagination.appendChild(prevBtn);
+                
+                // 简单分页逻辑 - 显示当前页及前后几页
+                const startPage = Math.max(1, currentPage - 2);
+                const endPage = Math.min(totalPages, startPage + 4);
+                
+                for (let i = startPage; i <= endPage; i++) {
+                    const pageBtn = document.createElement('button');
+                    pageBtn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                    pageBtn.textContent = i;
+                    pageBtn.addEventListener('click', () => {
+                        if (i !== currentPage) {
+                            currentPage = i;
+                            loadUsers();
+                        }
+                    });
+                    pagination.appendChild(pageBtn);
+                }
+                
+                // 添加下一页按钮
+                const nextBtn = document.createElement('button');
+                nextBtn.className = `page-btn ${currentPage === totalPages ? 'disabled' : ''}`;
+                nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+                nextBtn.addEventListener('click', () => {
+                    if (currentPage < totalPages) {
+                        currentPage++;
+                        loadUsers();
+                    }
+                });
+                pagination.appendChild(nextBtn);
+            }
+            
+            // 绑定用户操作按钮事件
+            function bindUserActionEvents() {
+                // 查看用户详情
+                document.querySelectorAll('.btn-view').forEach(button => {
+                    button.addEventListener('click', async function() {
+                        const userId = this.getAttribute('data-id');
+                        try {
+                            const user = await window.Users.getUserById(userId);
+                            // 这里可以打开详情模态框显示用户信息
+                            alert(`用户详情：\n用户名：${user.username}\n姓名：${user.full_name || '-'}\n角色：${user.role === 'admin' ? '管理员' : user.role === 'teacher' ? '教员' : '学员'}`);
+                        } catch (error) {
+                            console.error('获取用户详情失败:', error);
+                            showError('获取用户详情失败');
+                        }
+                    });
+                });
+                
+                // 编辑用户
+                document.querySelectorAll('.btn-edit').forEach(button => {
+                    button.addEventListener('click', async function() {
+                        const userId = this.getAttribute('data-id');
+                        try {
+                            const user = await window.Users.getUserById(userId);
+                            // 这里可以打开编辑模态框编辑用户信息
+                            // 简单实现：使用prompt获取新的用户名和角色
+                            const newFullName = prompt('请输入用户姓名:', user.full_name || '');
+                            const newRole = prompt('请输入用户角色 (admin/teacher/student):', user.role);
+                            
+                            if (newFullName !== null || newRole !== null) {
+                                const updateData = {};
+                                if (newFullName !== null) updateData.full_name = newFullName;
+                                if (newRole !== null) updateData.role = newRole;
+                                
+                                await window.Users.updateUser(userId, updateData);
+                                loadUsers(); // 重新加载用户列表
+                            }
+                        } catch (error) {
+                            console.error('编辑用户失败:', error);
+                            showError('编辑用户失败');
+                        }
+                    });
+                });
+                
+                // 删除用户
+                document.querySelectorAll('.btn-delete').forEach(button => {
+                    button.addEventListener('click', async function() {
+                        const userId = this.getAttribute('data-id');
+                        const userName = this.getAttribute('data-name');
+                        
+                        if (confirm(`确定要删除用户 ${userName} 吗？`)) {
+                            try {
+                                await window.Users.deleteUser(userId);
+                                loadUsers(); // 重新加载用户列表
+                            } catch (error) {
+                                console.error('删除用户失败:', error);
+                                showError('删除用户失败');
+                            }
+                        }
+                    });
+                });
+            }
+            
+            // 搜索功能
+            const searchInput = document.querySelector('.search-input');
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.trim();
+                currentFilters.search = searchTerm;
+                currentPage = 1; // 重置到第一页
+                
+                // 添加防抖处理
+                clearTimeout(window.searchTimeout);
+                window.searchTimeout = setTimeout(loadUsers, 500);
+            });
+            
+            // 筛选功能
+            const filterSelects = document.querySelectorAll('.filter-select');
+            filterSelects.forEach(select => {
+                select.addEventListener('change', function() {
+                    const filterName = this.id;
+                    const filterValue = this.value;
+                    
+                    if (filterName === 'role-filter') {
+                        currentFilters.role = filterValue;
+                    }
+                    
+                    currentPage = 1; // 重置到第一页
+                    loadUsers();
+                });
+            });
+            
+            // 添加用户按钮
+            document.querySelector('.btn-primary').addEventListener('click', async function() {
+                // 简单实现：使用prompt获取新用户信息
+                const username = prompt('请输入用户名:');
+                const password = prompt('请输入密码:');
+                const fullName = prompt('请输入姓名:');
+                const role = prompt('请输入角色 (admin/teacher/student):', 'student');
+                
+                if (username && password) {
+                    try {
+                        const userData = {
+                            username,
+                            password,
+                            full_name: fullName,
+                            role: role || 'student'
+                        };
+                        
+                        await window.Users.createUser(userData);
+                        loadUsers(); // 重新加载用户列表
+                    } catch (error) {
+                        console.error('创建用户失败:', error);
+                        showError('创建用户失败');
+                    }
+                }
+            });
+            
+            // 导出用户按钮
+            document.querySelector('.btn-outline').addEventListener('click', async function() {
+                try {
+                    await window.Users.exportUsers(currentFilters);
+                } catch (error) {
+                    console.error('导出用户数据失败:', error);
+                    showError('导出用户数据失败');
+                }
+            });
+            
+            // 初始化加载用户列表
+            loadUsers();
+        });
+    </script>
+</body>
+</html>

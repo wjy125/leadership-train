@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力成长轨迹 - 领导力评估平台</title>
+    <!-- 引入外部CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- 引入自定义样式 -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航栏（全局统一） -->
+    <header class="header">
+        <div class="container-fluid">
+            <nav class="navbar navbar-expand-lg navbar-dark">
+                <!-- 平台Logo - 使用专业军事风格图标 -->
+                <a href="index.html" class="navbar-brand logo">
+                    <i class="fas fa-shield-alt"></i>
+                    领导力评估平台
+                </a>
+                
+                <button class="navbar-toggler" type="button" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <!-- 主导航菜单 -->
+                <div class="navbar-menu collapse navbar-collapse">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a href="index.html" class="nav-link" data-module="home"><i class="fas fa-home"></i> 首页</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" id="assessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="assessment">
+                                <i class="fas fa-shield-alt"></i> 评估中心
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="assessmentDropdown">
+                                <li><a href="assessment.html" class="dropdown-item" data-module="assessment"><i class="fas fa-shield-alt"></i> 领导力评估</a></li>
+                                <li><a href="reports.html" class="dropdown-item" data-module="reports"><i class="fas fa-file-alt"></i> 评估报告</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" id="trainingDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="resources">
+                                <i class="fas fa-shield-alt"></i> 学习训练
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="trainingDropdown">
+                                <li><a href="cases.html" class="dropdown-item" data-module="cases"><i class="fas fa-folder-open"></i> 通用案例库</a></li>
+                                <li><a href="ai_case_generator.html" class="dropdown-item" data-module="ai"><i class="fas fa-magic"></i> AI定制化案例生成器</a></li>
+                                <li><a href="leadership_model.html" class="dropdown-item" data-module="resources"><i class="fas fa-graduation-cap"></i> 学习资源</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle active" id="growthDropdown" data-bs-toggle="dropdown" aria-expanded="true" data-module="growth">
+                                <i class="fas fa-chart-line"></i> 个人成长
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="growthDropdown">
+                                <li><a href="growth_tracking.html" class="dropdown-item active" data-module="growth"><i class="fas fa-chart-line"></i> 成长轨迹</a></li>
+                                <li><a href="custom_cases.html" class="dropdown-item" data-module="growth"><i class="fas fa-magic"></i> 定制化训练案例</a></li>
+                                <li><a href="learning_progress.html" class="dropdown-item" data-module="growth"><i class="fas fa-tasks"></i> 学习进度</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a href="ai_chat.html" class="nav-link" data-module="ai"><i class="fas fa-robot"></i> AI助手</a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 用户信息与登录状态 -->
+                <div id="user-nav" class="navbar-user">
+                    <!-- 由nav.js动态生成 -->
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 面包屑导航 -->
+    <div class="container">
+        <div class="breadcrumb" aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.html">首页</a></li>
+                <li class="breadcrumb-item active" aria-current="page">个人成长</li>
+                <li class="breadcrumb-item active" aria-current="page">成长轨迹</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- 主要内容区域 -->
+    <main class="main-content">
+        <div class="container">
+            <h2 class="section-title">领导力成长轨迹</h2>
+            
+            <!-- 筛选条件 -->
+            <div class="filter-section">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="dimensionFilter">选择维度</label>
+                            <select class="form-control" id="dimensionFilter">
+                                <option value="">所有维度</option>
+                                <option value="1">前瞻力</option>
+                                <option value="2">感召力</option>
+                                <option value="3">影响力</option>
+                                <option value="4">决断力</option>
+                                <option value="5">控制力</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="startDate">开始日期</label>
+                            <input type="date" class="form-control" id="startDate">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="endDate">结束日期</label>
+                            <input type="date" class="form-control" id="endDate">
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-12 text-right">
+                        <button class="btn btn-primary" id="applyFilter">
+                            <i class="fas fa-filter"></i> 应用筛选
+                        </button>
+                        <button class="btn btn-secondary" id="resetFilter">
+                            <i class="fas fa-redo"></i> 重置
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 成长轨迹图表 -->
+            <div class="chart-section mt-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">领导力五维成长趋势</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="growthChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 维度得分详情 -->
+            <div class="dimensions-section mt-4">
+                <h3 class="section-subtitle">各维度得分详情</h3>
+                <div class="row">
+                    <!-- 前瞻力 -->
+                    <div class="col-md-6">
+                        <div class="dimension-card">
+                            <div class="dimension-header">
+                                <h4><i class="fas fa-eye"></i> 前瞻力</h4>
+                                <span class="dimension-score">85</span>
+                            </div>
+                            <div class="dimension-progress">
+                                <div class="progress">
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: 85%" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="dimension-description">
+                                <p>能够准确预测未来发展趋势，制定长远规划，具有较强的战略思维能力。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 感召力 -->
+                    <div class="col-md-6">
+                        <div class="dimension-card">
+                            <div class="dimension-header">
+                                <h4><i class="fas fa-bullhorn"></i> 感召力</h4>
+                                <span class="dimension-score">78</span>
+                            </div>
+                            <div class="dimension-progress">
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 78%" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="dimension-description">
+                                <p>能够激发团队成员的积极性和忠诚度，引领团队共同前进。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 影响力 -->
+                    <div class="col-md-6 mt-3">
+                        <div class="dimension-card">
+                            <div class="dimension-header">
+                                <h4><i class="fas fa-handshake"></i> 影响力</h4>
+                                <span class="dimension-score">82</span>
+                            </div>
+                            <div class="dimension-progress">
+                                <div class="progress">
+                                    <div class="progress-bar bg-warning" role="progressbar" style="width: 82%" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="dimension-description">
+                                <p>能够通过自身的言行和专业能力影响他人决策和行为。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 决断力 -->
+                    <div class="col-md-6 mt-3">
+                        <div class="dimension-card">
+                            <div class="dimension-header">
+                                <h4><i class="fas fa-gavel"></i> 决断力</h4>
+                                <span class="dimension-score">75</span>
+                            </div>
+                            <div class="dimension-progress">
+                                <div class="progress">
+                                    <div class="progress-bar bg-danger" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="dimension-description">
+                                <p>在复杂情况下能够迅速做出明智决策，果断采取行动。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 控制力 -->
+                    <div class="col-md-6 mt-3">
+                        <div class="dimension-card">
+                            <div class="dimension-header">
+                                <h4><i class="fas fa-sliders-h"></i> 控制力</h4>
+                                <span class="dimension-score">80</span>
+                            </div>
+                            <div class="dimension-progress">
+                                <div class="progress">
+                                    <div class="progress-bar bg-info" role="progressbar" style="width: 80%" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="dimension-description">
+                                <p>有效控制和管理团队资源，确保目标实现，具有较强的执行能力。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 能力提升记录 -->
+            <div class="improvement-section mt-4">
+                <h3 class="section-subtitle">能力提升记录</h3>
+                <div class="card">
+                    <div class="card-body">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>评估时间</th>
+                                    <th>总体得分</th>
+                                    <th>主要提升维度</th>
+                                    <th>AI分析</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="improvementTableBody">
+                                <!-- 数据将通过JavaScript动态加载 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 footer-column">
+                    <h3 class="footer-title">关于我们</h3>
+                    <p>领导力评估平台致力于为军事人员提供科学、专业的领导力评估与发展解决方案，助力提升领导效能和团队绩效。</p>
+                </div>
+                <div class="col-md-4 footer-column">
+                    <h3 class="footer-title">快速链接</h3>
+                    <ul class="footer-links">
+                        <li><a href="leadership_model.html">领导力模型</a></li>
+                        <li><a href="assessment.html">开始评估</a></li>
+                        <li><a href="reports.html">评估报告</a></li>
+                        <li><a href="user_center.html">用户中心</a></li>
+                        <li><a href="ai_chat.html">AI助手</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 footer-column">
+                    <h3 class="footer-title">联系我们</h3>
+                    <p>如有任何问题或建议，请随时联系我们。</p>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fab fa-weixin"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-weibo"></i></a>
+                        <a href="#" class="social-icon"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <div class="copyright">
+        <div class="container">
+            <p>&copy; 2025 领导力评估平台. 保留所有权利.</p>
+        </div>
+    </div>
+
+    <!-- 引入外部JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    
+    <!-- 引入自定义JS -->
+    <script src="js/nav.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/ui.js"></script>
+    
+    <!-- 页面初始化脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化导航管理器
+            if (typeof NavManager !== 'undefined') {
+                NavManager.init();
+            }
+            
+            // 初始化成长轨迹图表
+            initGrowthChart();
+            
+            // 加载能力提升记录
+            loadImprovementRecords();
+            
+            // 绑定筛选事件
+            document.getElementById('applyFilter').addEventListener('click', applyFilter);
+            document.getElementById('resetFilter').addEventListener('click', resetFilter);
+        });
+        
+        // 初始化成长轨迹图表
+        function initGrowthChart() {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            
+            // 模拟数据
+            const labels = ['2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06'];
+            const data = {
+                labels: labels,
+                datasets: [
+                    {
+                        label: '前瞻力',
+                        data: [75, 78, 80, 82, 83, 85],
+                        borderColor: '#007bff',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        tension: 0.1
+                    },
+                    {
+                        label: '感召力',
+                        data: [70, 72, 74, 75, 77, 78],
+                        borderColor: '#28a745',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        tension: 0.1
+                    },
+                    {
+                        label: '影响力',
+                        data: [72, 74, 76, 78, 80, 82],
+                        borderColor: '#ffc107',
+                        backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                        tension: 0.1
+                    },
+                    {
+                        label: '决断力',
+                        data: [68, 70, 71, 72, 74, 75],
+                        borderColor: '#dc3545',
+                        backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                        tension: 0.1
+                    },
+                    {
+                        label: '控制力',
+                        data: [74, 76, 77, 78, 79, 80],
+                        borderColor: '#17a2b8',
+                        backgroundColor: 'rgba(23, 162, 184, 0.1)',
+                        tension: 0.1
+                    }
+                ]
+            };
+            
+            const config = {
+                type: 'line',
+                data: data,
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: '领导力五维成长趋势'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: '得分'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: '时间'
+                            }
+                        }
+                    }
+                }
+            };
+            
+            new Chart(ctx, config);
+        }
+        
+        // 加载能力提升记录
+        function loadImprovementRecords() {
+            // 模拟数据
+            const records = [
+                {
+                    id: 1,
+                    assessment_time: '2024-06-15 14:30:00',
+                    total_score: 80,
+                    improved_dimensions: ['决断力', '感召力'],
+                    ai_analysis: '在决断力和感召力方面有明显提升，建议继续加强这两个维度的训练。'
+                },
+                {
+                    id: 2,
+                    assessment_time: '2024-05-10 10:15:00',
+                    total_score: 78,
+                    improved_dimensions: ['影响力', '控制力'],
+                    ai_analysis: '影响力和控制力有所提升，但仍有进步空间，建议针对性训练。'
+                },
+                {
+                    id: 3,
+                    assessment_time: '2024-04-05 09:45:00',
+                    total_score: 76,
+                    improved_dimensions: ['前瞻力'],
+                    ai_analysis: '前瞻力提升显著，建议保持并进一步加强战略思维训练。'
+                }
+            ];
+            
+            const tableBody = document.getElementById('improvementTableBody');
+            tableBody.innerHTML = '';
+            
+            records.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.assessment_time}</td>
+                    <td>${record.total_score}</td>
+                    <td>${record.improved_dimensions.join(', ')}</td>
+                    <td>${record.ai_analysis}</td>
+                    <td>
+                        <a href="reports.html?assessment_id=${record.id}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-file-alt"></i> 查看报告
+                        </a>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // 应用筛选
+        function applyFilter() {
+            // 获取筛选条件
+            const dimensionId = document.getElementById('dimensionFilter').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            // 这里可以添加筛选逻辑，重新加载数据
+            console.log('应用筛选:', { dimensionId, startDate, endDate });
+            
+            // 显示加载提示
+            showNotification('正在加载数据...', 'info');
+            
+            // 模拟加载延迟
+            setTimeout(() => {
+                // 重新初始化图表和数据
+                initGrowthChart();
+                loadImprovementRecords();
+                
+                showNotification('数据加载完成', 'success');
+            }, 1000);
+        }
+        
+        // 重置筛选
+        function resetFilter() {
+            document.getElementById('dimensionFilter').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            
+            // 重新初始化图表和数据
+            initGrowthChart();
+            loadImprovementRecords();
+        }
+    </script>
+</body>
+</html>

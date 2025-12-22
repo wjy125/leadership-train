@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 案例训练</title>
+    <!-- 引入外部CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- 引入自定义样式 -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- 认证模块 -->
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/user_display.js" defer></script>
+    <script src="js/utils.js"></script>
+    <script src="js/ai_service.js"></script>
+    
+    <style>
+        .cases-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* 案例列表样式 */
+        .section-decoration {
+            position: relative;
+        }
+        
+        .section-decoration::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #d61f27, #f39c12);
+            border-radius: 2px;
+        }
+        
+        /* 滚动动画效果 */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 添加延迟动画 */
+        .delay-100 { transition-delay: 0.1s; }
+        .delay-200 { transition-delay: 0.2s; }
+        .delay-300 { transition-delay: 0.3s; }
+        .delay-400 { transition-delay: 0.4s; }
+        .delay-500 { transition-delay: 0.5s; }
+        
+        /* 案例训练主内容区域 */
+        .cases-content {
+            flex: 1;
+            padding: 3rem 0;
+            background-color: var(--bg-color);
+        }
+        
+        .cases-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        /* 案例训练头部 */
+        .cases-header {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 3rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .cases-title {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+        
+        .cases-description {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* 案例筛选器 */
+        .cases-filter {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .filter-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .filter-reset {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .filter-reset:hover {
+            color: var(--secondary-color);
+        }
+        
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-width: 200px;
+        }
+        
+        .filter-label {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .filter-select {
+            padding: 0.8rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        /* 案例卡片网格 */
+        .cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .case-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .case-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .case-image {
+            height: 200px;
+            background-color: var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .case-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.7;
+        }
+        
+        .case-overlay {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 1rem;
+        }
+        
+        .case-type {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: var(--primary-color);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .case-content {
+            padding: 2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .case-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+        
+        .case-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            flex: 1;
+        }
+        
+        .case-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .case-duration {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .case-complexity {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .complexity-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #e74c3c;
+        }
+        
+        .complexity-dot.medium {
+            background-color: #f39c12;
+        }
+        
+        .complexity-dot.low {
+            background-color: #2ecc71;
+        }
+        
+        .case-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .case-dimensions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .dimension-tag {
+            padding: 0.3rem 0.8rem;
+            background-color: rgba(0, 51, 102, 0.1);
+            color: var(--primary-color);
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .case-action {
+            padding: 0.8rem 1.5rem;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .case-action:hover {
+            background-color: #228B22;
+            transform: translateY(-2px);
+        }
+        
+        /* 分页控件 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+        
+        .pagination-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--border-color);
+            background-color: white;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 500;
+        }
+        
+        .pagination-btn:hover:not(.pagination-btn.disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .pagination-btn.active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+        
+        .pagination-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* 案例类型样式 */
+        .case-type.immersive {
+            background-color: rgba(0, 51, 102, 0.9);
+            color: white;
+        }
+        
+        .case-type.competitive {
+            background-color: rgba(231, 76, 60, 0.9);
+            color: white;
+        }
+        
+        .case-type.high-pressure {
+            background-color: rgba(243, 156, 18, 0.9);
+            color: white;
+        }
+        
+        .case-type.collaborative {
+            background-color: rgba(46, 204, 113, 0.9);
+            color: white;
+        }
+        
+        /* 下拉菜单样式修复 */
+        .dropdown-menu {
+            background-color: var(--primary-color) !important;
+            color: white !important;
+            z-index: 9999 !important;
+            position: absolute !important;
+            min-width: 220px !important;
+            padding: 0.5rem 0 !important;
+            margin-top: 8px !important;
+            font-size: 1rem !important;
+            text-align: left !important;
+            list-style: none !important;
+            background-clip: padding-box !important;
+            border: none !important;
+            border-radius: var(--border-radius) !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2) !important;
+            overflow: visible !important;
+        }
+        
+        .dropdown-menu .dropdown-item {
+            color: rgba(255, 255, 255, 0.9) !important;
+            background-color: transparent !important;
+            padding: 12px 20px !important;
+            transition: all 0.3s ease !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            position: relative !important;
+            z-index: 10000 !important;
+            white-space: nowrap !important;
+        }
+        
+        .dropdown-menu .dropdown-item:last-child {
+            border-bottom: none !important;
+        }
+        
+        .dropdown-menu .dropdown-item:hover {
+            background-color: rgba(255, 255, 255, 0.15) !important;
+            color: var(--secondary-light) !important;
+            transform: translateX(5px) !important;
+        }
+        
+        /* 确保导航栏有足够的z-index */
+        .navbar {
+            position: relative !important;
+            z-index: 1000 !important;
+        }
+        
+        /* 确保下拉菜单在导航栏上方显示 */
+        .nav-item.dropdown {
+            position: relative !important;
+        }
+        
+        /* 确保下拉菜单项完全可见，不被其他元素遮挡 */
+        .navbar-nav .dropdown-menu {
+            left: 0 !important;
+            right: auto !important;
+            top: 100% !important;
+            margin-top: 2px !important;
+        }
+        
+        /* 修复下拉菜单切换按钮的样式 */
+        .dropdown-toggle {
+            position: relative !important;
+            z-index: 10001 !important;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .cases-wrapper {
+                padding: 0 1rem;
+            }
+            
+            .cases-header {
+                padding: 2rem 1rem;
+            }
+            
+            .cases-title {
+                font-size: 1.8rem;
+            }
+            
+            .filter-options {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                min-width: 100%;
+            }
+            
+            .cases-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .case-footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .case-action {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cases-container" id="cases-container">
+        <!-- 导航栏 -->
+        <header class="header">
+            <div class="container-fluid">
+                <nav class="navbar navbar-expand-lg navbar-dark">
+                    <!-- 平台Logo -->
+                    <a href="index.html" class="navbar-brand">
+                        <i class="fas fa-shield-alt"></i>
+                        领导力评估平台
+                    </a>
+                    
+                    <button class="navbar-toggler" type="button" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    
+                    <!-- 主导航菜单 -->
+                    <div class="navbar-menu collapse navbar-collapse">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a href="index.html" class="nav-link" data-module="home"><i class="fas fa-home"></i> 首页</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" id="assessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="assessment">
+                                    <i class="fas fa-shield-alt"></i> 评估中心
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="assessmentDropdown">
+                                    <li><a href="assessment.html" class="dropdown-item" data-module="assessment"><i class="fas fa-shield-alt"></i> 领导力评估</a></li>
+                                    <li><a href="reports.html" class="dropdown-item" data-module="reports"><i class="fas fa-file-alt"></i> 评估报告</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" id="trainingDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="resources">
+                                    <i class="fas fa-shield-alt"></i> 学习训练
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="trainingDropdown">
+                                    <li><a href="cases.html" class="dropdown-item active" data-module="cases"><i class="fas fa-folder-open"></i> 通用案例库</a></li>
+                                    <li><a href="ai_case_generator.html" class="dropdown-item" data-module="ai"><i class="fas fa-magic"></i> AI定制化案例生成器</a></li>
+                                    <li><a href="leadership_model.html" class="dropdown-item" data-module="resources"><i class="fas fa-graduation-cap"></i> 学习资源</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="ai_chat.html" class="nav-link" data-module="ai"><i class="fas fa-robot"></i> AI助手</a>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 用户信息与登录状态 -->
+                    <div id="user-nav" class="navbar-user">
+                        <!-- 由nav.js动态生成 -->
+                    </div>
+                </nav>
+            </div>
+        </header>
+        
+        <!-- 案例训练主内容区域 -->
+        <section class="cases-content">
+            <div class="cases-wrapper">
+                <!-- 案例训练头部 -->
+                <div class="cases-header fade-in-up">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 1rem;">
+                        <!-- 简洁图标 -->
+        <div class="platform-icon">
+            <i class="fas fa-briefcase"></i>
+        </div>
+                        <h1 class="cases-title">领导力案例训练</h1>
+                    </div>
+                    <p class="cases-description">
+                        通过沉浸式、对抗式、高压力等多种类型的案例训练，提升您的实际领导能力。
+                        每个案例都基于真实军事场景设计，帮助您在模拟环境中锻炼决策能力、团队协作能力和危机应对能力。
+                    </p>
+                </div>
+                
+                <!-- 安全提示 -->
+                <div class="security-notice fade-in-up delay-100">
+                    <p><i class="fas fa-shield-alt"></i> 本平台内容仅供内部教学使用，严禁外传。请妥善保管您的账号信息，定期修改密码。</p>
+                </div>
+                
+                <!-- 案例筛选器 -->
+        <div class="cases-filter fade-in-up delay-200">
+            <div class="filter-header">
+                <h3 class="filter-title">筛选案例</h3>
+                <button class="filter-reset" id="reset-filter">
+                    <i class="fas fa-redo-alt"></i> 重置筛选条件
+                </button>
+            </div>
+            <div class="filter-options">
+                <div class="filter-group">
+                    <label class="filter-label">案例类型</label>
+                    <select class="filter-select" id="filter-type">
+                        <option value="all">全部类型</option>
+                        <option value="immersive">沉浸式</option>
+                        <option value="competitive">对抗式</option>
+                        <option value="high-pressure">高压力</option>
+                        <option value="collaborative">协作式</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">难度等级</label>
+                    <select class="filter-select" id="filter-difficulty">
+                        <option value="all">全部难度</option>
+                        <option value="low">初级</option>
+                        <option value="medium">中级</option>
+                        <option value="high">高级</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">领导力维度</label>
+                    <select class="filter-select" id="filter-dimension">
+                        <option value="all">全部维度</option>
+                        <option value="1">前瞻力</option>
+                        <option value="2">感召力</option>
+                        <option value="3">影响力</option>
+                        <option value="4">决断力</option>
+                        <option value="5">控制力</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">训练时长</label>
+                    <select class="filter-select" id="filter-duration">
+                        <option value="all">全部时长</option>
+                        <option value="short">15-30分钟</option>
+                        <option value="medium">30-60分钟</option>
+                        <option value="long">60分钟以上</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AI案例生成入口 -->
+        <div class="cases-filter fade-in-up delay-300">
+            <div class="filter-header">
+                <h3 class="filter-title">AI案例生成</h3>
+            </div>
+            <div class="filter-options">
+                <div class="filter-group">
+                    <label class="filter-label">案例类型</label>
+                    <select class="filter-select" id="ai-case-type">
+                        <option value="团队管理">团队管理</option>
+                        <option value="战略决策">战略决策</option>
+                        <option value="危机处理">危机处理</option>
+                        <option value="变革管理">变革管理</option>
+                        <option value="沟通协调">沟通协调</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">难度级别</label>
+                    <select class="filter-select" id="ai-case-difficulty">
+                        <option value="简单">简单</option>
+                        <option value="中等" selected>中等</option>
+                        <option value="困难">困难</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">案例长度</label>
+                    <select class="filter-select" id="ai-case-length">
+                        <option value="简短">简短</option>
+                        <option value="中等" selected>中等</option>
+                        <option value="详细">详细</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">目标提升维度</label>
+                    <select class="filter-select" id="ai-target-dimension">
+                        <option value="综合" selected>综合</option>
+                        <option value="前瞻力">前瞻力</option>
+                        <option value="感召力">感召力</option>
+                        <option value="影响力">影响力</option>
+                        <option value="决断力">决断力</option>
+                        <option value="控制力">控制力</option>
+                    </select>
+                </div>
+                <div class="filter-group" style="display: flex; align-items: flex-end;">
+                    <button class="btn btn-primary w-100" id="generate-ai-case-btn">
+                        <i class="fas fa-magic"></i> 生成AI案例
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AI案例结果区域 -->
+        <div class="result-section" id="ai-case-result" style="display: none; margin-bottom: 2rem;">
+            <div class="result-card">
+                <h4 class="result-title" id="ai-case-title"></h4>
+                <div class="mb-3">
+                    <strong>案例类型：</strong><span id="ai-case-type-result"></span>
+                </div>
+                <div class="mb-3">
+                    <strong>目标提升维度：</strong><span id="ai-case-dimension-result"></span>
+                </div>
+                <div class="mb-3">
+                    <strong>案例描述：</strong>
+                    <p id="ai-case-description"></p>
+                </div>
+                <div class="mb-3">
+                    <strong>背景与场景：</strong>
+                    <p id="ai-case-scenario"></p>
+                </div>
+                <div class="mb-3">
+                    <strong>面临的挑战：</strong>
+                    <ul id="ai-case-challenges"></ul>
+                </div>
+                <div class="mb-3">
+                    <strong>预期行动：</strong>
+                    <ul id="ai-case-actions"></ul>
+                </div>
+                <div class="mb-3">
+                    <strong>学习目标：</strong>
+                    <p id="ai-case-learning-goals"></p>
+                </div>
+                <div class="text-center mt-4">
+                    <button class="btn btn-primary" id="save-ai-case-btn">保存案例</button>
+                    <button class="btn btn-outline-primary" id="generate-new-case-btn">生成新案例</button>
+                </div>
+            </div>
+        </div>
+                
+                <!-- 案例卡片网格 -->
+        <div class="cases-grid" id="cases-grid">
+            <!-- 案例将通过JavaScript动态生成 -->
+        </div>
+                
+                <!-- 分页控件 -->
+                <div class="pagination fade-in-up delay-300">
+                    <button class="pagination-btn disabled" id="prev-page">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="pagination-btn active">1</button>
+                    <button class="pagination-btn">2</button>
+                    <button class="pagination-btn">3</button>
+                    <button class="pagination-btn" id="next-page">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-logo">军校领导力评估平台</div>
+                    <p>为培养新时代军事领导人才提供科学评估与训练解决方案</p>
+                    <div class="footer-links">
+                        <a href="#">平台介绍</a>
+                        <a href="#">使用指南</a>
+                        <a href="#">联系我们</a>
+                        <a href="#">隐私政策</a>
+                    </div>
+                    <div class="footer-copyright">
+                        &copy; 2025 领导力评估与训练平台 版权所有
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        // 案例功能对象
+        const Cases = {
+            // 案例数据
+            cases: [],
+            
+            // 初始化案例功能
+            async init() {
+                console.log('初始化案例功能');
+                await this.fetchCases();
+                this.renderCases();
+                this.setupEventListeners();
+            },
+            
+            // 从API获取案例数据
+            async fetchCases() {
+                try {
+                    let apiUrl = '/api/v1/cases';
+                    
+                    // 检查用户角色，学员使用不同的API端点
+                    if (window.Auth && window.Auth.getUserInfo && window.Auth.getUserInfo().role === 'student') {
+                        apiUrl = '/api/v1/cases/user-cases';
+                    }
+                    
+                    const response = await fetch(apiUrl, {
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'include' // 包含Cookie
+                    });
+                    
+                    if (response.ok) {
+                        let casesData = await response.json();
+                        
+                        // 如果是学员，需要转换数据格式，因为user-cases返回的是UserCase对象，不是Case对象
+                        if (window.Auth && window.Auth.getUserInfo && window.Auth.getUserInfo().role === 'student') {
+                            this.cases = casesData.map(userCase => ({
+                                id: userCase.case_id,
+                                title: userCase.case_title,
+                                description: userCase.case_description,
+                                case_type: userCase.case_type,
+                                content_url: userCase.case_content_url,
+                                recommended_dimension_id: 1, // 默认值，实际应该从case对象中获取
+                                recommended_dimension_name: '前瞻力', // 默认值，实际应该从case对象中获取
+                                created_at: userCase.assigned_at
+                            }));
+                        } else {
+                            this.cases = casesData;
+                        }
+                        
+                        console.log('案例数据获取成功:', this.cases);
+                    } else {
+                        console.error('获取案例失败:', response.statusText);
+                        // 使用模拟数据
+                        this.cases = this.getMockCases();
+                    }
+                } catch (error) {
+                    console.error('获取案例时发生错误:', error);
+                    // 使用模拟数据
+                    this.cases = this.getMockCases();
+                }
+            },
+            
+            // 生成模拟案例数据
+            getMockCases() {
+                return [
+                    {
+                        id: 1,
+                        title: '战略规划案例：未来五年技术发展趋势分析',
+                        description: '本案例模拟未来五年军事技术发展趋势，要求学员分析潜在影响并制定相应的战略规划，提升前瞻力维度。',
+                        case_type: 'immersive',
+                        content_url: '',
+                        recommended_dimension_id: 1,
+                        recommended_dimension_name: '前瞻力',
+                        created_at: '2025-01-01 10:00:00'
+                    },
+                    {
+                        id: 2,
+                        title: '团队激励案例：如何提升团队士气',
+                        description: '本案例模拟团队士气低落的场景，要求学员分析原因并提出有效的激励措施，提升感召力维度。',
+                        case_type: 'collaborative',
+                        content_url: '',
+                        recommended_dimension_id: 2,
+                        recommended_dimension_name: '感召力',
+                        created_at: '2025-01-02 14:30:00'
+                    },
+                    {
+                        id: 3,
+                        title: '危机决策案例：紧急情况下的决策制定',
+                        description: '本案例模拟突发危机场景，要求学员在时间紧迫、信息不全的情况下迅速做出明智的决策，提升决断力维度。',
+                        case_type: 'high-pressure',
+                        content_url: '',
+                        recommended_dimension_id: 4,
+                        recommended_dimension_name: '决断力',
+                        created_at: '2025-01-03 09:15:00'
+                    },
+                    {
+                        id: 4,
+                        title: '谈判技巧案例：资源分配与利益协调',
+                        description: '本案例模拟资源有限的场景，要求学员通过有效的谈判技巧协调各方利益，提升影响力维度。',
+                        case_type: 'adversarial',
+                        content_url: '',
+                        recommended_dimension_id: 3,
+                        recommended_dimension_name: '影响力',
+                        created_at: '2025-01-04 16:45:00'
+                    },
+                    {
+                        id: 5,
+                        title: '项目管理案例：复杂任务的组织与执行',
+                        description: '本案例模拟复杂军事项目的管理场景，要求学员合理分配资源、制定计划并监控执行，提升控制力维度。',
+                        case_type: 'process',
+                        content_url: '',
+                        recommended_dimension_id: 5,
+                        recommended_dimension_name: '控制力',
+                        created_at: '2025-01-05 11:20:00'
+                    },
+                    {
+                        id: 6,
+                        title: '创新思维案例：突破传统解决难题',
+                        description: '本案例模拟需要创新思维的复杂问题，要求学员突破传统思维模式，寻找新颖的解决方案，提升前瞻力维度。',
+                        case_type: 'strategic',
+                        content_url: '',
+                        recommended_dimension_id: 1,
+                        recommended_dimension_name: '前瞻力',
+                        created_at: '2025-01-06 13:50:00'
+                    }
+                ];
+            },
+            
+            // 渲染案例卡片
+            renderCases() {
+                const casesGrid = document.getElementById('cases-grid');
+                casesGrid.innerHTML = '';
+                
+                this.cases.forEach((caseItem, index) => {
+                    const caseCard = this.createCaseCard(caseItem, index);
+                    casesGrid.appendChild(caseCard);
+                });
+                
+                // 重新初始化滚动动画
+                this.initScrollAnimation();
+            },
+            
+            // 创建案例卡片
+            createCaseCard(caseItem, index) {
+                const card = document.createElement('div');
+                card.className = `case-card fade-in-up delay-${(index % 5) * 100}`;
+                
+                // 案例类型映射
+                const caseTypeMap = {
+                    'immersive': '沉浸式',
+                    'collaborative': '协作式',
+                    'high-pressure': '高压力',
+                    'adversarial': '对抗式',
+                    'process': '流程型',
+                    'strategic': '战略型'
+                };
+                
+                // 随机生成案例时长
+                const durations = ['30分钟', '45分钟', '60分钟'];
+                const randomDuration = durations[Math.floor(Math.random() * durations.length)];
+                
+                // 随机生成复杂度
+                const complexities = ['low', 'medium', 'high'];
+                const randomComplexity = complexities[Math.floor(Math.random() * complexities.length)];
+                
+                card.innerHTML = `
+                    <div class="case-image" style="background-image: url('images/strategy.jpg');">
+                        <div class="case-overlay">
+                            <span class="case-type ${caseItem.case_type}">${caseTypeMap[caseItem.case_type] || caseItem.case_type}</span>
+                        </div>
+                    </div>
+                    <div class="case-content">
+                        <h3 class="case-title">${caseItem.title}</h3>
+                        <p class="case-description">
+                            ${caseItem.description}
+                        </p>
+                        <div class="case-meta">
+                            <div class="case-duration">
+                                <i class="far fa-clock"></i> ${randomDuration}
+                            </div>
+                            <div class="case-complexity">
+                                ${this.getComplexityDots(randomComplexity)}
+                            </div>
+                        </div>
+                        <div class="case-footer">
+                            <div class="case-dimensions">
+                                <span class="dimension-tag">${caseItem.recommended_dimension_name}</span>
+                            </div>
+                            <button class="case-action" data-case-id="${caseItem.id}">
+                                <i class="fas fa-play"></i> 开始训练
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                return card;
+            },
+            
+            // 获取复杂度点
+            getComplexityDots(complexity) {
+                let dots = '';
+                if (complexity === 'high') {
+                    dots = '<span class="complexity-dot"></span><span class="complexity-dot"></span><span class="complexity-dot"></span>';
+                } else if (complexity === 'medium') {
+                    dots = '<span class="complexity-dot medium"></span><span class="complexity-dot medium"></span><span class="complexity-dot"></span>';
+                } else {
+                    dots = '<span class="complexity-dot low"></span><span class="complexity-dot"></span><span class="complexity-dot"></span>';
+                }
+                return dots;
+            },
+            
+            // 初始化滚动动画
+            initScrollAnimation() {
+                const animateElements = document.querySelectorAll('.fade-in-up');
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+                
+                animateElements.forEach(el => observer.observe(el));
+            },
+            
+            // 设置事件监听器
+            setupEventListeners() {
+                // 筛选器重置按钮
+                const resetFilterBtn = document.getElementById('reset-filter');
+                if (resetFilterBtn) {
+                    resetFilterBtn.addEventListener('click', () => {
+                        this.resetFilters();
+                    });
+                }
+                
+                // 筛选器变化事件
+                const filterSelects = document.querySelectorAll('.filter-select');
+                filterSelects.forEach(select => {
+                    select.addEventListener('change', () => {
+                        this.applyFilters();
+                    });
+                });
+                
+                // 案例操作按钮
+                document.addEventListener('click', (e) => {
+                    if (e.target.closest('.case-action')) {
+                        const btn = e.target.closest('.case-action');
+                        const caseId = btn.dataset.caseId;
+                        this.startCaseTraining(caseId);
+                    }
+                });
+            },
+            
+            // 重置筛选条件
+            resetFilters() {
+                const filterSelects = document.querySelectorAll('.filter-select');
+                filterSelects.forEach(select => {
+                    select.value = 'all';
+                });
+                this.renderCases();
+            },
+            
+            // 应用筛选条件
+            applyFilters() {
+                // 获取筛选条件
+                const typeFilter = document.getElementById('filter-type').value;
+                const difficultyFilter = document.getElementById('filter-difficulty').value;
+                const dimensionFilter = document.getElementById('filter-dimension').value;
+                const durationFilter = document.getElementById('filter-duration').value;
+                
+                // 这里可以添加筛选逻辑
+                console.log('应用筛选条件:', { typeFilter, difficultyFilter, dimensionFilter, durationFilter });
+                // 暂时不实现筛选，直接渲染所有案例
+                this.renderCases();
+            },
+            
+            // 开始案例训练
+            startCaseTraining(caseId) {
+                console.log('开始案例训练:', caseId);
+                // 这里可以添加开始训练的逻辑
+                alert(`开始案例训练: ${caseId}`);
+            }
+        };
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 检查用户是否登录
+            if (typeof Auth !== 'undefined' && Auth.isLoggedIn && !Auth.isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // 初始化案例功能
+            await Cases.init();
+        });
+    </script>
+    
+    <!-- 引入外部JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 引入自定义JS -->
+    <script src="js/nav.js"></script>
+    
+    <!-- 页面初始化脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化导航管理器
+            if (typeof NavManager !== 'undefined') {
+                NavManager.init();
+            }
+            
+            // 初始化AI案例生成功能
+            initAICaseGeneration();
+        });
+        
+        // 初始化AI案例生成功能
+        function initAICaseGeneration() {
+            const generateAICaseBtn = document.getElementById('generate-ai-case-btn');
+            const aiCaseResult = document.getElementById('ai-case-result');
+            const generateNewCaseBtn = document.getElementById('generate-new-case-btn');
+            const saveAICaseBtn = document.getElementById('save-ai-case-btn');
+            
+            // 生成AI案例
+            generateAICaseBtn.addEventListener('click', async function() {
+                const caseType = document.getElementById('ai-case-type').value;
+                const difficulty = document.getElementById('ai-case-difficulty').value;
+                const length = document.getElementById('ai-case-length').value;
+                const targetDimension = document.getElementById('ai-target-dimension').value;
+                
+                try {
+                    // 显示加载状态
+                    generateAICaseBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 生成中...';
+                    generateAICaseBtn.disabled = true;
+                    
+                    // 调用AI服务生成案例
+                    const caseData = await window.generateAICase({
+                        caseType: caseType,
+                        difficulty: difficulty,
+                        length: length,
+                        targetDimension: targetDimension
+                    });
+                    
+                    // 显示结果
+                    document.getElementById('ai-case-title').textContent = caseData.title;
+                    document.getElementById('ai-case-type-result').textContent = caseData.case_type;
+                    document.getElementById('ai-case-dimension-result').textContent = caseData.target_dimension;
+                    document.getElementById('ai-case-description').textContent = caseData.description;
+                    document.getElementById('ai-case-scenario').textContent = caseData.scenario;
+                    
+                    // 显示挑战
+                    const challengesList = document.getElementById('ai-case-challenges');
+                    challengesList.innerHTML = '';
+                    caseData.challenges.forEach(challenge => {
+                        const li = document.createElement('li');
+                        li.textContent = challenge;
+                        challengesList.appendChild(li);
+                    });
+                    
+                    // 显示预期行动
+                    const actionsList = document.getElementById('ai-case-actions');
+                    actionsList.innerHTML = '';
+                    caseData.expected_actions.forEach(action => {
+                        const li = document.createElement('li');
+                        li.textContent = action;
+                        actionsList.appendChild(li);
+                    });
+                    
+                    document.getElementById('ai-case-learning-goals').textContent = caseData.learning_goals;
+                    
+                    aiCaseResult.style.display = 'block';
+                    
+                    // 恢复按钮状态
+                    generateAICaseBtn.innerHTML = '<i class="fas fa-magic"></i> 生成AI案例';
+                    generateAICaseBtn.disabled = false;
+                } catch (error) {
+                    console.error('生成AI案例错误:', error);
+                    alert('生成AI案例失败，请稍后再试。');
+                    
+                    // 恢复按钮状态
+                    generateAICaseBtn.innerHTML = '<i class="fas fa-magic"></i> 生成AI案例';
+                    generateAICaseBtn.disabled = false;
+                }
+            });
+            
+            // 生成新案例
+            generateNewCaseBtn.addEventListener('click', function() {
+                aiCaseResult.style.display = 'none';
+            });
+            
+            // 保存案例
+            saveAICaseBtn.addEventListener('click', function() {
+                // 这里可以添加保存案例的逻辑
+                alert('案例保存成功！');
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 案例管理</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js 图表库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏导航 */
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+        }
+        
+        .sidebar.collapsed {
+            width: 80px;
+        }
+        
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .sidebar.collapsed .sidebar-logo span {
+            display: none;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 1rem;
+        }
+        
+        .menu-title {
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin: 1rem 0 0.5rem 1rem;
+        }
+        
+        .menu-item {
+            margin-bottom: 0.3rem;
+        }
+        
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem 1rem;
+            border-radius: var(--border-radius);
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .menu-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .sidebar.collapsed .menu-link span {
+            display: none;
+        }
+        
+        .menu-link i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            transition: var(--transition);
+        }
+        
+        .sidebar.collapsed ~ .main-content {
+            margin-left: 80px;
+        }
+        
+        /* 顶部导航栏 */
+        .admin-header {
+            background-color: white;
+            box-shadow: var(--shadow);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+        
+        .toggle-sidebar:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .header-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .notification-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        .notification-btn:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 10px;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .user-profile:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .user-role {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        /* 内容区域 */
+        .content {
+            padding: 2rem;
+            background-color: var(--bg-color);
+        }
+        
+        /* 案例管理头部 */
+        .cases-header {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .cases-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-input {
+            padding: 0.8rem 3rem 0.8rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            min-width: 250px;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 85, 170, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+        
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #003366;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background-color: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(0, 51, 102, 0.05);
+        }
+        
+        /* 案例统计 */
+        .cases-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-item {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stat-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .stat-count {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        /* 案例分类图表 */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .chart-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+        
+        .chart-filter {
+            padding: 0.4rem 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 0.8rem;
+            background-color: white;
+            cursor: pointer;
+        }
+        
+        .chart-content {
+            position: relative;
+            height: 300px;
+        }
+        
+        /* 案例列表 */
+        .cases-table-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .table-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-select {
+            padding: 0.6rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            background-color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 85, 170, 0.1);
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        .cases-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .cases-table th,
+        .cases-table td {
+            padding: 1rem 2rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .cases-table th {
+            background-color: var(--bg-color);
+            font-weight: bold;
+            color: var(--primary-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .cases-table tr:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .cases-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .case-title {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .case-description {
+            max-width: 400px;
+            white-space: normal;
+            word-break: break-word;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .case-type {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .type-immersive {
+            background-color: rgba(0, 85, 170, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .type-adversarial {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        
+        .type-highpressure {
+            background-color: rgba(230, 126, 34, 0.1);
+            color: #e67e22;
+        }
+        
+        .type-simulation {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+        }
+        
+        .case-dimension {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .dimension-foresight {
+            background-color: rgba(0, 85, 170, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .dimension-inspiration {
+            background-color: rgba(230, 126, 34, 0.1);
+            color: #e67e22;
+        }
+        
+        .dimension-influence {
+            background-color: rgba(155, 89, 182, 0.1);
+            color: #9b59b6;
+        }
+        
+        .dimension-decision {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        
+        .dimension-control {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+        }
+        
+        .case-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+        }
+        
+        .status-inactive {
+            background-color: rgba(149, 165, 166, 0.1);
+            color: #95a5a6;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            padding: 0.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        
+        .btn-view {
+            background-color: rgba(0, 85, 170, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .btn-view:hover {
+            background-color: rgba(0, 85, 170, 0.2);
+        }
+        
+        .btn-edit {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+        }
+        
+        .btn-edit:hover {
+            background-color: rgba(46, 204, 113, 0.2);
+        }
+        
+        .btn-delete {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        
+        .btn-delete:hover {
+            background-color: rgba(231, 76, 60, 0.2);
+        }
+        
+        /* 分页 */
+        .pagination {
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .pagination-info {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 0.8rem;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            color: var(--text-primary);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .page-btn:hover:not(:disabled) {
+            background-color: var(--bg-color);
+        }
+        
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .page-btn:disabled {
+            color: var(--text-secondary);
+            cursor: not-allowed;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .cases-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .cases-actions {
+                justify-content: space-between;
+            }
+            
+            .search-input {
+                min-width: auto;
+                flex: 1;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .sidebar-header span {
+                display: none;
+            }
+            
+            .menu-link span {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .admin-header {
+                padding: 1rem;
+            }
+            
+            .header-title {
+                font-size: 1.1rem;
+            }
+            
+            .content {
+                padding: 1rem;
+            }
+            
+            .cases-header {
+                padding: 1rem;
+            }
+            
+            .section-title {
+                font-size: 1.3rem;
+            }
+            
+            .cases-actions {
+                flex-direction: column;
+            }
+            
+            .cases-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-content {
+                height: 250px;
+            }
+            
+            .table-header {
+                padding: 1rem;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .table-controls {
+                justify-content: space-between;
+            }
+            
+            .cases-table th,
+            .cases-table td {
+                padding: 0.8rem 1rem;
+            }
+            
+            .pagination {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>管理控制台</span>
+                </div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="menu-title">主菜单</li>
+                <li class="menu-item">
+                    <a href="admin_dashboard.html" class="menu-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>仪表盘</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_users.html" class="menu-link">
+                        <i class="fas fa-users"></i>
+                        <span>用户管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_assessments.html" class="menu-link">
+                        <i class="fas fa-tasks"></i>
+                        <span>评估管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_questions.html" class="menu-link">
+                        <i class="fas fa-question-circle"></i>
+                        <span>题库管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_cases.html" class="menu-link active">
+                        <i class="fas fa-book"></i>
+                        <span>案例管理</span>
+                    </a>
+                </li>
+                
+                <li class="menu-title">系统设置</li>
+                <li class="menu-item">
+                    <a href="admin_reports.html" class="menu-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>数据报表</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_settings.html" class="menu-link">
+                        <i class="fas fa-cog"></i>
+                        <span>系统设置</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_login.html" class="menu-link logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 顶部导航栏 -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar" id="toggle-sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="header-title">案例管理</h1>
+                </div>
+                
+                <div class="header-right">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name">超级管理员</span>
+                            <span class="user-role">系统管理</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- 内容区域 -->
+            <div class="content">
+                <!-- 案例管理头部 -->
+                <div class="cases-header">
+                    <h2 class="section-title">案例管理</h2>
+                    <div class="cases-actions">
+                        <div class="search-box">
+                            <input type="text" class="search-input" placeholder="搜索案例（关键词）">
+                            <i class="fas fa-search search-icon"></i>
+                        </div>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 添加案例
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 案例统计 -->
+                <div class="cases-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-book-open stat-icon"></i>
+                        <div class="stat-count">126</div>
+                        <div class="stat-label">总案例数</div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <i class="fas fa-star stat-icon"></i>
+                        <div class="stat-count">102</div>
+                        <div class="stat-label">活跃案例</div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <i class="fas fa-users stat-icon"></i>
+                        <div class="stat-count">5,894</div>
+                        <div class="stat-label">案例使用次数</div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <i class="fas fa-hourglass-half stat-icon"></i>
+                        <div class="stat-count">4.6</div>
+                        <div class="stat-label">平均案例时长（小时）</div>
+                    </div>
+                </div>
+                
+                <!-- 案例分类图表 -->
+                <div class="charts-container">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3 class="chart-title">案例类型分布</h3>
+                            <select class="chart-filter">
+                                <option value="all">所有案例</option>
+                                <option value="active">活跃案例</option>
+                            </select>
+                        </div>
+                        <div class="chart-content">
+                            <canvas id="caseTypeChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3 class="chart-title">案例难度分布</h3>
+                            <select class="chart-filter">
+                                <option value="all">所有案例</option>
+                                <option value="active">活跃案例</option>
+                            </select>
+                        </div>
+                        <div class="chart-content">
+                            <canvas id="caseDifficultyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 案例列表 -->
+                <div class="cases-table-container">
+                    <div class="table-header">
+                        <div class="table-controls">
+                            <select class="filter-select">
+                                <option value="all">所有类型</option>
+                                <option value="immersive">沉浸式案例</option>
+                                <option value="adversarial">对抗式案例</option>
+                                <option value="highpressure">高压力案例</option>
+                                <option value="simulation">模拟训练</option>
+                            </select>
+                            <select class="filter-select">
+                                <option value="all">所有维度</option>
+                                <option value="foresight">前瞻力</option>
+                                <option value="inspiration">感召力</option>
+                                <option value="influence">影响力</option>
+                                <option value="decision">决断力</option>
+                                <option value="control">控制力</option>
+                            </select>
+                            <select class="filter-select">
+                                <option value="all">所有难度</option>
+                                <option value="easy">初级</option>
+                                <option value="medium">中级</option>
+                                <option value="hard">高级</option>
+                            </select>
+                            <select class="filter-select">
+                                <option value="all">所有状态</option>
+                                <option value="active">活跃</option>
+                                <option value="inactive">非活跃</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-outline">
+                            <i class="fas fa-download"></i> 导出案例
+                        </button>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table class="cases-table">
+                            <thead>
+                                <tr>
+                                    <th>案例标题</th>
+                                    <th>案例ID</th>
+                                    <th>类型</th>
+                                    <th>维度</th>
+                                    <th>难度</th>
+                                    <th>时长</th>
+                                    <th>状态</th>
+                                    <th>使用次数</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="case-title">未来战场环境下的战略决策模拟</div>
+                                        <div class="case-description">
+                                            在复杂多变的战场环境中，指挥官需要根据有限情报制定战略决策，锻炼前瞻力和决策能力。
+                                        </div>
+                                    </td>
+                                    <td>C-20250930-001</td>
+                                    <td>
+                                        <span class="case-type type-immersive">沉浸式案例</span>
+                                    </td>
+                                    <td>
+                                        <span class="case-dimension dimension-foresight">前瞻力</span>
+                                    </td>
+                                    <td>高级</td>
+                                    <td>6小时</td>
+                                    <td>
+                                        <span class="case-status status-active">活跃</span>
+                                    </td>
+                                    <td>156</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑案例">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除案例">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td>
+                                        <div class="case-title">危机时刻的团队士气激励</div>
+                                        <div class="case-description">
+                                            当任务受挫、士气低落时，如何迅速调整团队情绪，重新建立信心，体现领导者的感召力。
+                                        </div>
+                                    </td>
+                                    <td>C-20250930-002</td>
+                                    <td>
+                                        <span class="case-type type-adversarial">对抗式案例</span>
+                                    </td>
+                                    <td>
+                                        <span class="case-dimension dimension-inspiration">感召力</span>
+                                    </td>
+                                    <td>中级</td>
+                                    <td>4小时</td>
+                                    <td>
+                                        <span class="case-status status-active">活跃</span>
+                                    </td>
+                                    <td>124</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑案例">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除案例">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td>
+                                        <div class="case-title">跨部门协作中的影响力提升</div>
+                                        <div class="case-description">
+                                            在没有直接管辖权的情况下，如何通过专业影响力推动跨部门协作，达成共同目标。
+                                        </div>
+                                    </td>
+                                    <td>C-20250929-001</td>
+                                    <td>
+                                        <span class="case-type type-simulation">模拟训练</span>
+                                    </td>
+                                    <td>
+                                        <span class="case-dimension dimension-influence">影响力</span>
+                                    </td>
+                                    <td>中级</td>
+                                    <td>5小时</td>
+                                    <td>
+                                        <span class="case-status status-active">活跃</span>
+                                    </td>
+                                    <td>145</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑案例">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除案例">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td>
+                                        <div class="case-title">战场突发情况的应急处置</div>
+                                        <div class="case-description">
+                                            面对突发敌情变化，如何在有限时间内做出正确决策，检验指挥官的决断力和应变能力。
+                                        </div>
+                                    </td>
+                                    <td>C-20250928-001</td>
+                                    <td>
+                                        <span class="case-type type-highpressure">高压力案例</span>
+                                    </td>
+                                    <td>
+                                        <span class="case-dimension dimension-decision">决断力</span>
+                                    </td>
+                                    <td>高级</td>
+                                    <td>3小时</td>
+                                    <td>
+                                        <span class="case-status status-inactive">非活跃</span>
+                                    </td>
+                                    <td>89</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑案例">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除案例">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td>
+                                        <div class="case-title">多任务并行时的团队控制</div>
+                                        <div class="case-description">
+                                            同时执行多个重要任务时，如何合理分配资源，控制进度，确保各项任务按时完成。
+                                        </div>
+                                    </td>
+                                    <td>C-20250927-001</td>
+                                    <td>
+                                        <span class="case-type type-simulation">模拟训练</span>
+                                    </td>
+                                    <td>
+                                        <span class="case-dimension dimension-control">控制力</span>
+                                    </td>
+                                    <td>中级</td>
+                                    <td>5小时</td>
+                                    <td>
+                                        <span class="case-status status-active">活跃</span>
+                                    </td>
+                                    <td>108</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑案例">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除案例">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- 分页 -->
+                    <div class="pagination">
+                        <div class="pagination-info">
+                            显示 1 至 5 条，共 126 条
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="page-btn" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn">2</button>
+                            <button class="page-btn">3</button>
+                            <button class="page-btn">4</button>
+                            <button class="page-btn">5</button>
+                            <span>...</span>
+                            <button class="page-btn">26</button>
+                            <button class="page-btn">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 检查管理员是否登录
+            if (!Auth.isLoggedIn()) {
+                window.location.href = 'admin_login.html';
+                return;
+            }
+            
+            // 获取当前用户信息
+            const currentUser = Auth.getCurrentUser();
+            if (!currentUser || !currentUser.roles || !currentUser.roles.includes('admin') && !currentUser.roles.includes('instructor')) {
+                window.location.href = 'admin_login.html';
+                return;
+            }
+            
+            // 侧边栏折叠切换
+            const toggleSidebar = document.getElementById('toggle-sidebar');
+            const sidebar = document.getElementById('sidebar');
+            
+            toggleSidebar.addEventListener('click', () => {
+                sidebar.classList.toggle('collapsed');
+            });
+            
+            // 退出登录功能 - 改进版，使用统一的Auth.logout方法
+            document.querySelector('.logout').addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                // 使用改进的Auth.logout方法，传入管理员模式参数
+                Auth.logout({
+                    confirmMessage: '确定要退出登录吗？',
+                    adminMode: true,
+                    redirectUrl: 'admin_login.html',
+                    onConfirm: function() {
+                        console.log('管理员已确认退出登录');
+                    }
+                });
+            });
+            
+            // 加载案例数据
+            await loadCases();
+            
+            // 搜索功能
+            const searchInput = document.querySelector('.search-input');
+            searchInput.addEventListener('input', debounce(function() {
+                const searchTerm = this.value.toLowerCase();
+                loadCases(1, searchTerm);
+            }, 500));
+            
+            // 筛选功能
+            const filterSelects = document.querySelectorAll('.filter-select');
+            filterSelects.forEach(select => {
+                select.addEventListener('change', function() {
+                    loadCases();
+                });
+            });
+            
+            // 图表筛选功能
+            const chartFilters = document.querySelectorAll('.chart-filter');
+            chartFilters.forEach(filter => {
+                filter.addEventListener('change', function() {
+                    initCharts();
+                });
+            });
+            
+            // 添加案例按钮
+            document.querySelector('.btn-primary').addEventListener('click', function() {
+                // 在实际项目中，这里应该打开添加案例模态框
+                // 为了演示，我们直接跳转到添加案例页面
+                alert('添加案例功能即将上线');
+            });
+            
+            // 导出案例按钮
+            document.querySelector('.btn-outline').addEventListener('click', async function() {
+                try {
+                    // 获取所有筛选条件
+                    const searchTerm = document.querySelector('.search-input').value.toLowerCase();
+                    const caseType = document.querySelector('.filter-select:nth-child(2)').value;
+                    const dimension = document.querySelector('.filter-select:nth-child(3)').value;
+                    const difficulty = document.querySelector('.filter-select:nth-child(4)').value;
+                    const status = document.querySelector('.filter-select:nth-child(5)').value;
+                    
+                    // 调用导出API
+                    await Cases.exportCases({
+                        searchTerm,
+                        caseType,
+                        dimension,
+                        difficulty,
+                        status
+                    });
+                    alert('案例导出成功');
+                } catch (error) {
+                    alert(`导出失败: ${error.message}`);
+                }
+            });
+            
+            // 分页功能
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.page-btn') && !e.target.closest('.page-btn').disabled) {
+                    const button = e.target.closest('.page-btn');
+                    if (button.classList.contains('active')) return;
+                    
+                    let page = 1;
+                    if (button.textContent.trim() === '<<') {
+                        page = 1;
+                    } else if (button.textContent.trim() === '>>') {
+                        // 获取总页数，这里简化处理
+                        page = 26;
+                    } else if (button.textContent.trim()) {
+                        page = parseInt(button.textContent.trim());
+                    }
+                    
+                    // 加载对应页码的案例数据
+                    loadCases(page);
+                }
+            });
+            
+            // 初始化图表
+            initCharts();
+        });
+        
+        // 防抖函数
+        function debounce(func, wait) {
+            let timeout;
+            return function() {
+                const context = this;
+                const args = arguments;
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(context, args), wait);
+            };
+        }
+        
+        // 加载案例数据
+        async function loadCases(page = 1, searchTerm = '') {
+            try {
+                // 获取筛选条件
+                const caseType = document.querySelector('.filter-select:nth-child(2)').value;
+                const dimension = document.querySelector('.filter-select:nth-child(3)').value;
+                const difficulty = document.querySelector('.filter-select:nth-child(4)').value;
+                const status = document.querySelector('.filter-select:nth-child(5)').value;
+                
+                // 调用API获取案例数据
+                const cases = await Cases.getAllCases({
+                    page,
+                    pageSize: 10,
+                    searchTerm,
+                    caseType,
+                    dimension,
+                    difficulty,
+                    status
+                });
+                
+                // 清空表格内容
+                const tableBody = document.querySelector('table tbody');
+                tableBody.innerHTML = '';
+                
+                // 填充表格数据
+                cases.forEach(caseItem => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            <div class="case-title">${caseItem.title}</div>
+                            <div class="case-description">${caseItem.description}</div>
+                        </td>
+                        <td>${caseItem.id}</td>
+                        <td>
+                            <span class="case-type type-${getCaseTypeClass(caseItem.case_type)}">${caseItem.case_type}</span>
+                        </td>
+                        <td>
+                            <span class="case-dimension dimension-${getDimensionClass(caseItem.recommended_dimension_name)}">${caseItem.recommended_dimension_name}</span>
+                        </td>
+                        <td>${caseItem.difficulty}</td>
+                        <td>${caseItem.estimated_time}</td>
+                        <td>
+                            <span class="case-status status-${caseItem.is_active ? 'active' : 'inactive'}">${caseItem.is_active ? '活跃' : '非活跃'}</span>
+                        </td>
+                        <td>${caseItem.views_count || 0}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn btn-view" data-id="${caseItem.id}" title="查看详情">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn btn-edit" data-id="${caseItem.id}" title="编辑案例">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn btn-delete" data-id="${caseItem.id}" data-title="${caseItem.title}" title="删除案例">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                
+                // 为操作按钮添加事件监听
+                document.querySelectorAll('.action-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const caseId = this.getAttribute('data-id');
+                        const caseTitle = this.getAttribute('data-title');
+                        
+                        if (this.classList.contains('btn-delete')) {
+                            handleDeleteCase(caseId, caseTitle);
+                        } else if (this.classList.contains('btn-edit')) {
+                            handleEditCase(caseId);
+                        } else if (this.classList.contains('btn-view')) {
+                            handleViewCase(caseId);
+                        }
+                    });
+                });
+                
+                // 更新分页信息
+                updatePagination(page, cases.length, 10, 126); // 126为模拟的总案例数
+            } catch (error) {
+                console.error('加载案例失败:', error);
+                alert(`加载案例失败: ${error.message}`);
+            }
+        }
+        
+        // 获取案例类型对应的CSS类名
+        function getCaseTypeClass(caseType) {
+            const typeMap = {
+                '沉浸式案例': 'immersive',
+                '对抗式案例': 'adversarial',
+                '高压力案例': 'highpressure',
+                '模拟训练': 'simulation'
+            };
+            return typeMap[caseType] || 'default';
+        }
+        
+        // 获取维度对应的CSS类名
+        function getDimensionClass(dimension) {
+            const dimensionMap = {
+                '前瞻力': 'foresight',
+                '感召力': 'charisma',
+                '影响力': 'influence',
+                '决断力': 'decision',
+                '控制力': 'control'
+            };
+            return dimensionMap[dimension] || 'default';
+        }
+        
+        // 处理删除案例
+        async function handleDeleteCase(caseId, caseTitle) {
+            if (confirm(`确定要删除案例 ${caseId}（${caseTitle}）吗？`)) {
+                try {
+                    await Cases.deleteCase(caseId);
+                    alert(`案例 ${caseId} 已删除`);
+                    // 重新加载案例列表
+                    loadCases();
+                } catch (error) {
+                    alert(`删除失败: ${error.message}`);
+                }
+            }
+        }
+        
+        // 处理编辑案例
+        function handleEditCase(caseId) {
+            // 在实际项目中，这里应该打开编辑案例模态框或跳转到编辑页面
+            alert(`即将编辑案例 ${caseId}`);
+        }
+        
+        // 处理查看案例
+        function handleViewCase(caseId) {
+            // 在实际项目中，这里应该打开查看案例详情模态框或跳转到详情页面
+            alert(`即将查看案例 ${caseId} 详情`);
+        }
+        
+        // 更新分页控件
+        function updatePagination(currentPage, pageSize, totalPages, totalItems) {
+            const paginationInfo = document.querySelector('.pagination-info');
+            const startItem = (currentPage - 1) * pageSize + 1;
+            const endItem = Math.min(currentPage * pageSize, totalItems);
+            paginationInfo.textContent = `显示 ${startItem} 至 ${endItem} 条，共 ${totalItems} 条`;
+            
+            // 更新分页按钮状态
+            const pageButtons = document.querySelectorAll('.page-btn');
+            pageButtons.forEach(button => {
+                const pageText = button.textContent.trim();
+                if (pageText && !isNaN(pageText)) {
+                    const pageNum = parseInt(pageText);
+                    button.classList.toggle('active', pageNum === currentPage);
+                }
+            });
+            
+            // 禁用第一页的上一页按钮和最后一页的下一页按钮
+            const prevButton = document.querySelector('.pagination-controls button:first-child');
+            const nextButton = document.querySelector('.pagination-controls button:last-child');
+            prevButton.disabled = currentPage === 1;
+            nextButton.disabled = currentPage === totalPages;
+        }
+        
+        // 初始化图表
+        async function initCharts() {
+            try {
+                // 在实际项目中，这里应该从后端获取图表数据
+                // 为了演示，我们使用模拟数据
+                initCaseTypeChart();
+                initCaseDifficultyChart();
+            } catch (error) {
+                console.error('初始化图表失败:', error);
+                alert(`初始化图表失败: ${error.message}`);
+            }
+        }
+        
+        // 初始化案例类型分布图表
+        function initCaseTypeChart() {
+            const ctx = document.getElementById('caseTypeChart').getContext('2d');
+            const caseTypeChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['沉浸式案例', '对抗式案例', '高压力案例', '模拟训练'],
+                    datasets: [{
+                        data: [35, 25, 20, 20],
+                        backgroundColor: [
+                            '#3498db',
+                            '#e74c3c',
+                            '#e67e22',
+                            '#2ecc71'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+        
+        // 初始化案例难度分布图表
+        function initCaseDifficultyChart() {
+            const ctx = document.getElementById('caseDifficultyChart').getContext('2d');
+            const caseDifficultyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['初级', '中级', '高级'],
+                    datasets: [{
+                        label: '案例数量',
+                        data: [38, 62, 26],
+                        backgroundColor: '#0055aa',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

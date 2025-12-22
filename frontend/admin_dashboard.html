@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 管理员仪表盘</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js 图表库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏导航 */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            /* 添加微妙的纹理背景 */
+            background-image: 
+                radial-gradient(circle at 25px 25px, rgba(255, 255, 255, 0.07) 2%, transparent 0%),
+                radial-gradient(circle at 75px 75px, rgba(255, 255, 255, 0.05) 2%, transparent 0%);
+            background-size: 100px 100px;
+            /* 添加光效 */
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary-color) 0%, var(--secondary-light) 100%);
+        }
+        
+        .sidebar.collapsed {
+            width: 80px;
+        }
+        
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .sidebar.collapsed .sidebar-logo span {
+            display: none;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 1rem;
+        }
+        
+        .menu-title {
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin: 1rem 0 0.5rem 1rem;
+        }
+        
+        .menu-item {
+            margin-bottom: 0.3rem;
+        }
+        
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem 1rem;
+            border-radius: var(--border-radius);
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .menu-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-link.active {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
+            border-left: 3px solid var(--secondary-color);
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar.collapsed .menu-link span {
+            display: none;
+        }
+        
+        .menu-link i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            transition: var(--transition);
+        }
+        
+        .sidebar.collapsed ~ .main-content {
+            margin-left: 80px;
+        }
+        
+        /* 顶部导航栏 - 专业军事风格设计 */
+        :root {
+            --navy-dark: #051622;
+            --navy-medium: #13293d;
+            --navy-light: #2c3e50;
+            --gold-primary: #ffc107;
+            --gold-secondary: #c08c00;
+        }
+        
+        .admin-header {
+            /* 深蓝军事风格背景 - 多层渐变 */
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-medium) 100%) !important;
+            
+            /* 精致的军事纹理 */
+            background-image: 
+                /* 网格纹理 */
+                linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                /* 微妙的水平线 */
+                linear-gradient(180deg, rgba(255, 212, 0, 0.03) 1px, transparent 1px);
+            
+            /* 背景大小设置 */
+            background-size: 20px 20px, 20px 20px, 100% 100%;
+            
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            color: white !important;
+            
+            /* 增强的军事风格边框 */
+            border-bottom: 3px solid var(--gold-secondary);
+            border-top: 1px solid rgba(255, 212, 0, 0.2);
+            
+            /* 立体感阴影 */
+            box-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            
+            /* 确保内容不受光效影响 */
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 顶部精致光效条 */
+        .admin-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 212, 0, 0.8), 
+                transparent
+            );
+            z-index: 1;
+        }
+        
+        /* 顶部光晕效果 */
+        .admin-header::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: radial-gradient(
+                circle at 50% 0%,
+                rgba(255, 212, 0, 0.15) 0%,
+                transparent 70%
+            );
+            pointer-events: none;
+        }
+        
+        /* 导航栏内容容器 */
+        .admin-header-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* 导航栏左侧内容 */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        /* 侧边栏切换按钮 */
+        .toggle-sidebar {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            color: white !important;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: all 0.3s ease !important;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .toggle-sidebar:hover {
+            background: rgba(255, 212, 0, 0.2) !important;
+            border-color: var(--gold-primary) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(255, 212, 0, 0.3);
+        }
+        
+        /* 标题样式 */
+        .header-title {
+            font-family: 'Arial', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: white !important;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            margin: 0;
+            font-size: 1.3rem;
+        }
+        
+        /* 导航栏右侧内容 */
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        /* 通知按钮 */
+        .notification-btn {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            color: white !important;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            position: relative;
+            transition: all 0.3s ease !important;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .notification-btn:hover {
+            background: rgba(255, 212, 0, 0.2) !important;
+            border-color: var(--gold-primary) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(255, 212, 0, 0.3);
+        }
+        
+        /* 通知徽章 */
+        .notification-badge {
+            background: #dc3545 !important;
+            color: white !important;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        /* 用户信息区域 */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .user-profile:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: var(--gold-primary);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--navy-dark) !important;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 500;
+            color: white !important;
+            font-size: 0.9rem;
+        }
+        
+        .user-role {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.8) !important;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .user-role {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        /* 仪表盘内容 */
+        .dashboard-content {
+            padding: 2rem;
+            background-color: var(--bg-color);
+        }
+        
+        /* 统计卡片 */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .stat-icon-users {
+            background-color: var(--primary-color);
+        }
+        
+        .stat-icon-assessments {
+            background-color: var(--secondary-color);
+        }
+        
+        .stat-icon-cases {
+            background-color: var(--accent-color);
+        }
+        
+        .stat-icon-questions {
+            background-color: #f39c12;
+        }
+        
+        .stat-content {
+            flex: 1;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 0.2rem;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        /* 图表区域 */
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .chart-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+        
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chart-period {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .period-btn {
+            padding: 0.3rem 0.8rem;
+            border: none;
+            border-radius: var(--border-radius);
+            background-color: var(--bg-color);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .period-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .chart-wrapper {
+            height: 300px;
+        }
+        
+        /* 最近活动 */
+        .recent-activities {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+        
+        .activities-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+        }
+        
+        .activities-list {
+            display: space-y;
+            gap: 1rem;
+        }
+        
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        
+        .activity-icon-login {
+            background-color: var(--primary-color);
+        }
+        
+        .activity-icon-assessment {
+            background-color: var(--secondary-color);
+        }
+        
+        .activity-icon-case {
+            background-color: var(--accent-color);
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-description {
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
+        }
+        
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .sidebar-header span {
+                display: none;
+            }
+            
+            .menu-link span {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .admin-header {
+                padding: 1rem;
+            }
+            
+            .header-title {
+                font-size: 1.1rem;
+            }
+            
+            .dashboard-content {
+                padding: 1rem;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-wrapper {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>管理控制台</span>
+                </div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="menu-title">主菜单</li>
+                <li class="menu-item">
+                    <a href="admin_dashboard.html" class="menu-link active">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>仪表盘</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_users.html" class="menu-link">
+                        <i class="fas fa-users"></i>
+                        <span>用户管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_assessments.html" class="menu-link">
+                        <i class="fas fa-tasks"></i>
+                        <span>评估管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_questions.html" class="menu-link">
+                        <i class="fas fa-question-circle"></i>
+                        <span>题库管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_cases.html" class="menu-link">
+                        <i class="fas fa-book"></i>
+                        <span>案例管理</span>
+                    </a>
+                </li>
+                
+                <li class="menu-title">系统设置</li>
+                <li class="menu-item">
+                    <a href="admin_reports.html" class="menu-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>数据报表</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_settings.html" class="menu-link">
+                        <i class="fas fa-cog"></i>
+                        <span>系统设置</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_login.html" class="menu-link logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 顶部导航栏 -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar" id="toggle-sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="header-title">管理员仪表盘</h1>
+                </div>
+                
+                <div class="header-right">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name">超级管理员</span>
+                            <span class="user-role">系统管理</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- 仪表盘内容 -->
+            <div class="dashboard-content">
+                <!-- 统计卡片 -->
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-users">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">1,258</div>
+                            <div class="stat-label">注册用户</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-assessments">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">3,420</div>
+                            <div class="stat-label">已完成评估</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-cases">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">85</div>
+                            <div class="stat-label">训练案例</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-questions">
+                            <i class="fas fa-question-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">320</div>
+                            <div class="stat-label">评估题目</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 图表区域 -->
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <div class="chart-title">
+                            <span>平台活跃用户趋势</span>
+                            <div class="chart-period">
+                                <button class="period-btn active">周</button>
+                                <button class="period-btn">月</button>
+                                <button class="period-btn">年</button>
+                            </div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="userActivityChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-title">
+                            <span>领导力维度分布</span>
+                            <div class="chart-period">
+                                <button class="period-btn active">最新</button>
+                                <button class="period-btn">平均</button>
+                                <button class="period-btn">趋势</button>
+                            </div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="leadershipDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 最近活动 -->
+                <div class="recent-activities">
+                    <h2 class="activities-title">最近活动</h2>
+                    <div class="activities-list">
+                        <div class="activity-item">
+                            <div class="activity-icon activity-icon-login">
+                                <i class="fas fa-sign-in-alt"></i>
+                            </div>
+                            <div class="activity-content">
+                                <p class="activity-description">用户 <strong>张三</strong> 登录了系统</p>
+                                <p class="activity-time">10分钟前</p>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div class="activity-icon activity-icon-assessment">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="activity-content">
+                                <p class="activity-description">用户 <strong>李四</strong> 完成了领导力评估</p>
+                                <p class="activity-time">30分钟前</p>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div class="activity-icon activity-icon-case">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="activity-content">
+                                <p class="activity-description">用户 <strong>王五</strong> 完成了案例训练《危机决策》</p>
+                                <p class="activity-time">1小时前</p>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div class="activity-icon activity-icon-login">
+                                <i class="fas fa-sign-in-alt"></i>
+                            </div>
+                            <div class="activity-content">
+                                <p class="activity-description">管理员 <strong>超级管理员</strong> 登录了后台</p>
+                                <p class="activity-time">2小时前</p>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div class="activity-icon activity-icon-assessment">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="activity-content">
+                                <p class="activity-description">用户 <strong>赵六</strong> 开始了领导力评估</p>
+                                <p class="activity-time">3小时前</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 检查管理员是否登录
+            const adminToken = localStorage.getItem('admin_token');
+            if (!adminToken) {
+                window.location.href = 'admin_login.html';
+                return;
+            }
+            
+            // 模拟管理员信息 - 实际项目中应从API获取
+            const adminUser = {
+                username: '超级管理员',
+                role: '系统管理'
+            };
+            
+            // 侧边栏折叠切换
+            const toggleSidebar = document.getElementById('toggle-sidebar');
+            const sidebar = document.getElementById('sidebar');
+            
+            toggleSidebar.addEventListener('click', () => {
+                sidebar.classList.toggle('collapsed');
+            });
+            
+            // 退出登录功能 - 改进版，确保所有退出按钮都能正常工作
+            document.querySelectorAll('.logout').forEach(function(logoutElement) {
+                logoutElement.addEventListener('click', function(e) {
+                    // 首先阻止所有默认行为
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // 使用改进的Auth.logout方法，传入管理员模式参数
+                    Auth.logout({
+                        confirmMessage: '确定要退出登录吗？',
+                        adminMode: true,
+                        redirectUrl: 'admin_login.html',
+                        onConfirm: function() {
+                            console.log('管理员已确认退出登录');
+                        }
+                    });
+                });
+            });
+            
+            // 模拟数据 - 实际项目中应从API获取
+            const userActivityData = {
+                labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                data: [65, 59, 80, 81, 56, 55, 72]
+            };
+            
+            const leadershipDistributionData = {
+                labels: ['前瞻力', '感召力', '影响力', '决断力', '控制力'],
+                data: [85, 75, 70, 65, 90]
+            };
+            
+            // 定义Visualization对象来处理图表绘制
+            const Visualization = {
+                drawLineChart: function(canvasId, chartData) {
+                    const ctx = document.getElementById(canvasId).getContext('2d');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: chartData.labels,
+                            datasets: [{
+                                label: '用户活跃数',
+                                data: chartData.data,
+                                borderColor: '#4CAF50',
+                                backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true
+                                }
+                            }
+                        }
+                    });
+                },
+                drawBarChart: function(canvasId, chartData) {
+                    const ctx = document.getElementById(canvasId).getContext('2d');
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: chartData.labels,
+                            datasets: [{
+                                label: '维度得分',
+                                data: chartData.data,
+                                backgroundColor: '#2196F3',
+                                borderColor: '#1976D2',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 100
+                                }
+                            }
+                        }
+                    });
+                }
+            };
+            
+            // 绘制图表
+            Visualization.drawLineChart('userActivityChart', userActivityData);
+            Visualization.drawBarChart('leadershipDistributionChart', leadershipDistributionData);
+            
+            // 时间周期切换功能
+            document.querySelectorAll('.period-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const parent = this.parentElement;
+                    parent.querySelectorAll('.period-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // 实际项目中，这里应该根据选择的时间周期重新加载数据和图表
+                    console.log(`切换到${this.textContent}视图`);
+                });
+            });
+        });
+    </script>
+    <!-- 认证相关脚本 -->
+    <script src="js/auth.js"></script>
+    <!-- 通知和统计卡片交互脚本 -->
+    <script src="js/notifications.js"></script>
+</body>
+</html>

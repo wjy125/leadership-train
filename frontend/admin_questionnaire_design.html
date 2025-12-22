@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 评估问卷设计</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 14px;
+            color: #333;
+            background-color: #f5f7fa;
+            line-height: 1.5;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 侧边栏样式 */
+        #sidebar {
+            width: 240px;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            transition: width 0.3s ease;
+            overflow-y: auto;
+        }
+
+        #sidebar.collapsed {
+            width: 60px;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #34495e;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-logo {
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-logo i {
+            margin-right: 10px;
+            color: #3498db;
+        }
+
+        #sidebar.collapsed .sidebar-logo span {
+            display: none;
+        }
+
+        .nav-menu {
+            padding: 10px 0;
+        }
+
+        .nav-item {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-item:hover {
+            background-color: #34495e;
+        }
+
+        .nav-item.active {
+            background-color: #3498db;
+            border-left: 4px solid #2980b9;
+        }
+
+        .nav-item i {
+            font-size: 16px;
+            width: 20px;
+        }
+
+        .nav-item span {
+            margin-left: 15px;
+        }
+
+        #sidebar.collapsed .nav-item span {
+            display: none;
+        }
+
+        .sub-menu {
+            padding-left: 20px;
+            display: none;
+        }
+
+        .nav-item.open .sub-menu {
+            display: block;
+        }
+
+        .nav-item .toggle-icon {
+            margin-left: auto;
+            transition: transform 0.3s;
+        }
+
+        .nav-item.open .toggle-icon {
+            transform: rotate(90deg);
+        }
+
+        #sidebar.collapsed .nav-item .toggle-icon {
+            display: none;
+        }
+
+        /* 主内容区域样式 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* 顶部导航栏样式 */
+        .top-navbar {
+            height: 60px;
+            background-color: #fff;
+            border-bottom: 1px solid #e1e8ed;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #333;
+            margin-right: 20px;
+        }
+
+        .page-title {
+            font-size: 18px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+        }
+
+        .notification-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #555;
+            position: relative;
+            margin-right: 20px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #e74c3c;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #3498db;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: #777;
+        }
+
+        /* 问卷设计区域样式 */
+        .content-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .questionnaire-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 500;
+            color: #2c3e50;
+            margin-right: 20px;
+        }
+
+        .questionnaire-stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        /* 问卷设计主体样式 */
+        .questionnaire-design-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 500;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e1e8ed;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .checkbox-group, .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .checkbox-item, .radio-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .checkbox-item input, .radio-item input {
+            margin-right: 8px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #3498db;
+            color: #3498db;
+        }
+
+        .btn-outline:hover {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* 问题列表样式 */
+        .questions-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .add-question-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 2px dashed #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .add-question-btn:hover {
+            background-color: #e9ecef;
+            border-color: #3498db;
+            color: #3498db;
+        }
+
+        .question-item {
+            background-color: #f8f9fa;
+            border: 1px solid #e1e8ed;
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .question-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .question-content {
+            flex: 1;
+        }
+
+        .question-number {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background-color: #3498db;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+
+        .question-type {
+            display: inline-block;
+            padding: 2px 8px;
+            background-color: #95a5a6;
+            color: white;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-left: 10px;
+        }
+
+        .question-text {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .question-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .question-action-btn {
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: #777;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .question-action-btn:hover {
+            background-color: #e1e8ed;
+            color: #3498db;
+        }
+
+        .question-options {
+            margin-top: 15px;
+            padding-left: 35px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .option-checkbox {
+            margin-right: 10px;
+        }
+
+        .option-text {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .option-actions {
+            display: flex;
+            gap: 5px;
+            margin-left: 10px;
+        }
+
+        .option-action-btn {
+            background: none;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            color: #777;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .option-action-btn:hover {
+            background-color: #e1e8ed;
+            color: #3498db;
+        }
+
+        .add-option-btn {
+            margin-top: 10px;
+            background: none;
+            border: 1px dashed #95a5a6;
+            color: #95a5a6;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-option-btn:hover {
+            border-color: #3498db;
+            color: #3498db;
+        }
+
+        /* 问卷预览和保存区域 */
+        .questionnaire-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .questionnaire-stats {
+                flex-wrap: wrap;
+            }
+            
+            .stat-card {
+                min-width: calc(50% - 10px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            #sidebar {
+                transform: translateX(-100%);
+                position: absolute;
+                z-index: 1000;
+                height: 100vh;
+            }
+            
+            #sidebar.collapsed {
+                transform: translateX(0);
+                width: 240px;
+            }
+            
+            .stat-card {
+                min-width: 100%;
+            }
+            
+            .questionnaire-footer {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .btn-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏导航 -->
+        <aside id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-landmark"></i>
+                    <span>领导力评估平台</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <div class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>控制台</span>
+                </div>
+                <div class="nav-item active">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>评估管理</span>
+                    <i class="fas fa-chevron-right toggle-icon"></i>
+                    <div class="sub-menu">
+                        <div class="nav-item">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>评估概览</span>
+                        </div>
+                        <div class="nav-item active">
+                            <i class="fas fa-edit"></i>
+                            <span>问卷设计</span>
+                        </div>
+                        <div class="nav-item">
+                            <i class="fas fa-history"></i>
+                            <span>评估历史</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-book-open"></i>
+                    <span>案例管理</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>用户管理</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>系统设置</span>
+                    <i class="fas fa-chevron-right toggle-icon"></i>
+                    <div class="sub-menu">
+                        <div class="nav-item">
+                            <i class="fas fa-user-cog"></i>
+                            <span>权限管理</span>
+                        </div>
+                        <div class="nav-item">
+                            <i class="fas fa-sliders-h"></i>
+                            <span>参数设置</span>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 顶部导航栏 -->
+            <header class="top-navbar">
+                <div class="navbar-left">
+                    <button id="toggle-sidebar" class="toggle-sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">评估问卷设计</h1>
+                </div>
+                <div class="navbar-right">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <div class="user-profile">
+                        <div class="user-avatar">AD</div>
+                        <div class="user-info">
+                            <div class="user-name">管理员</div>
+                            <div class="user-role">超级管理员</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 内容区域 -->
+            <div class="content-container">
+                <!-- 问卷设计统计 -->
+                <div class="questionnaire-stats">
+                    <div class="stat-card">
+                        <div class="stat-value">26</div>
+                        <div class="stat-label">已有问卷</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">5</div>
+                        <div class="stat-label">设计中问卷</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">86%</div>
+                        <div class="stat-label">完成率</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">本月创建</div>
+                    </div>
+                </div>
+
+                <!-- 问卷基本信息设置 -->
+                <div class="questionnaire-design-container">
+                    <h2 class="section-title">问卷基本信息</h2>
+                    <div class="form-group">
+                        <label class="form-label" for="questionnaire-title">问卷标题</label>
+                        <input type="text" id="questionnaire-title" class="form-input" placeholder="请输入问卷标题">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="questionnaire-description">问卷描述</label>
+                        <textarea id="questionnaire-description" class="form-textarea" placeholder="请输入问卷描述"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">评估维度</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="dimensions" value="foresight">
+                                <span>前瞻力</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="dimensions" value="charisma">
+                                <span>感召力</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="dimensions" value="influence">
+                                <span>影响力</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="dimensions" value="decision">
+                                <span>决断力</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="dimensions" value="control">
+                                <span>控制力</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="estimated-time">预计完成时间</label>
+                        <input type="number" id="estimated-time" class="form-input" placeholder="请输入预计完成时间（分钟）">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="target-group">适用人群</label>
+                        <select id="target-group" class="form-select">
+                            <option value="">请选择适用人群</option>
+                            <option value="junior">初级管理者</option>
+                            <option value="middle">中级管理者</option>
+                            <option value="senior">高级管理者</option>
+                            <option value="all">全体管理者</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">问卷设置</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="settings" value="required-all">
+                                <span>所有问题必填</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="settings" value="random-order">
+                                <span>随机排序问题</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="settings" value="show-progress">
+                                <span>显示进度条</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="settings" value="save-draft">
+                                <span>自动保存草稿</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 问题列表 -->
+                <div class="questions-container">
+                    <h2 class="section-title">问题列表</h2>
+                    <button id="add-question-btn" class="add-question-btn">
+                        <i class="fas fa-plus"></i> 添加问题
+                    </button>
+                    <div id="questions-list">
+                        <!-- 问题将动态添加到这里 -->
+                    </div>
+                </div>
+
+                <!-- 问卷预览和保存区域 -->
+                <div class="questionnaire-footer">
+                    <div>
+                        <button id="preview-questionnaire-btn" class="btn btn-secondary">
+                            <i class="fas fa-eye"></i> 预览问卷
+                        </button>
+                    </div>
+                    <div class="btn-group">
+                        <button id="save-draft-btn" class="btn btn-outline">
+                            <i class="fas fa-save"></i> 保存草稿
+                        </button>
+                        <button id="publish-questionnaire-btn" class="btn btn-success">
+                            <i class="fas fa-paper-plane"></i> 发布问卷
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 添加问题模态框 -->
+    <div id="add-question-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 2000; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 8px; padding: 30px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="font-size: 20px; font-weight: 500; color: #2c3e50;">添加问题</h3>
+                <button id="close-modal-btn" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #777;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="question-text">问题内容</label>
+                <textarea id="question-text" class="form-textarea" placeholder="请输入问题内容"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="question-type">问题类型</label>
+                <select id="question-type" class="form-select">
+                    <option value="single">单选题</option>
+                    <option value="multiple">多选题</option>
+                    <option value="text">文本输入</option>
+                    <option value="rating">评分题</option>
+                </select>
+            </div>
+            <div id="options-container" class="form-group">
+                <label class="form-label">选项（至少2个）</label>
+                <div id="options-list">
+                    <div class="option-item">
+                        <input type="text" class="option-text" placeholder="选项1">
+                        <button class="option-action-btn remove-option-btn">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                    <div class="option-item">
+                        <input type="text" class="option-text" placeholder="选项2">
+                        <button class="option-action-btn remove-option-btn">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <button id="add-option-btn" class="add-option-btn">
+                    <i class="fas fa-plus"></i> 添加选项
+                </button>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="question-dimension">评估维度</label>
+                <select id="question-dimension" class="form-select">
+                    <option value="">不指定维度</option>
+                    <option value="foresight">前瞻力</option>
+                    <option value="charisma">感召力</option>
+                    <option value="influence">影响力</option>
+                    <option value="decision">决断力</option>
+                    <option value="control">控制力</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="question-score">分数权重</label>
+                <input type="number" id="question-score" class="form-input" value="1" min="1" max="10">
+            </div>
+            <div class="form-group">
+                <label class="checkbox-item">
+                    <input type="checkbox" id="question-required">
+                    <span>必填问题</span>
+                </label>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 30px;">
+                <button id="cancel-add-question-btn" class="btn btn-secondary">取消</button>
+                <button id="confirm-add-question-btn" class="btn btn-primary">确认添加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 预览问卷模态框 -->
+    <div id="preview-questionnaire-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 2000; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 8px; padding: 30px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="font-size: 20px; font-weight: 500; color: #2c3e50;">问卷预览</h3>
+                <button id="close-preview-modal-btn" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #777;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="preview-content">
+                <!-- 预览内容将动态添加到这里 -->
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 30px;">
+                <button id="close-preview-btn" class="btn btn-secondary">关闭预览</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/questionnaire.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 检查管理员是否登录
+            if (!Auth.isLoggedIn()) {
+                window.location.href = 'admin_login.html';
+                return;
+            }
+            
+            // 获取当前用户信息
+            const currentUser = Auth.getCurrentUser();
+            if (!currentUser || !currentUser.roles || !currentUser.roles.includes('admin') && !currentUser.roles.includes('instructor')) {
+                window.location.href = 'admin_login.html';
+                return;
+            }
+            
+            // 侧边栏折叠切换
+            const toggleSidebar = document.getElementById('toggle-sidebar');
+            const sidebar = document.getElementById('sidebar');
+            
+            toggleSidebar.addEventListener('click', () => {
+                sidebar.classList.toggle('collapsed');
+            });
+            
+            // 退出登录功能 - 改进版，使用统一的Auth.logout方法
+            document.querySelectorAll('.logout').forEach(function(logoutElement) {
+                logoutElement.addEventListener('click', function(e) {
+                    // 首先阻止所有默认行为
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // 使用改进的Auth.logout方法，传入管理员模式参数
+                    Auth.logout({
+                        confirmMessage: '确定要退出登录吗？',
+                        adminMode: true,
+                        redirectUrl: 'admin_login.html',
+                        onConfirm: function() {
+                            console.log('管理员已确认退出登录');
+                        }
+                    });
+                });
+            });
+            
+            // 初始化问卷数据
+            let questionnaireData = {
+                title: '',
+                description: '',
+                dimensions: [],
+                estimatedTime: 0,
+                targetGroup: '',
+                settings: {
+                    requiredAll: false,
+                    randomOrder: false,
+                    showProgress: false,
+                    saveDraft: true
+                },
+                questions: []
+            };
+            
+            // 加载保存的问卷草稿（如果有）
+            await loadQuestionnaireDraft();
+            
+            // 侧边栏子菜单展开/折叠
+            document.querySelectorAll('.nav-item').forEach(item => {
+                if (item.querySelector('.sub-menu')) {
+                    item.addEventListener('click', (e) => {
+                        if (e.target !== item.querySelector('.toggle-icon') && !item.querySelector('.toggle-icon').contains(e.target)) {
+                            item.classList.toggle('open');
+                        }
+                    });
+                }
+            });
+            
+            // 添加问题按钮点击事件
+            document.getElementById('add-question-btn').addEventListener('click', () => {
+                document.getElementById('add-question-modal').style.display = 'flex';
+                document.getElementById('question-text').focus();
+            });
+            
+            // 关闭添加问题模态框
+            document.getElementById('close-modal-btn').addEventListener('click', () => {
+                document.getElementById('add-question-modal').style.display = 'none';
+                resetAddQuestionModal();
+            });
+            
+            document.getElementById('cancel-add-question-btn').addEventListener('click', () => {
+                document.getElementById('add-question-modal').style.display = 'none';
+                resetAddQuestionModal();
+            });
+            
+            // 问题类型变化时的处理
+            document.getElementById('question-type').addEventListener('change', () => {
+                const questionType = document.getElementById('question-type').value;
+                const optionsContainer = document.getElementById('options-container');
+                
+                if (questionType === 'text') {
+                    optionsContainer.style.display = 'none';
+                } else {
+                    optionsContainer.style.display = 'block';
+                }
+            });
+            
+            // 添加选项按钮点击事件
+            document.getElementById('add-option-btn').addEventListener('click', () => {
+                const optionsList = document.getElementById('options-list');
+                const optionCount = optionsList.querySelectorAll('.option-item').length + 1;
+                
+                const optionItem = document.createElement('div');
+                optionItem.className = 'option-item';
+                optionItem.innerHTML = `
+                    <input type="text" class="option-text" placeholder="选项${optionCount}">
+                    <button class="option-action-btn remove-option-btn">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                `;
+                
+                optionsList.appendChild(optionItem);
+                
+                // 为新添加的移除选项按钮添加事件监听
+                optionItem.querySelector('.remove-option-btn').addEventListener('click', function() {
+                    if (optionsList.querySelectorAll('.option-item').length > 2) {
+                        optionItem.remove();
+                        updateOptionPlaceholders();
+                    } else {
+                        alert('至少需要保留2个选项');
+                    }
+                });
+                
+                // 聚焦到新添加的选项输入框
+                optionItem.querySelector('.option-text').focus();
+            });
+            
+            // 为初始的移除选项按钮添加事件监听
+            document.querySelectorAll('.remove-option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const optionsList = document.getElementById('options-list');
+                    if (optionsList.querySelectorAll('.option-item').length > 2) {
+                        this.closest('.option-item').remove();
+                        updateOptionPlaceholders();
+                    } else {
+                        alert('至少需要保留2个选项');
+                    }
+                });
+            });
+            
+            // 确认添加问题
+            document.getElementById('confirm-add-question-btn').addEventListener('click', async () => {
+                const questionText = document.getElementById('question-text').value.trim();
+                const questionType = document.getElementById('question-type').value;
+                const questionDimension = document.getElementById('question-dimension').value;
+                const questionScore = parseInt(document.getElementById('question-score').value) || 1;
+                const questionRequired = document.getElementById('question-required').checked;
+                
+                if (!questionText) {
+                    alert('请输入问题内容');
+                    document.getElementById('question-text').focus();
+                    return;
+                }
+                
+                let options = [];
+                if (questionType !== 'text') {
+                    const optionInputs = document.querySelectorAll('.option-text');
+                    options = Array.from(optionInputs).map(input => input.value.trim());
+                    
+                    // 检查选项是否为空
+                    const hasEmptyOption = options.some(option => !option);
+                    if (hasEmptyOption) {
+                        alert('请填写所有选项');
+                        return;
+                    }
+                }
+                
+                // 创建新问题对象
+                const newQuestion = {
+                    id: Date.now().toString(),
+                    text: questionText,
+                    type: questionType,
+                    options: options,
+                    dimension: questionDimension,
+                    score: questionScore,
+                    required: questionRequired
+                };
+                
+                // 添加到问卷数据中
+                questionnaireData.questions.push(newQuestion);
+                
+                // 更新问题列表显示
+                updateQuestionsList();
+                
+                // 关闭模态框并重置
+                document.getElementById('add-question-modal').style.display = 'none';
+                resetAddQuestionModal();
+                
+                // 自动保存草稿
+                if (questionnaireData.settings.saveDraft) {
+                    try {
+                        await saveQuestionnaireDraft();
+                    } catch (error) {
+                        console.error('自动保存失败:', error);
+                        // 自动保存失败不提示用户
+                    }
+                }
+            });
+            
+            // 保存草稿按钮点击事件
+            document.getElementById('save-draft-btn').addEventListener('click', async () => {
+                try {
+                    // 收集问卷基本信息
+                    collectQuestionnaireBasicInfo();
+                    
+                    await saveQuestionnaireDraft();
+                    // 注意：成功消息已在saveQuestionnaireDraft函数内部处理
+                } catch (error) {
+                    console.error('保存失败:', error);
+                    alert(`保存失败: ${error.message}`);
+                }
+            });
+            
+            // 发布问卷按钮点击事件
+            document.getElementById('publish-questionnaire-btn').addEventListener('click', async () => {
+                try {
+                    // 收集问卷基本信息
+                    collectQuestionnaireBasicInfo();
+                    
+                    // 验证问卷完整性
+                    if (!validateQuestionnaire()) {
+                        return;
+                    }
+                    
+                    if (confirm('确定要发布此问卷吗？发布后将无法修改。')) {
+                        await publishQuestionnaire();
+                        // 注意：成功消息和跳转已在publishQuestionnaire函数内部处理
+                    }
+                } catch (error) {
+                    console.error('发布失败:', error);
+                    alert(`发布失败: ${error.message}`);
+                }
+            });
+            
+            // 预览问卷按钮点击事件
+            document.getElementById('preview-questionnaire-btn').addEventListener('click', async () => {
+                try {
+                    // 收集问卷基本信息
+                    collectQuestionnaireBasicInfo();
+                    
+                    // 使用新的预览函数，在新窗口打开预览
+                    previewQuestionnaire();
+                } catch (error) {
+                    console.error('预览失败:', error);
+                    alert(`预览失败: ${error.message || '预览失败，请稍后重试'}`);
+                }
+            });
+            
+            // 关闭预览问卷模态框
+            document.getElementById('close-preview-modal-btn').addEventListener('click', () => {
+                document.getElementById('preview-questionnaire-modal').style.display = 'none';
+            });
+            
+            document.getElementById('close-preview-btn').addEventListener('click', () => {
+                document.getElementById('preview-questionnaire-modal').style.display = 'none';
+            });
+            
+            // 问卷设置变更时自动保存
+            document.querySelectorAll('input[name="settings"], #questionnaire-title, #questionnaire-description, #estimated-time, #target-group').forEach(element => {
+                element.addEventListener('change', async () => {
+                    if (document.getElementById('save-draft').checked) {
+                        collectQuestionnaireBasicInfo();
+                        try {
+                            await saveQuestionnaireDraft();
+                        } catch (error) {
+                            console.error('自动保存失败:', error);
+                            // 自动保存失败不提示用户
+                        }
+                    }
+                });
+            });
+            
+            document.querySelectorAll('input[name="dimensions"]').forEach(element => {
+                element.addEventListener('change', async () => {
+                    if (document.getElementById('save-draft').checked) {
+                        collectQuestionnaireBasicInfo();
+                        try {
+                            await saveQuestionnaireDraft();
+                        } catch (error) {
+                            console.error('自动保存失败:', error);
+                            // 自动保存失败不提示用户
+                        }
+                    }
+                });
+            });
+        });
+        
+        // 重置添加问题模态框
+        function resetAddQuestionModal() {
+            document.getElementById('question-text').value = '';
+            document.getElementById('question-type').value = 'single';
+            document.getElementById('question-dimension').value = '';
+            document.getElementById('question-score').value = '1';
+            document.getElementById('question-required').checked = false;
+            
+            // 重置选项列表
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = `
+                <div class="option-item">
+                    <input type="text" class="option-text" placeholder="选项1">
+                    <button class="option-action-btn remove-option-btn">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+                <div class="option-item">
+                    <input type="text" class="option-text" placeholder="选项2">
+                    <button class="option-action-btn remove-option-btn">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            `;
+            
+            // 重新为移除选项按钮添加事件监听
+            document.querySelectorAll('.remove-option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const optionsList = document.getElementById('options-list');
+                    if (optionsList.querySelectorAll('.option-item').length > 2) {
+                        this.closest('.option-item').remove();
+                        updateOptionPlaceholders();
+                    } else {
+                        alert('至少需要保留2个选项');
+                    }
+                });
+            });
+            
+            // 显示选项容器
+            document.getElementById('options-container').style.display = 'block';
+        }
+        
+        // 更新选项占位符
+        function updateOptionPlaceholders() {
+            const optionInputs = document.querySelectorAll('.option-text');
+            optionInputs.forEach((input, index) => {
+                input.placeholder = `选项${index + 1}`;
+            });
+        }
+        
+        // 更新问题列表显示
+        function updateQuestionsList() {
+            const questionsList = document.getElementById('questions-list');
+            questionsList.innerHTML = '';
+            
+            questionnaireData.questions.forEach((question, index) => {
+                const questionItem = document.createElement('div');
+                questionItem.className = 'question-item';
+                
+                // 获取问题类型显示文本
+                let questionTypeText = '';
+                switch (question.type) {
+                    case 'single':
+                        questionTypeText = '单选题';
+                        break;
+                    case 'multiple':
+                        questionTypeText = '多选题';
+                        break;
+                    case 'text':
+                        questionTypeText = '文本输入';
+                        break;
+                    case 'rating':
+                        questionTypeText = '评分题';
+                        break;
+                }
+                
+                // 获取评估维度显示文本
+                let dimensionText = '';
+                if (question.dimension) {
+                    const dimensionMap = {
+                        'foresight': '前瞻力',
+                        'charisma': '感召力',
+                        'influence': '影响力',
+                        'decision': '决断力',
+                        'control': '控制力'
+                    };
+                    dimensionText = dimensionMap[question.dimension] || '';
+                }
+                
+                // 构建问题HTML
+                let questionHTML = `
+                    <div class="question-header">
+                        <div class="question-content">
+                            <div>
+                                <span class="question-number">${index + 1}</span>
+                                <span class="question-type">${questionTypeText}</span>
+                                ${question.required ? '<span style="color: #e74c3c; margin-left: 10px;">*</span>' : ''}
+                            </div>
+                            <div class="question-text">${question.text}</div>
+                        </div>
+                        <div class="question-actions">
+                            <button class="question-action-btn move-up-btn" data-id="${question.id}" title="上移">
+                                <i class="fas fa-chevron-up"></i>
+                            </button>
+                            <button class="question-action-btn move-down-btn" data-id="${question.id}" title="下移">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <button class="question-action-btn edit-question-btn" data-id="${question.id}" title="编辑">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="question-action-btn delete-question-btn" data-id="${question.id}" title="删除">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                // 如果有选项，添加选项显示
+                if (question.options && question.options.length > 0) {
+                    questionHTML += `
+                        <div class="question-options">
+                    `;
+                    
+                    question.options.forEach((option, optionIndex) => {
+                        questionHTML += `
+                            <div style="margin-bottom: 5px;">
+                                <span>${String.fromCharCode(65 + optionIndex)}. ${option}</span>
+                            </div>
+                        `;
+                    });
+                    
+                    questionHTML += `
+                        </div>
+                    `;
+                }
+                
+                // 如果有评估维度，添加维度显示
+                if (dimensionText) {
+                    questionHTML += `
+                        <div style="margin-top: 10px; font-size: 12px; color: #777;">
+                            评估维度: ${dimensionText} | 分数权重: ${question.score}
+                        </div>
+                    `;
+                }
+                
+                questionItem.innerHTML = questionHTML;
+                questionsList.appendChild(questionItem);
+            });
+            
+            // 为问题操作按钮添加事件监听
+            addQuestionActionListeners();
+        }
+        
+        // 为问题操作按钮添加事件监听
+        function addQuestionActionListeners() {
+            // 上移问题
+            document.querySelectorAll('.move-up-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const questionId = this.getAttribute('data-id');
+                    const questionIndex = questionnaireData.questions.findIndex(q => q.id === questionId);
+                    
+                    if (questionIndex > 0) {
+                        // 交换位置
+                        const temp = questionnaireData.questions[questionIndex - 1];
+                        questionnaireData.questions[questionIndex - 1] = questionnaireData.questions[questionIndex];
+                        questionnaireData.questions[questionIndex] = temp;
+                        
+                        // 更新显示
+                        updateQuestionsList();
+                        
+                        // 自动保存
+                        if (questionnaireData.settings.saveDraft) {
+                            try {
+                                await saveQuestionnaireDraft();
+                            } catch (error) {
+                                console.error('自动保存失败:', error);
+                                // 自动保存失败不提示用户
+                            }
+                        }
+                    }
+                });
+            });
+            
+            // 下移问题
+            document.querySelectorAll('.move-down-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const questionId = this.getAttribute('data-id');
+                    const questionIndex = questionnaireData.questions.findIndex(q => q.id === questionId);
+                    
+                    if (questionIndex < questionnaireData.questions.length - 1) {
+                        // 交换位置
+                        const temp = questionnaireData.questions[questionIndex + 1];
+                        questionnaireData.questions[questionIndex + 1] = questionnaireData.questions[questionIndex];
+                        questionnaireData.questions[questionIndex] = temp;
+                        
+                        // 更新显示
+                        updateQuestionsList();
+                        
+                        // 自动保存
+                        if (questionnaireData.settings.saveDraft) {
+                            try {
+                                await saveQuestionnaireDraft();
+                            } catch (error) {
+                                console.error('自动保存失败:', error);
+                                // 自动保存失败不提示用户
+                            }
+                        }
+                    }
+                });
+            });
+            
+            // 编辑问题
+            document.querySelectorAll('.edit-question-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const questionId = this.getAttribute('data-id');
+                    const question = questionnaireData.questions.find(q => q.id === questionId);
+                    
+                    if (question) {
+                        // 填充模态框
+                        document.getElementById('question-text').value = question.text;
+                        document.getElementById('question-type').value = question.type;
+                        document.getElementById('question-dimension').value = question.dimension || '';
+                        document.getElementById('question-score').value = question.score;
+                        document.getElementById('question-required').checked = question.required;
+                        
+                        // 处理选项
+                        const optionsList = document.getElementById('options-list');
+                        optionsList.innerHTML = '';
+                        
+                        if (question.options && question.options.length > 0) {
+                            question.options.forEach((option, index) => {
+                                const optionItem = document.createElement('div');
+                                optionItem.className = 'option-item';
+                                optionItem.innerHTML = `
+                                    <input type="text" class="option-text" value="${option}" placeholder="选项${index + 1}">
+                                    <button class="option-action-btn remove-option-btn">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                `;
+                                
+                                optionsList.appendChild(optionItem);
+                                
+                                // 为移除选项按钮添加事件监听
+                                optionItem.querySelector('.remove-option-btn').addEventListener('click', function() {
+                                    if (optionsList.querySelectorAll('.option-item').length > 2) {
+                                        optionItem.remove();
+                                        updateOptionPlaceholders();
+                                    } else {
+                                        alert('至少需要保留2个选项');
+                                    }
+                                });
+                            });
+                        }
+                        
+                        // 处理问题类型显示
+                        const optionsContainer = document.getElementById('options-container');
+                        if (question.type === 'text') {
+                            optionsContainer.style.display = 'none';
+                        } else {
+                            optionsContainer.style.display = 'block';
+                        }
+                        
+                        // 显示模态框
+                        document.getElementById('add-question-modal').style.display = 'flex';
+                        
+                        // 临时保存问题ID用于更新
+                        document.getElementById('confirm-add-question-btn').setAttribute('data-edit-id', questionId);
+                    }
+                });
+            });
+            
+            // 删除问题
+            document.querySelectorAll('.delete-question-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const questionId = this.getAttribute('data-id');
+                    const questionIndex = questionnaireData.questions.findIndex(q => q.id === questionId);
+                    
+                    if (confirm(`确定要删除问题 ${questionIndex + 1} 吗？`)) {
+                        questionnaireData.questions.splice(questionIndex, 1);
+                        updateQuestionsList();
+                        
+                        // 自动保存
+                        if (questionnaireData.settings.saveDraft) {
+                            try {
+                                await saveQuestionnaireDraft();
+                            } catch (error) {
+                                console.error('自动保存失败:', error);
+                                // 自动保存失败不提示用户
+                            }
+                        }
+                    }
+                });
+            });
+        }
+        
+        // 收集问卷基本信息
+        function collectQuestionnaireBasicInfo() {
+            // 收集基本信息
+            questionnaireData.title = document.getElementById('questionnaire-title').value.trim();
+            questionnaireData.description = document.getElementById('questionnaire-description').value.trim();
+            questionnaireData.estimatedTime = parseInt(document.getElementById('estimated-time').value) || 0;
+            questionnaireData.targetGroup = document.getElementById('target-group').value;
+            
+            // 收集评估维度
+            const dimensionCheckboxes = document.querySelectorAll('input[name="dimensions"]:checked');
+            questionnaireData.dimensions = Array.from(dimensionCheckboxes).map(checkbox => checkbox.value);
+            
+            // 收集问卷设置
+            questionnaireData.settings = {
+                requiredAll: document.getElementById('required-all')?.checked || false,
+                randomOrder: document.getElementById('random-order')?.checked || false,
+                showProgress: document.getElementById('show-progress')?.checked || false,
+                saveDraft: document.getElementById('save-draft')?.checked || true
+            };
+        }
+        
+        // 验证问卷完整性
+        function validateQuestionnaire() {
+            if (!questionnaireData.title) {
+                alert('请输入问卷标题');
+                document.getElementById('questionnaire-title').focus();
+                return false;
+            }
+            
+            if (questionnaireData.questions.length === 0) {
+                alert('请至少添加一个问题');
+                return false;
+            }
+            
+            if (questionnaireData.dimensions.length === 0) {
+                alert('请至少选择一个评估维度');
+                return false;
+            }
+            
+            if (!questionnaireData.estimatedTime || questionnaireData.estimatedTime <= 0) {
+                alert('请输入有效的预计完成时间');
+                document.getElementById('estimated-time').focus();
+                return false;
+            }
+            
+            if (!questionnaireData.targetGroup) {
+                alert('请选择适用人群');
+                document.getElementById('target-group').focus();
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // 生成问卷预览
+        function generateQuestionnairePreview() {
+            const previewContent = document.getElementById('preview-content');
+            
+            // 构建预览HTML
+            let previewHTML = `
+                <div style="margin-bottom: 30px;">
+                    <h2 style="font-size: 24px; font-weight: 500; color: #2c3e50; margin-bottom: 15px;">${questionnaireData.title || '未命名问卷'}</h2>
+                    <p style="color: #777; margin-bottom: 20px;">${questionnaireData.description || '无描述'}</p>
+                    <div style="font-size: 12px; color: #999;">
+                        预计完成时间: ${questionnaireData.estimatedTime || 0}分钟 | 
+                        适用人群: ${getTargetGroupText(questionnaireData.targetGroup)} | 
+                        问题数量: ${questionnaireData.questions.length}
+                    </div>
+                </div>
+                <hr style="margin-bottom: 30px;">
+            `;
+            
+            // 添加问题预览
+            questionnaireData.questions.forEach((question, index) => {
+                previewHTML += `
+                    <div style="margin-bottom: 25px;">
+                        <div style="margin-bottom: 10px;">
+                            <span style="font-weight: 500; margin-right: 10px;">${index + 1}.</span>
+                            <span>${question.text}</span>
+                            ${question.required ? '<span style="color: #e74c3c;">*</span>' : ''}
+                        </div>
+                `;
+                
+                // 添加选项预览
+                if (question.options && question.options.length > 0) {
+                    previewHTML += `
+                        <div style="margin-left: 30px;">
+                    `;
+                    
+                    question.options.forEach((option, optionIndex) => {
+                        const optionType = question.type === 'single' ? 'radio' : 'checkbox';
+                        previewHTML += `
+                            <div style="margin-bottom: 8px;">
+                                <input type="${optionType}" id="preview-option-${question.id}-${optionIndex}" disabled>
+                                <label for="preview-option-${question.id}-${optionIndex}" style="margin-left: 8px;">${String.fromCharCode(65 + optionIndex)}. ${option}</label>
+                            </div>
+                        `;
+                    });
+                    
+                    previewHTML += `
+                        </div>
+                    `;
+                } else if (question.type === 'text') {
+                    // 文本输入框预览
+                    previewHTML += `
+                        <div style="margin-left: 30px;">
+                            <textarea style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; resize: vertical; min-height: 80px;" disabled></textarea>
+                        </div>
+                    `;
+                } else if (question.type === 'rating') {
+                    // 评分题预览
+                    previewHTML += `
+                        <div style="margin-left: 30px;">
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <span>1</span>
+                                <input type="range" min="1" max="5" value="3" disabled style="flex: 1;">
+                                <span>5</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                previewHTML += `
+                    </div>
+                `;
+            });
+            
+            previewContent.innerHTML = previewHTML;
+        }
+        
+        // 获取适用人群显示文本
+        function getTargetGroupText(targetGroup) {
+            const targetGroupMap = {
+                'junior': '初级管理者',
+                'middle': '中级管理者',
+                'senior': '高级管理者',
+                'all': '全体管理者'
+            };
+            return targetGroupMap[targetGroup] || '未指定';
+        }
+        
+        // 获取URL中的问卷ID
+        function getQuestionnaireId() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('id');
+        }
+        
+        // 加载问卷数据
+        async function loadQuestionnaireDraft() {
+            try {
+                // 显示加载中
+                showLoading();
+                
+                const questionnaireId = getQuestionnaireId();
+                
+                if (questionnaireId) {
+                    // 加载现有问卷
+                    const questionnaire = await Questionnaire.getQuestionnaireById(questionnaireId);
+                    questionnaireData = {
+                        id: questionnaire.id,
+                        title: questionnaire.title,
+                        description: questionnaire.description,
+                        estimatedTime: questionnaire.estimated_time,
+                        targetGroup: questionnaire.target_group,
+                        dimensions: questionnaire.dimensions || [],
+                        questions: questionnaire.questions || [],
+                        settings: {
+                            requiredAll: questionnaire.settings?.required_all || false,
+                            randomOrder: questionnaire.settings?.random_order || false,
+                            showProgress: questionnaire.settings?.show_progress || false,
+                            saveDraft: true
+                        }
+                    };
+                } else {
+                    // 加载草稿或创建新问卷
+                    try {
+                        // 尝试获取未完成的问卷（草稿状态）
+                        const questionnaires = await Questionnaire.getQuestionnaires({ status: 'draft', limit: 1 });
+                        if (questionnaires && questionnaires.length > 0) {
+                            const draft = questionnaires[0];
+                            questionnaireData = {
+                                id: draft.id,
+                                title: draft.title,
+                                description: draft.description,
+                                estimatedTime: draft.estimated_time,
+                                targetGroup: draft.target_group,
+                                dimensions: draft.dimensions || [],
+                                questions: draft.questions || [],
+                                settings: {
+                                    requiredAll: draft.settings?.required_all || false,
+                                    randomOrder: draft.settings?.random_order || false,
+                                    showProgress: draft.settings?.show_progress || false,
+                                    saveDraft: true
+                                }
+                            };
+                        }
+                    } catch (error) {
+                        console.log('没有找到草稿，创建新问卷');
+                    }
+                }
+                
+                // 填充表单
+                document.getElementById('questionnaire-title').value = questionnaireData.title || '';
+                document.getElementById('questionnaire-description').value = questionnaireData.description || '';
+                document.getElementById('estimated-time').value = questionnaireData.estimatedTime || '';
+                document.getElementById('target-group').value = questionnaireData.targetGroup || '';
+                
+                // 填充评估维度
+                if (questionnaireData.dimensions && questionnaireData.dimensions.length > 0) {
+                    document.querySelectorAll('input[name="dimensions"]').forEach(checkbox => {
+                        checkbox.checked = questionnaireData.dimensions.includes(checkbox.value);
+                    });
+                }
+                
+                // 填充问卷设置
+                if (questionnaireData.settings) {
+                    document.getElementById('required-all').checked = questionnaireData.settings.requiredAll || false;
+                    document.getElementById('random-order').checked = questionnaireData.settings.randomOrder || false;
+                    document.getElementById('show-progress').checked = questionnaireData.settings.showProgress || false;
+                    document.getElementById('save-draft').checked = questionnaireData.settings.saveDraft || true;
+                }
+                
+                // 更新问题列表
+                updateQuestionsList();
+                
+                // 隐藏加载中
+                hideLoading();
+            } catch (error) {
+                console.error('加载问卷数据失败:', error);
+                showError('加载问卷数据失败，请刷新页面重试');
+                hideLoading();
+            }
+        }
+        
+        // 保存问卷草稿
+        async function saveQuestionnaireDraft() {
+            try {
+                showLoading();
+                
+                // 收集问卷信息
+                collectQuestionnaireBasicInfo();
+                
+                // 构建提交给后端的数据
+                const submitData = {
+                    title: questionnaireData.title || '未命名问卷',
+                    description: questionnaireData.description,
+                    estimated_time: questionnaireData.estimatedTime || 10,
+                    target_group: questionnaireData.targetGroup || 'all',
+                    dimensions: questionnaireData.dimensions || [],
+                    questions: questionnaireData.questions || [],
+                    settings: {
+                        required_all: questionnaireData.settings?.requiredAll || false,
+                        random_order: questionnaireData.settings?.randomOrder || false,
+                        show_progress: questionnaireData.settings?.showProgress || false
+                    },
+                    status: 'draft' // 草稿状态
+                };
+                
+                let result;
+                if (questionnaireData.id) {
+                    // 更新现有问卷
+                    result = await Questionnaire.updateQuestionnaire(questionnaireData.id, submitData);
+                } else {
+                    // 创建新问卷
+                    result = await Questionnaire.createQuestionnaire(submitData);
+                    questionnaireData.id = result.id;
+                }
+                
+                showSuccess('问卷已保存');
+                hideLoading();
+                
+                return result;
+            } catch (error) {
+                console.error('保存问卷失败:', error);
+                showError(error.message || '保存问卷失败');
+                hideLoading();
+                throw error;
+            }
+        }
+        
+        // 发布问卷
+        async function publishQuestionnaire() {
+            try {
+                showLoading();
+                
+                // 先保存问卷
+                await saveQuestionnaireDraft();
+                
+                // 发布问卷
+                await Questionnaire.publishQuestionnaire(questionnaireData.id);
+                
+                showSuccess('问卷已成功发布');
+                hideLoading();
+                
+                // 可以选择跳转回列表页或显示发布成功信息
+                setTimeout(() => {
+                    window.location.href = 'admin_questionnaires.html'; // 假设存在问卷列表页
+                }, 1500);
+            } catch (error) {
+                console.error('发布问卷失败:', error);
+                showError(error.message || '发布问卷失败，请稍后重试');
+                hideLoading();
+                throw error;
+            }
+        }
+        
+        // 预览问卷
+        function previewQuestionnaire() {
+            try {
+                // 先保存当前状态
+                saveQuestionnaireDraft().then(() => {
+                    if (questionnaireData.id) {
+                        QuestionnairePreview.previewQuestionnaire(questionnaireData.id);
+                    } else {
+                        showError('请先保存问卷再进行预览');
+                    }
+                });
+            } catch (error) {
+                console.error('预览问卷失败:', error);
+                showError('预览问卷失败，请先保存问卷');
+            }
+        }
+    </script>
+</body>
+</html>

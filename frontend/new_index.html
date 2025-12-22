@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力提升平台 - 首页</title>
+    <!-- 引入外部CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- 引入自定义样式 -->
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* 现代化首页样式 */
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        /* 导航栏样式 */
+        .navbar {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            box-shadow: 0 4px 20px rgba(0, 51, 102, 0.15);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white !important;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            margin: 0 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #ffcc00 !important;
+            transform: translateY(-2px);
+        }
+        
+        /* 英雄区域 */
+        .hero-section {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            color: white;
+            padding: 6rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1IiBoZWlnaHQ9IjUiPgo8cmVjdCB3aWR0aD0iNSIgaGVpZ2h0PSI1IiBmaWxsPSIjZmZmZmZmMTAiPjwvcmVjdD4KPC9zdmc+') repeat;
+            opacity: 0.1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero-title {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #ffcc00 0%, #ff9900 100%);
+            border: none;
+            padding: 0.875rem 2rem;
+            font-size: 1.125rem;
+            font-weight: 500;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 204, 0, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 204, 0, 0.4);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+            padding: 0.875rem 2rem;
+            font-size: 1.125rem;
+            font-weight: 500;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #ffcc00;
+            color: #ffcc00;
+            transform: translateY(-3px);
+        }
+        
+        /* 功能模块 */
+        .features-section {
+            padding: 5rem 0;
+            background: white;
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #003366;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            border-top: 4px solid #0066cc;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: #0066cc;
+            margin-bottom: 1.5rem;
+        }
+        
+        .feature-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #003366;
+        }
+        
+        .feature-description {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        /* 评估流程 */
+        .process-section {
+            padding: 5rem 0;
+            background: #f5f7fa;
+        }
+        
+        .process-step {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #0066cc 0%, #003366 100%);
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            border-radius: 50%;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 102, 204, 0.3);
+        }
+        
+        .step-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #003366;
+        }
+        
+        .step-description {
+            color: #666;
+        }
+        
+        /* 学员评价 */
+        .testimonials-section {
+            padding: 5rem 0;
+            background: white;
+        }
+        
+        .testimonial-card {
+            background: #f5f7fa;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: 1.5rem;
+            color: #666;
+        }
+        
+        .testimonial-author {
+            font-weight: bold;
+            color: #003366;
+        }
+        
+        /* 行动召唤 */
+        .cta-section {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+        }
+        
+        .cta-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+        
+        .cta-subtitle {
+            font-size: 1.125rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        
+        /* 页脚 */
+        .footer {
+            background: #003366;
+            color: white;
+            padding: 3rem 0 1.5rem;
+        }
+        
+        .footer-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+        
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+        
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: #ffcc00;
+        }
+        
+        .footer-bottom {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            opacity: 0.7;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .feature-card {
+                margin-bottom: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="new_index.html">
+                <i class="fas fa-shield-alt"></i> 领导力提升平台
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="new_index.html">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_assessment.html">领导力评估</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_training.html">个性化训练</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_cases.html">案例库</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_resources.html">学习资源</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_growth.html">个人成长</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_ai_assistant.html">AI助手</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="login.html">登录/注册</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄区域 -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 hero-content">
+                    <h1 class="hero-title">科学评估，个性化训练<br>成就卓越领导力</h1>
+                    <p class="hero-subtitle">基于五维领导力模型，结合AI技术，为您提供精准评估和定制化训练方案，助您成为更优秀的领导者。</p>
+                    <div class="hero-buttons">
+                        <a href="new_assessment.html" class="btn btn-primary">开始评估</a>
+                        <a href="new_training.html" class="btn btn-outline">查看训练方案</a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1471&q=80" alt="领导力提升" class="img-fluid rounded-lg shadow-lg">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 功能模块 -->
+    <section class="features-section">
+        <div class="container">
+            <h2 class="section-title">核心功能</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3 class="feature-title">科学评估</h3>
+                        <p class="feature-description">基于五维领导力模型，通过专业问卷和AI分析，为您提供精准的领导力评估报告。</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h3 class="feature-title">个性化训练</h3>
+                        <p class="feature-description">根据评估结果，为您量身定制训练计划，包括案例学习、技能练习和反馈指导。</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-folder-open"></i>
+                        </div>
+                        <h3 class="feature-title">丰富案例库</h3>
+                        <p class="feature-description">提供数百个真实领导力案例，涵盖不同场景和难度级别，帮助您在实践中学习成长。</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3 class="feature-title">成长跟踪</h3>
+                        <p class="feature-description">实时跟踪您的学习进度和技能提升，通过数据可视化展示您的成长轨迹。</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <h3 class="feature-title">AI智能助手</h3>
+                        <p class="feature-description">24/7在线AI助手，为您提供实时指导、答疑解惑和个性化建议。</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <h3 class="feature-title">学习资源</h3>
+                        <p class="feature-description">提供领导力相关的书籍、文章、视频等丰富学习资源，助力您全面提升。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 评估流程 -->
+    <section class="process-section">
+        <div class="container">
+            <h2 class="section-title">评估与成长流程</h2>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="process-step">
+                        <div class="step-number">1</div>
+                        <h3 class="step-title">注册登录</h3>
+                        <p class="step-description">创建账号，完善个人信息，开始您的领导力提升之旅。</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="process-step">
+                        <div class="step-number">2</div>
+                        <h3 class="step-title">领导力评估</h3>
+                        <p class="step-description">完成科学的领导力评估问卷，获取详细的评估报告。</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="process-step">
+                        <div class="step-number">3</div>
+                        <h3 class="step-title">定制训练计划</h3>
+                        <p class="step-description">根据评估结果，获取个性化的领导力训练计划。</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="process-step">
+                        <div class="step-number">4</div>
+                        <h3 class="step-title">持续学习与成长</h3>
+                        <p class="step-description">通过案例学习、技能练习和AI指导，不断提升领导力水平。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 学员评价 -->
+    <section class="testimonials-section">
+        <div class="container">
+            <h2 class="section-title">学员评价</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"这个平台的评估非常专业，让我清楚地了解了自己的领导力优势和不足。定制化的训练计划也很实用，帮助我在短时间内提升了很多。"</p>
+                        <p class="testimonial-author">- 张学员</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"案例库非常丰富，涵盖了各种场景，让我在实践中学习到了很多领导力技巧。AI助手也很智能，随时为我解答疑问。"</p>
+                        <p class="testimonial-author">- 李学员</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"成长跟踪功能很直观，让我可以清楚地看到自己的进步。平台的设计也很人性化，使用起来非常方便。"</p>
+                        <p class="testimonial-author">- 王学员</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 行动召唤 -->
+    <section class="cta-section">
+        <div class="container">
+            <h2 class="cta-title">开始您的领导力提升之旅</h2>
+            <p class="cta-subtitle">立即注册，获取免费评估和个性化训练计划</p>
+            <a href="login.html" class="btn btn-primary">立即注册</a>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h3 class="footer-title">关于我们</h3>
+                    <p>领导力提升平台致力于为军事人员提供科学、专业的领导力评估和训练服务，帮助他们成为更优秀的指挥官。</p>
+                </div>
+                <div class="col-md-4">
+                    <h3 class="footer-title">快速链接</h3>
+                    <ul class="footer-links">
+                        <li><a href="new_index.html">首页</a></li>
+                        <li><a href="new_assessment.html">领导力评估</a></li>
+                        <li><a href="new_training.html">个性化训练</a></li>
+                        <li><a href="new_cases.html">案例库</a></li>
+                        <li><a href="new_resources.html">学习资源</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h3 class="footer-title">联系我们</h3>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-envelope"></i> contact@leadership-platform.com</li>
+                        <li><i class="fas fa-phone"></i> 400-123-4567</li>
+                        <li><i class="fas fa-map-marker-alt"></i> 北京市海淀区中关村大街1号</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 领导力提升平台 版权所有</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 引入外部JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/nav.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/ai_service.js"></script>
+    <script>
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查用户登录状态
+            if (typeof Auth !== 'undefined' && Auth.isLoggedIn && Auth.isLoggedIn()) {
+                // 用户已登录，更新导航栏
+                const navItems = document.querySelectorAll('.navbar-nav .nav-item');
+                navItems.forEach(item => {
+                    if (item.querySelector('.nav-link[href="login.html"]')) {
+                        item.innerHTML = `
+                            <div class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-user-circle"></i> ${Auth.getUserInfo() ? Auth.getUserInfo().username : '用户'}
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                    <li><a class="dropdown-item" href="new_growth.html"><i class="fas fa-user"></i> 个人中心</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> 退出登录</a></li>
+                                </ul>
+                            </div>
+                        `;
+                        
+                        // 添加退出登录事件监听
+                        document.getElementById('logout-btn').addEventListener('click', (e) => {
+                            e.preventDefault();
+                            Auth.logout();
+                        });
+                    }
+                });
+            }
+        });
+    </script>
+    <!-- AI助手悬浮按钮 -->
+    <div id="ai-assistant-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999;">
+        <button id="ai-assistant-toggle" class="btn btn-primary rounded-circle" style="width: 60px; height: 60px; font-size: 24px; box-shadow: 0 4px 15px rgba(0, 102, 204, 0.3);">
+            <i class="fas fa-robot"></i>
+        </button>
+        
+        <!-- AI助手聊天窗口 -->
+        <div id="ai-chat-window" class="card" style="width: 350px; position: absolute; bottom: 80px; right: 0; display: none; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);">
+            <div class="card-header bg-primary text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">AI领导力助手</h5>
+                    <button id="close-ai-chat" class="btn btn-sm btn-light text-primary">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto; padding: 15px;">
+                <div id="ai-chat-messages" class="mb-3">
+                    <div class="d-flex justify-content-start mb-3">
+                        <div class="bg-primary text-white rounded-lg p-3 max-w-75">
+                            <p class="mb-0">您好！我是您的AI领导力助手，有什么可以帮助您的？</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="ai-chat-input" class="form-control" placeholder="请输入您的问题...">
+                    <button id="ai-chat-send" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // AI助手交互逻辑
+        document.addEventListener('DOMContentLoaded', function() {
+            const aiToggle = document.getElementById('ai-assistant-toggle');
+            const aiChatWindow = document.getElementById('ai-chat-window');
+            const closeAiChat = document.getElementById('close-ai-chat');
+            const aiChatMessages = document.getElementById('ai-chat-messages');
+            const aiChatInput = document.getElementById('ai-chat-input');
+            const aiChatSend = document.getElementById('ai-chat-send');
+            
+            // 切换AI聊天窗口显示
+            function toggleAiChat() {
+                aiChatWindow.style.display = aiChatWindow.style.display === 'none' ? 'block' : 'none';
+            }
+            
+            // 发送AI请求
+            async function sendAiRequest() {
+                const message = aiChatInput.value.trim();
+                if (!message) return;
+                
+                // 添加用户消息
+                const userMessage = document.createElement('div');
+                userMessage.className = 'd-flex justify-content-end mb-3';
+                userMessage.innerHTML = `
+                    <div class="bg-light text-dark rounded-lg p-3 max-w-75">
+                        <p class="mb-0">${message}</p>
+                    </div>
+                `;
+                aiChatMessages.appendChild(userMessage);
+                aiChatInput.value = '';
+                
+                // 添加AI正在输入的消息
+                const aiTypingMessage = document.createElement('div');
+                aiTypingMessage.className = 'd-flex justify-content-start mb-3';
+                aiTypingMessage.innerHTML = `
+                    <div class="bg-primary text-white rounded-lg p-3 max-w-75">
+                        <p class="mb-0">
+                            <i class="fas fa-spinner fa-spin"></i> AI正在思考...
+                        </p>
+                    </div>
+                `;
+                aiChatMessages.appendChild(aiTypingMessage);
+                aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+                
+                try {
+                    // 调用AI服务
+                    const response = await window.askAIQuestion(message);
+                    
+                    // 移除正在输入的消息
+                    aiTypingMessage.remove();
+                    
+                    // 添加AI响应
+                    const aiResponseMessage = document.createElement('div');
+                    aiResponseMessage.className = 'd-flex justify-content-start mb-3';
+                    aiResponseMessage.innerHTML = `
+                        <div class="bg-primary text-white rounded-lg p-3 max-w-75">
+                            <p class="mb-0">${response}</p>
+                        </div>
+                    `;
+                    aiChatMessages.appendChild(aiResponseMessage);
+                    aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+                } catch (error) {
+                    // 移除正在输入的消息
+                    aiTypingMessage.remove();
+                    
+                    // 添加错误消息
+                    const errorMessage = document.createElement('div');
+                    errorMessage.className = 'd-flex justify-content-start mb-3';
+                    errorMessage.innerHTML = `
+                        <div class="bg-danger text-white rounded-lg p-3 max-w-75">
+                            <p class="mb-0">抱歉，AI服务暂时不可用，请稍后再试。</p>
+                        </div>
+                    `;
+                    aiChatMessages.appendChild(errorMessage);
+                    aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+                }
+            }
+            
+            // 事件监听
+            aiToggle.addEventListener('click', toggleAiChat);
+            closeAiChat.addEventListener('click', toggleAiChat);
+            aiChatSend.addEventListener('click', sendAiRequest);
+            aiChatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendAiRequest();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

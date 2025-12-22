@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 领导力模型</title>
+    <!-- 引入外部CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    
+    <!-- 引入自定义CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- 引入Chart.js图表库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/ui.js" defer></script>
+    <style>
+        .leadership-model-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* 模型概览 */
+        .model-overview {
+            padding: 3rem 0;
+            background-color: #f9f9f9;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #003366;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background-color: #d61f27;
+        }
+        
+        /* 五维模型可视化 */
+        .model-visualization {
+            padding: 3rem 0;
+            background-color: white;
+        }
+        
+        .model-container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .radar-chart-container {
+            width: 600px;
+            height: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        /* 维度卡片 */
+        .dimensions-section {
+            padding: 3rem 0;
+            background-color: #f9f9f9;
+        }
+        
+        .dimensions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .dimension-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .dimension-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dimension-header {
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+        }
+        
+        .dimension-header h3 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        
+        .dimension-content {
+            padding: 1.5rem;
+        }
+        
+        .dimension-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .dimension-description {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .dimension-importance {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .importance-title {
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 0.5rem;
+        }
+        
+        .dimension-applications {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 4px;
+        }
+        
+        .applications-title {
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 0.5rem;
+        }
+        
+        .applications-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .applications-list li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        
+        .applications-list li::before {
+            content: '•';
+            color: #003366;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        
+        .dimension-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .btn-learn-more,
+        .btn-related-cases {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            text-decoration: none;
+        }
+        
+        .btn-learn-more {
+            background-color: #003366;
+            color: white;
+        }
+        
+        .btn-learn-more:hover {
+            background-color: #005099;
+        }
+        
+        .btn-related-cases {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-related-cases:hover {
+            background-color: #218838;
+        }
+        
+        /* 模型介绍 */
+        .model-introduction {
+            padding: 3rem 0;
+            background-color: white;
+        }
+        
+        .introduction-content {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .introduction-text {
+            color: #666;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+        
+        .model-principles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            margin-top: 3rem;
+        }
+        
+        .principle-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .principle-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .principle-icon {
+            font-size: 2.5rem;
+            color: #003366;
+            margin-bottom: 1rem;
+        }
+        
+        .principle-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 1rem;
+        }
+        
+        .principle-description {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        /* 维度选择 */
+        .dimension-selection {
+            padding: 3rem 0;
+            background-color: #f9f9f9;
+        }
+        
+        .selection-container {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .selection-text {
+            color: #666;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+        
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            max-width: 700px;
+            margin: 0 auto;
+            margin-bottom: 2rem;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .checkbox-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            width: 1.2rem;
+            height: 1.2rem;
+            cursor: pointer;
+        }
+        
+        .checkbox-item label {
+            cursor: pointer;
+            font-weight: bold;
+            color: #003366;
+        }
+        
+        .btn-start-assessment {
+            padding: 0.8rem 2rem;
+            background-color: #d61f27;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+        
+        .btn-start-assessment:hover {
+            background-color: #c81c24;
+            transform: translateY(-2px);
+        }
+        
+        /* 推荐使用场景 */
+        .model-scenarios {
+            padding: 3rem 0;
+            background-color: white;
+        }
+        
+        .scenarios-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .scenario-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+        
+        .scenario-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .scenario-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .scenario-header {
+            background-color: #003366;
+            color: white;
+            padding: 1.5rem;
+        }
+        
+        .scenario-header h3 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+        
+        .scenario-content {
+            padding: 1.5rem;
+        }
+        
+        .scenario-description {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .recommended-dimensions {
+            background-color: white;
+            padding: 1rem;
+            border-radius: 4px;
+        }
+        
+        .recommended-title {
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 0.5rem;
+        }
+        
+        .recommended-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .recommended-list li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        
+        .recommended-list li::before {
+            content: '✓';
+            color: #28a745;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .radar-chart-container {
+                width: 100%;
+                max-width: 400px;
+                height: 400px;
+            }
+            
+            .dimensions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .model-principles {
+                grid-template-columns: 1fr;
+            }
+            
+            .checkbox-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .scenario-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="leadership-model-container">
+        <!-- 导航栏 -->
+        <header class="header">
+            <div class="container-fluid">
+                <nav class="navbar navbar-expand-lg navbar-dark">
+                    <!-- 平台Logo -->
+                    <a href="index.html" class="navbar-brand">
+                        <i class="fas fa-shield-alt"></i>
+                        领导力评估平台
+                    </a>
+                    
+                    <button class="navbar-toggler" type="button" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    
+                    <!-- 主导航菜单 -->
+                    <div class="navbar-menu collapse navbar-collapse">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a href="index.html" class="nav-link" data-module="home"><i class="fas fa-home"></i> 首页</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" id="assessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="assessment">
+                                    <i class="fas fa-shield-alt"></i> 评估中心
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="assessmentDropdown">
+                                    <li><a href="assessment.html" class="dropdown-item" data-module="assessment"><i class="fas fa-shield-alt"></i> 领导力评估</a></li>
+                                    <li><a href="reports.html" class="dropdown-item" data-module="reports"><i class="fas fa-file-alt"></i> 评估报告</a></li>
+                                    <li><a href="assessment_review.html" class="dropdown-item" data-module="assessment"><i class="fas fa-search"></i> 评估审核</a></li>
+                                    <li><a href="question_bank.html" class="dropdown-item" data-module="admin"><i class="fas fa-question-circle"></i> 题库管理</a></li>
+                                    <li><a href="document.html" class="dropdown-item" data-module="admin"><i class="fas fa-file"></i> 文档管理</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" id="trainingDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="resources">
+                                    <i class="fas fa-shield-alt"></i> 学习训练
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="trainingDropdown">
+                                    <li><a href="cases.html" class="dropdown-item" data-module="cases"><i class="fas fa-folder-open"></i> 通用案例库</a></li>
+                                    <li><a href="ai_case_generator.html" class="dropdown-item" data-module="ai"><i class="fas fa-magic"></i> AI定制化案例生成器</a></li>
+                                    <li><a href="leadership_model.html" class="dropdown-item active" data-module="resources"><i class="fas fa-graduation-cap"></i> 领导力模型</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="ai_chat.html" class="nav-link" data-module="ai"><i class="fas fa-robot"></i> AI助手</a>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 用户信息与登录状态 -->
+                    <div id="user-nav" class="navbar-user">
+                        <!-- 由nav.js动态生成 -->
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <!-- 模型概览 -->
+        <section class="model-overview">
+            <div class="container">
+                <h2 class="section-title">五维领导力模型</h2>
+                <div class="introduction-content">
+                    <p class="introduction-text">
+                        五维领导力模型是一套全面评估和发展领导者能力的框架，涵盖了现代领导者必备的核心能力维度。
+                        该模型基于大量领导力研究和实践经验，为领导者提供了清晰的发展路径和成长方向。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 五维模型可视化 -->
+        <section class="model-visualization">
+            <div class="container">
+                <h2 class="section-title">模型可视化</h2>
+                <div class="model-container">
+                    <div class="radar-chart-container">
+                        <canvas id="leadershipRadarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 维度卡片 -->
+        <section class="dimensions-section">
+            <div class="container">
+                <h2 class="section-title">领导力维度详解</h2>
+                <div class="dimensions-grid">
+                    <!-- 前瞻力 -->
+                    <div class="dimension-card">
+                        <div class="dimension-header" style="background-color: #003366;">
+                            <div class="dimension-icon"><i class="fas fa-binoculars"></i></div>
+                            <h3>前瞻力</h3>
+                        </div>
+                        <div class="dimension-content">
+                            <p class="dimension-description">
+                                前瞻力是指领导者预见未来趋势、把握发展方向、制定战略规划的能力。具备强前瞻力的领导者能够在复杂多变的环境中识别机遇，引领团队走向正确的发展方向。
+                            </p>
+                            <div class="dimension-importance">
+                                <div class="importance-title">重要性</div>
+                                <p>在快速变化的时代，前瞻力是领导者的核心竞争力，决定了团队的长期发展潜力和市场竞争力。</p>
+                            </div>
+                            <div class="dimension-applications">
+                                <div class="applications-title">应用场景</div>
+                                <ul class="applications-list">
+                                    <li>制定团队长期发展战略</li>
+                                    <li>识别市场趋势和机遇</li>
+                                    <li>预测潜在风险并制定应对措施</li>
+                                    <li>推动组织创新和变革</li>
+                                </ul>
+                            </div>
+                            <div class="dimension-actions">
+                                <button class="btn-learn-more" onclick="showDimensionDetails(1)">
+                                    <i class="fas fa-info-circle"></i>
+                                    详细了解
+                                </button>
+                                <a href="cases.html?dimension=1" class="btn-related-cases">
+                                    <i class="fas fa-book"></i>
+                                    相关案例
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 感召力 -->
+                    <div class="dimension-card">
+                        <div class="dimension-header" style="background-color: #d61f27;">
+                            <div class="dimension-icon"><i class="fas fa-bullhorn"></i></div>
+                            <h3>感召力</h3>
+                        </div>
+                        <div class="dimension-content">
+                            <p class="dimension-description">
+                                感召力是指领导者通过自身魅力、愿景和价值观影响他人、凝聚团队的能力。具备强感召力的领导者能够激发团队成员的工作热情和归属感，建立高效协作的团队文化。
+                            </p>
+                            <div class="dimension-importance">
+                                <div class="importance-title">重要性</div>
+                                <p>感召力是团队凝聚力的关键，能够促进团队成员之间的信任和协作，提高团队整体效能。</p>
+                            </div>
+                            <div class="dimension-applications">
+                                <div class="applications-title">应用场景</div>
+                                <ul class="applications-list">
+                                    <li>设定团队愿景和目标</li>
+                                    <li>激励团队成员克服困难</li>
+                                    <li>建立积极向上的团队文化</li>
+                                    <li>促进团队成员之间的信任</li>
+                                </ul>
+                            </div>
+                            <div class="dimension-actions">
+                                <button class="btn-learn-more" onclick="showDimensionDetails(2)">
+                                    <i class="fas fa-info-circle"></i>
+                                    详细了解
+                                </button>
+                                <a href="cases.html?dimension=2" class="btn-related-cases">
+                                    <i class="fas fa-book"></i>
+                                    相关案例
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 影响力 -->
+                    <div class="dimension-card">
+                        <div class="dimension-header" style="background-color: #28a745;">
+                            <div class="dimension-icon"><i class="fas fa-handshake"></i></div>
+                            <h3>影响力</h3>
+                        </div>
+                        <div class="dimension-content">
+                            <p class="dimension-description">
+                                影响力是指领导者通过沟通、协商和说服等方式影响他人决策和行为的能力。具备强影响力的领导者能够有效地推动团队决策的制定和执行，促进组织目标的实现。
+                            </p>
+                            <div class="dimension-importance">
+                                <div class="importance-title">重要性</div>
+                                <p>影响力是领导者推动变革和执行战略的关键能力，能够确保团队成员理解并支持组织决策。</p>
+                            </div>
+                            <div class="dimension-applications">
+                                <div class="applications-title">应用场景</div>
+                                <ul class="applications-list">
+                                    <li>说服团队成员接受新观念</li>
+                                    <li>推动跨部门合作和协调</li>
+                                    <li>解决团队内部冲突</li>
+                                    <li>影响利益相关者的决策</li>
+                                </ul>
+                            </div>
+                            <div class="dimension-actions">
+                                <button class="btn-learn-more" onclick="showDimensionDetails(3)">
+                                    <i class="fas fa-info-circle"></i>
+                                    详细了解
+                                </button>
+                                <a href="cases.html?dimension=3" class="btn-related-cases">
+                                    <i class="fas fa-book"></i>
+                                    相关案例
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 决断力 -->
+                    <div class="dimension-card">
+                        <div class="dimension-header" style="background-color: #ffc107;">
+                            <div class="dimension-icon"><i class="fas fa-gavel"></i></div>
+                            <h3>决断力</h3>
+                        </div>
+                        <div class="dimension-content">
+                            <p class="dimension-description">
+                                决断力是指领导者在面对复杂情况和不确定性时，快速分析问题、做出决策的能力。具备强决断力的领导者能够在关键时刻做出正确判断，推动团队向前发展。
+                            </p>
+                            <div class="dimension-importance">
+                                <div class="importance-title">重要性</div>
+                                <p>决断力是领导者应对挑战和把握机遇的关键能力，直接影响团队的执行力和市场竞争力。</p>
+                            </div>
+                            <div class="dimension-applications">
+                                <div class="applications-title">应用场景</div>
+                                <ul class="applications-list">
+                                    <li>在紧急情况下做出决策</li>
+                                    <li>面对不确定性时把握方向</li>
+                                    <li>在资源有限的情况下优化配置</li>
+                                    <li>解决复杂问题和冲突</li>
+                                </ul>
+                            </div>
+                            <div class="dimension-actions">
+                                <button class="btn-learn-more" onclick="showDimensionDetails(4)">
+                                    <i class="fas fa-info-circle"></i>
+                                    详细了解
+                                </button>
+                                <a href="cases.html?dimension=4" class="btn-related-cases">
+                                    <i class="fas fa-book"></i>
+                                    相关案例
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 控制力 -->
+                    <div class="dimension-card">
+                        <div class="dimension-header" style="background-color: #007bff;">
+                            <div class="dimension-icon"><i class="fas fa-chart-line"></i></div>
+                            <h3>控制力</h3>
+                        </div>
+                        <div class="dimension-content">
+                            <p class="dimension-description">
+                                控制力是指领导者规划、组织、监督和调整团队工作的能力。具备强控制力的领导者能够确保团队工作按照计划有序进行，及时解决问题，保证目标的实现。
+                            </p>
+                            <div class="dimension-importance">
+                                <div class="importance-title">重要性</div>
+                                <p>控制力是团队执行力的保障，能够确保战略和计划的有效实施，提高团队工作效率和质量。</p>
+                            </div>
+                            <div class="dimension-applications">
+                                <div class="applications-title">应用场景</div>
+                                <ul class="applications-list">
+                                    <li>制定和执行工作计划</li>
+                                    <li>监督团队工作进度和质量</li>
+                                    <li>识别和解决工作中的问题</li>
+                                    <li>调整策略以适应变化</li>
+                                </ul>
+                            </div>
+                            <div class="dimension-actions">
+                                <button class="btn-learn-more" onclick="showDimensionDetails(5)">
+                                    <i class="fas fa-info-circle"></i>
+                                    详细了解
+                                </button>
+                                <a href="cases.html?dimension=5" class="btn-related-cases">
+                                    <i class="fas fa-book"></i>
+                                    相关案例
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 模型介绍 -->
+        <section class="model-introduction">
+            <div class="container">
+                <h2 class="section-title">模型理论基础</h2>
+                <div class="introduction-content">
+                    <p class="introduction-text">
+                        五维领导力模型基于现代领导力理论和实践研究，融合了特质理论、行为理论、权变理论和 transformational leadership 等多种理论观点。
+                        模型认为，全面发展的领导者应该同时具备前瞻力、感召力、影响力、决断力和控制力，这五个维度相互关联、相互支撑，共同构成了领导者的核心能力体系。
+                    </p>
+                </div>
+                
+                <div class="model-principles">
+                    <div class="principle-card">
+                        <div class="principle-icon"><i class="fas fa-sync-alt"></i></div>
+                        <div class="principle-title">动态平衡</div>
+                        <div class="principle-description">
+                            五维能力需要动态平衡发展，根据不同情境和角色需求灵活运用和调整。
+                        </div>
+                    </div>
+                    <div class="principle-card">
+                        <div class="principle-icon"><i class="fas fa-users"></i></div>
+                        <div class="principle-title">情境适配</div>
+                        <div class="principle-description">
+                            不同情境下需要强调不同的领导能力维度，领导者应根据具体情况灵活调整领导方式。
+                        </div>
+                    </div>
+                    <div class="principle-card">
+                        <div class="principle-icon"><i class="fas fa-ladder-alt"></i></div>
+                        <div class="principle-title">持续发展</div>
+                        <div class="principle-description">
+                            领导力是可以通过学习和实践不断发展的，五维模型为领导者提供了清晰的发展路径。
+                        </div>
+                    </div>
+                    <div class="principle-card">
+                        <div class="principle-icon"><i class="fas fa-project-diagram"></i></div>
+                        <div class="principle-title">系统整合</div>
+                        <div class="principle-description">
+                            五维能力是一个有机整体，相互影响、相互促进，共同支撑领导者的整体效能。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 维度选择 -->
+        <section class="dimension-selection">
+            <div class="container">
+                <h2 class="section-title">开始你的领导力评估</h2>
+                <div class="selection-container">
+                    <p class="selection-text">
+                        选择你想评估的领导力维度，我们将为你生成个性化的评估问卷，帮助你了解自己的领导力优势和发展方向。
+                    </p>
+                    
+                    <div class="checkbox-grid">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="dimension-1" name="dimensions" value="1" checked>
+                            <label for="dimension-1">前瞻力</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="dimension-2" name="dimensions" value="2" checked>
+                            <label for="dimension-2">感召力</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="dimension-3" name="dimensions" value="3" checked>
+                            <label for="dimension-3">影响力</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="dimension-4" name="dimensions" value="4" checked>
+                            <label for="dimension-4">决断力</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="dimension-5" name="dimensions" value="5" checked>
+                            <label for="dimension-5">控制力</label>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-start-assessment" onclick="startAssessment()">
+                        <i class="fas fa-play"></i>
+                        开始评估
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 推荐使用场景 -->
+        <section class="model-scenarios">
+            <div class="container">
+                <h2 class="section-title">推荐使用场景</h2>
+                <div class="scenario-cards">
+                    <div class="scenario-card">
+                        <div class="scenario-header">
+                            <h3>新任领导者培养</h3>
+                        </div>
+                        <div class="scenario-content">
+                            <p class="scenario-description">
+                                针对新任领导者，五维模型可以帮助他们全面了解领导力的核心要素，明确发展方向，快速适应领导角色。
+                            </p>
+                            <div class="recommended-dimensions">
+                                <div class="recommended-title">推荐评估维度</div>
+                                <ul class="recommended-list">
+                                    <li>感召力</li>
+                                    <li>影响力</li>
+                                    <li>控制力</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="scenario-card">
+                        <div class="scenario-header">
+                            <h3>高层管理者发展</h3>
+                        </div>
+                        <div class="scenario-content">
+                            <p class="scenario-description">
+                                针对高层管理者，五维模型可以帮助他们提升战略思维和决策能力，带领组织应对复杂多变的环境挑战。
+                            </p>
+                            <div class="recommended-dimensions">
+                                <div class="recommended-title">推荐评估维度</div>
+                                <ul class="recommended-list">
+                                    <li>前瞻力</li>
+                                    <li>决断力</li>
+                                    <li>影响力</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="scenario-card">
+                        <div class="scenario-header">
+                            <h3>团队效能提升</h3>
+                        </div>
+                        <div class="scenario-content">
+                            <p class="scenario-description">
+                                针对团队管理者，五维模型可以帮助他们提升团队管理能力，增强团队凝聚力和执行力，提高团队整体效能。
+                            </p>
+                            <div class="recommended-dimensions">
+                                <div class="recommended-title">推荐评估维度</div>
+                                <ul class="recommended-list">
+                                    <li>感召力</li>
+                                    <li>控制力</li>
+                                    <li>影响力</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-info">
+                        <p>© 2023 领导力评估平台 版权所有</p>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#">使用帮助</a>
+                        <a href="#">隐私政策</a>
+                        <a href="#">联系我们</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 维度详情模态框 -->
+    <div id="dimension-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="dimension-modal-title">维度详情</h3>
+                <button class="close-btn" onclick="closeDimensionModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body" id="dimension-modal-content">
+                <!-- 维度详情内容将通过JavaScript动态填充 -->
+            </div>
+            
+            <div class="form-actions">
+                <button class="btn-primary" onclick="closeDimensionModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 绘制领导力雷达图
+            drawLeadershipRadarChart();
+        });
+        
+        // 绘制领导力雷达图
+        function drawLeadershipRadarChart() {
+            const ctx = document.getElementById('leadershipRadarChart').getContext('2d');
+            
+            // 创建渐变背景色
+            const backgroundGradient = ctx.createLinearGradient(0, 0, 0, 400);
+            backgroundGradient.addColorStop(0, 'rgba(0, 51, 102, 0.2)');
+            backgroundGradient.addColorStop(1, 'rgba(0, 51, 102, 0)');
+            
+            // 雷达图数据
+            const chartData = {
+                labels: ['前瞻力', '感召力', '影响力', '决断力', '控制力'],
+                datasets: [{
+                    label: '领导力理想模型',
+                    data: [90, 90, 90, 90, 90],
+                    backgroundColor: backgroundGradient,
+                    borderColor: '#003366',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#003366',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            };
+            
+            // 雷达图配置
+            const chartConfig = {
+                type: 'radar',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20,
+                                backdropColor: 'transparent'
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 16,
+                                    weight: 'bold'
+                                },
+                                color: '#003366'
+                            },
+                            grid: {
+                                color: 'rgba(0, 51, 102, 0.1)'
+                            },
+                            angleLines: {
+                                color: 'rgba(0, 51, 102, 0.2)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            
+            // 创建雷达图
+            new Chart(ctx, chartConfig);
+        }
+        
+        // 显示维度详情
+        function showDimensionDetails(dimensionId) {
+            // 这里应该是实际的API调用获取维度详情
+            // 模拟数据
+            const dimensionDetails = {
+                1: {
+                    name: '前瞻力',
+                    icon: 'binoculars',
+                    color: '#003366',
+                    description: '前瞻力是指领导者预见未来趋势、把握发展方向、制定战略规划的能力。具备强前瞻力的领导者能够在复杂多变的环境中识别机遇，引领团队走向正确的发展方向。',
+                    importance: '在快速变化的时代，前瞻力是领导者的核心竞争力，决定了团队的长期发展潜力和市场竞争力。缺乏前瞻力的领导者往往只能被动应对变化，难以把握市场机遇。',
+                    skills: [
+                        '战略思维能力',
+                        '趋势分析能力',
+                        '创新思维能力',
+                        '风险识别能力',
+                        '长期规划能力'
+                    ],
+                    developmentTips: [
+                        '定期关注行业发展趋势和市场变化',
+                        '培养系统思维和全局观念',
+                        '鼓励团队成员提出创新想法',
+                        '参与战略规划相关的培训和学习',
+                        '分析成功领导者的决策案例'
+                    ],
+                    relatedCases: [
+                        '战略转型案例分析',
+                        '创新项目管理实践',
+                        '市场趋势预测练习'
+                    ]
+                },
+                2: {
+                    name: '感召力',
+                    icon: 'bullhorn',
+                    color: '#d61f27',
+                    description: '感召力是指领导者通过自身魅力、愿景和价值观影响他人、凝聚团队的能力。具备强感召力的领导者能够激发团队成员的工作热情和归属感，建立高效协作的团队文化。',
+                    importance: '感召力是团队凝聚力的关键，能够促进团队成员之间的信任和协作，提高团队整体效能。缺乏感召力的领导者难以赢得团队成员的认同和支持，团队容易出现离心离德的现象。',
+                    skills: [
+                        '愿景沟通能力',
+                        '情感管理能力',
+                        '个人魅力展现',
+                        '价值观传递能力',
+                        '团队文化建设能力'
+                    ],
+                    developmentTips: [
+                        '明确并传递个人和团队的价值观',
+                        '学会倾听和理解团队成员的需求',
+                        '培养积极乐观的心态',
+                        '提高公众演讲和沟通能力',
+                        '以身作则，成为团队的榜样'
+                    ],
+                    relatedCases: [
+                        '团队文化建设案例',
+                        '危机中的团队激励',
+                        '愿景引领实践'
+                    ]
+                },
+                3: {
+                    name: '影响力',
+                    icon: 'handshake',
+                    color: '#28a745',
+                    description: '影响力是指领导者通过沟通、协商和说服等方式影响他人决策和行为的能力。具备强影响力的领导者能够有效地推动团队决策的制定和执行，促进组织目标的实现。',
+                    importance: '影响力是领导者推动变革和执行战略的关键能力，能够确保团队成员理解并支持组织决策。缺乏影响力的领导者往往难以推动决策的执行，影响团队的工作效率。',
+                    skills: [
+                        '有效沟通能力',
+                        '说服力和谈判技巧',
+                        '关系建立能力',
+                        '冲突管理能力',
+                        '跨部门协作能力'
+                    ],
+                    developmentTips: [
+                        '学习有效的沟通和谈判技巧',
+                        '培养良好的倾听习惯',
+                        '建立广泛的人际网络',
+                        '学会站在他人的角度思考问题',
+                        '提高情商和社交能力'
+                    ],
+                    relatedCases: [
+                        '跨部门协作案例',
+                        '利益相关者管理',
+                        '冲突解决实践'
+                    ]
+                },
+                4: {
+                    name: '决断力',
+                    icon: 'gavel',
+                    color: '#ffc107',
+                    description: '决断力是指领导者在面对复杂情况和不确定性时，快速分析问题、做出决策的能力。具备强决断力的领导者能够在关键时刻做出正确判断，推动团队向前发展。',
+                    importance: '决断力是领导者应对挑战和把握机遇的关键能力，直接影响团队的执行力和市场竞争力。缺乏决断力的领导者往往优柔寡断，错失市场机遇，影响团队的士气。',
+                    skills: [
+                        '问题分析能力',
+                        '快速决策能力',
+                        '风险评估能力',
+                        '资源整合能力',
+                        '责任担当能力'
+                    ],
+                    developmentTips: [
+                        '学习系统性的问题分析方法',
+                        '培养快速思考和决策的能力',
+                        '提高风险识别和评估能力',
+                        '敢于承担责任和面对挑战',
+                        '分析和总结决策案例的经验教训'
+                    ],
+                    relatedCases: [
+                        '危机决策案例',
+                        '资源优化配置实践',
+                        '不确定性情境下的决策'
+                    ]
+                },
+                5: {
+                    name: '控制力',
+                    icon: 'chart-line',
+                    color: '#007bff',
+                    description: '控制力是指领导者规划、组织、监督和调整团队工作的能力。具备强控制力的领导者能够确保团队工作按照计划有序进行，及时解决问题，保证目标的实现。',
+                    importance: '控制力是团队执行力的保障，能够确保战略和计划的有效实施，提高团队工作效率和质量。缺乏控制力的领导者往往难以确保计划的有效执行，影响团队目标的实现。',
+                    skills: [
+                        '计划制定能力',
+                        '组织协调能力',
+                        '监督执行能力',
+                        '问题解决能力',
+                        '调整优化能力'
+                    ],
+                    developmentTips: [
+                        '学习科学的计划制定和项目管理方法',
+                        '提高组织和协调资源的能力',
+                        '建立有效的监督和反馈机制',
+                        '培养快速解决问题的能力',
+                        '学会根据实际情况调整计划和策略'
+                    ],
+                    relatedCases: [
+                        '项目执行与控制案例',
+                        '团队绩效提升实践',
+                        '流程优化案例分析'
+                    ]
+                }
+            };
+            
+            const dimension = dimensionDetails[dimensionId];
+            if (dimension) {
+                // 设置模态框标题
+                document.getElementById('dimension-modal-title').textContent = dimension.name + '详情';
+                
+                // 构建详情内容
+                let detailsHTML = `
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <div style="font-size: 4rem; color: ${dimension.color}; margin-bottom: 1rem;">
+                            <i class="fas fa-${dimension.icon}"></i>
+                        </div>
+                        <h3 style="font-size: 1.8rem; color: ${dimension.color}; margin-bottom: 1rem;">${dimension.name}</h3>
+                    </div>
+                    
+                    <div style="margin-bottom: 2rem;">
+                        <h4 style="font-size: 1.3rem; color: #003366; margin-bottom: 1rem;">维度定义</h4>
+                        <p style="color: #666; line-height: 1.6;">${dimension.description}</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 2rem;">
+                        <h4 style="font-size: 1.3rem; color: #003366; margin-bottom: 1rem;">重要性</h4>
+                        <p style="color: #666; line-height: 1.6;">${dimension.importance}</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 2rem;">
+                        <h4 style="font-size: 1.3rem; color: #003366; margin-bottom: 1rem;">核心技能</h4>
+                        <ul style="list-style-type: none; padding: 0;">
+                            ${dimension.skills.map(skill => `
+                                <li style="margin-bottom: 0.5rem; padding-left: 1.5rem; position: relative;">
+                                    <span style="position: absolute; left: 0; color: ${dimension.color};">•</span>
+                                    ${skill}
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-bottom: 2rem;">
+                        <h4 style="font-size: 1.3rem; color: #003366; margin-bottom: 1rem;">发展建议</h4>
+                        <ul style="list-style-type: none; padding: 0;">
+                            ${dimension.developmentTips.map(tip => `
+                                <li style="margin-bottom: 0.5rem; padding-left: 1.5rem; position: relative;">
+                                    <span style="position: absolute; left: 0; color: ${dimension.color};">✓</span>
+                                    ${tip}
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-bottom: 1rem;">
+                        <h4 style="font-size: 1.3rem; color: #003366; margin-bottom: 1rem;">相关案例</h4>
+                        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+                            ${dimension.relatedCases.map((caseName, index) => `
+                                <a href="cases.html?dimension=${dimensionId}&case=${index + 1}" 
+                                   style="padding: 0.5rem 1rem; background-color: ${dimension.color}; color: white; 
+                                   text-decoration: none; border-radius: 4px; display: inline-block;">
+                                    ${caseName}
+                                </a>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                
+                // 设置模态框内容
+                document.getElementById('dimension-modal-content').innerHTML = detailsHTML;
+                
+                // 显示模态框
+                document.getElementById('dimension-modal').style.display = 'block';
+            }
+        }
+        
+        // 开始评估
+        function startAssessment() {
+            // 获取选中的维度
+            const selectedDimensions = Array.from(document.querySelectorAll('input[name="dimensions"]:checked'))
+                .map(checkbox => checkbox.value);
+            
+            if (selectedDimensions.length === 0) {
+                alert('请至少选择一个评估维度');
+                return;
+            }
+            
+            // 跳转到评估页面，传递选中的维度
+            window.location.href = `assessment.html?dimensions=${selectedDimensions.join(',')}`;
+        }
+        
+        // 关闭维度详情模态框
+        function closeDimensionModal() {
+            document.getElementById('dimension-modal').style.display = 'none';
+        }
+        
+        // 点击模态框外部关闭模态框
+        window.onclick = function(event) {
+            const modal = document.getElementById('dimension-modal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+    <!-- 引入外部JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 引入自定义JS -->
+    <script src="js/nav.js"></script>
+    
+    <!-- 页面初始化脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化导航栏管理器
+            NavManager.init();
+        });
+    </script>
+</body>
+</html>

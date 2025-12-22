@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 文档管理</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/document.css">
+    <!-- Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- Chart.js 图表库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 认证模块 -->
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js" defer></script>
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+    <div class="document-container">
+        <!-- 顶部导航栏（全局统一） -->
+    <header class="header">
+        <div class="container-fluid">
+            <nav class="navbar navbar-expand-lg navbar-dark">
+                <!-- 平台Logo -->
+                <a href="dashboard.html" class="navbar-brand">
+                    <i class="fas fa-shield-alt logo-icon icon-military"></i>
+                    领导力评估平台
+                </a>
+                
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <!-- 主导航菜单 -->
+                <div class="collapse navbar-collapse" id="main-nav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a href="dashboard.html" class="nav-link"><i class="fas fa-home"></i> 首页</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="assessment.html" class="nav-link"><i class="fas fa-tasks"></i> 开始评估</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="cases.html" class="nav-link"><i class="fas fa-book"></i> 案例训练</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="reports.html" class="nav-link"><i class="fas fa-chart-line"></i> 评估报告</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="assessment_review.html" class="nav-link"><i class="fas fa-search"></i> 评估审核</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="question_bank.html" class="nav-link"><i class="fas fa-question-circle"></i> 题库管理</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="document.html" class="nav-link active"><i class="fas fa-file-alt"></i> 文档管理</a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 用户信息 -->
+                <div class="navbar-user">
+                    <a href="user_center.html" class="nav-link user-profile" id="user-profile-link">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="current-user-name">管理员</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+        <!-- 文档概览 -->
+        <section class="document-overview">
+            <div class="container">
+                <h2 class="section-title">文档概览</h2>
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-file-alt military-icon"></i></div>
+                        <div class="stat-number">256</div>
+                        <div class="stat-label">文档总数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-folder military-icon"></i></div>
+                        <div class="stat-number">3</div>
+                        <div class="stat-label">文档分类</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-tags military-icon"></i></div>
+                        <div class="stat-number">48</div>
+                        <div class="stat-label">文档标签</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-calendar-check military-icon"></i></div>
+                        <div class="stat-number">24</div>
+                        <div class="stat-label">本月新增</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 文档列表 -->
+        <section class="document-list-section">
+            <div class="container">
+                <div class="list-header">
+                    <div class="filter-controls">
+                        <input type="text" id="search-input" class="search-input" placeholder="搜索文档名称或内容...">
+                        <select id="category-filter" class="filter-select">
+                            <option value="">所有分类</option>
+                            <option value="case">案例库</option>
+                            <option value="standard">标准库</option>
+                            <option value="question">题库</option>
+                        </select>
+                        <select id="type-filter" class="filter-select">
+                            <option value="">所有类型</option>
+                            <option value="pdf">PDF文档</option>
+                            <option value="doc">Word文档</option>
+                            <option value="xls">Excel文档</option>
+                            <option value="ppt">PPT文档</option>
+                        </select>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn-primary" id="upload-document-btn">
+                            <i class="fas fa-upload military-icon"></i>
+                            上传文档
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 标签云 -->
+                <div class="tags-cloud">
+                    <h3 class="tags-title">文档标签</h3>
+                    <div class="tags-list">
+                        <span class="tag" data-tag="leadership">领导力</span>
+                        <span class="tag" data-tag="management">管理</span>
+                        <span class="tag" data-tag="strategy">战略</span>
+                        <span class="tag" data-tag="teamwork">团队协作</span>
+                        <span class="tag" data-tag="communication">沟通</span>
+                        <span class="tag" data-tag="decision">决策</span>
+                        <span class="tag" data-tag="planning">规划</span>
+                        <span class="tag" data-tag="training">培训</span>
+                    </div>
+                </div>
+                
+                <table class="document-table">
+                    <thead>
+                        <tr>
+                            <th>文档ID</th>
+                            <th>文档名称</th>
+                            <th>分类</th>
+                            <th>类型</th>
+                            <th>标签</th>
+                            <th>上传时间</th>
+                            <th>大小</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="documents-list">
+                        <!-- 文档数据将通过JavaScript动态填充 -->
+                    </tbody>
+                </table>
+                
+                <div class="pagination" id="pagination">
+                    <!-- 分页控件将通过JavaScript动态填充 -->
+                    <button class="page-btn" id="prev-page" disabled>
+                        <i class="fas fa-chevron-left military-icon"></i>
+                    </button>
+                    <button class="page-btn active" data-page="1">1</button>
+                    <button class="page-btn" data-page="2">2</button>
+                    <button class="page-btn" data-page="3">3</button>
+                    <button class="page-btn" id="next-page">
+                        <i class="fas fa-chevron-right military-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 上传文档模态框 -->
+        <div id="upload-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">上传文档</h3>
+                    <button class="close-btn" onclick="closeUploadModal()">&times;</button>
+                </div>
+                
+                <form id="upload-form">
+                    <div class="form-group">
+                        <label class="form-label" for="document-name">文档名称:</label>
+                        <input type="text" class="form-input" id="document-name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="document-category">文档分类:</label>
+                        <select class="form-select" id="document-category" required>
+                            <option value="case">案例库</option>
+                            <option value="standard">标准库</option>
+                            <option value="question">题库</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="document-description">文档描述:</label>
+                        <textarea class="form-textarea" id="document-description"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="document-file">选择文件:</label>
+                        <div class="file-upload" onclick="document.getElementById('document-file').click()">
+                            <i class="fas fa-cloud-upload-alt file-upload-icon"></i>
+                            <p class="file-upload-text">点击或拖拽文件到此处上传</p>
+                            <p class="file-upload-hint">支持 PDF, Word, Excel, PowerPoint 格式 (最大 50MB)</p>
+                        </div>
+                        <input type="file" class="file-input" id="document-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" required>
+                        <div id="selected-file-container" class="selected-file" style="display: none;">
+                            <div class="selected-file-icon"><i class="fas fa-file-pdf pdf-icon military-icon"></i></div>
+                            <div class="selected-file-info">
+                                <div class="selected-file-name" id="selected-file-name">document.pdf</div>
+                                <div class="selected-file-size" id="selected-file-size">2.5 MB</div>
+                            </div>
+                            <button type="button" class="btn-remove-file" onclick="removeSelectedFile()">移除</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">标签:</label>
+                        <div class="tags-input-container">
+                            <div id="tags-container">
+                                <!-- 标签将通过JavaScript动态添加 -->
+                            </div>
+                            <input type="text" class="tag-input" id="tag-input" placeholder="输入标签，按回车添加">
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="closeUploadModal()">取消</button>
+                        <button type="submit" class="btn-primary">上传文档</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 文档预览模态框 -->
+        <div id="preview-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">文档预览</h3>
+                    <button class="close-btn" onclick="closePreviewModal()">&times;</button>
+                </div>
+                
+                <div class="document-preview" id="document-preview-content">
+                    <!-- 文档预览内容将通过JavaScript动态填充 -->
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn-download" id="preview-download-btn">
+                        <i class="fas fa-download military-icon"></i>
+                        下载文档
+                    </button>
+                    <button class="btn-primary" onclick="closePreviewModal()">关闭</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 确认删除模态框 -->
+        <div id="delete-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">确认删除</h3>
+                    <button class="close-btn" onclick="closeDeleteModal()">&times;</button>
+                </div>
+                
+                <div class="modal-body">
+                    <p>确定要删除这个文档吗？此操作不可撤销。</p>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn-cancel" onclick="closeDeleteModal()">取消</button>
+                    <button class="btn-danger" id="confirm-delete-btn">删除</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-info">
+                        <p>© 2023 领导力评估平台 版权所有</p>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#">使用帮助</a>
+                        <a href="#">隐私政策</a>
+                        <a href="#">联系我们</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载文档列表
+            loadDocuments();
+            
+            // 上传文档按钮点击事件
+            document.getElementById('upload-document-btn').addEventListener('click', openUploadModal);
+            
+            // 搜索和筛选事件
+            document.getElementById('search-input').addEventListener('input', loadDocuments);
+            document.getElementById('category-filter').addEventListener('change', loadDocuments);
+            document.getElementById('type-filter').addEventListener('change', loadDocuments);
+            
+            // 标签点击事件
+            document.querySelectorAll('.tag').forEach(tag => {
+                tag.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                    loadDocuments();
+                });
+            });
+            
+            // 分页按钮事件
+            document.querySelectorAll('.page-btn[data-page]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    goToPage(parseInt(this.getAttribute('data-page')));
+                });
+            });
+            document.getElementById('prev-page').addEventListener('click', goToPrevPage);
+            document.getElementById('next-page').addEventListener('click', goToNextPage);
+            
+            // 上传表单提交事件
+            document.getElementById('upload-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                uploadDocument();
+            });
+            
+            // 文件选择事件
+            document.getElementById('document-file').addEventListener('change', handleFileSelection);
+            
+            // 标签输入事件
+            document.getElementById('tag-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addTag();
+                }
+            });
+            
+            // 确认删除按钮点击事件
+            document.getElementById('confirm-delete-btn').addEventListener('click', confirmDeleteDocument);
+        });
+        
+        // 加载文档列表
+        function loadDocuments() {
+            // 获取搜索和筛选条件
+            const search = document.getElementById('search-input').value;
+            const category = document.getElementById('category-filter').value;
+            const type = document.getElementById('type-filter').value;
+            const activeTags = Array.from(document.querySelectorAll('.tag.active')).map(tag => tag.getAttribute('data-tag'));
+            
+            // 这里应该是实际的API调用
+            // 模拟数据
+            const documents = [
+                { id: 1, name: '领导力发展指南.pdf', category: 'standard', type: 'pdf', tags: ['leadership', 'training'], uploaded_at: '2023-04-01 10:00:00', size: '2.5 MB' },
+                { id: 2, name: '团队协作案例分析.docx', category: 'case', type: 'doc', tags: ['teamwork', 'case'], uploaded_at: '2023-04-02 14:30:00', size: '1.8 MB' },
+                { id: 3, name: '战略规划模板.xlsx', category: 'standard', type: 'xls', tags: ['strategy', 'planning'], uploaded_at: '2023-04-03 09:15:00', size: '0.7 MB' },
+                { id: 4, name: '沟通技巧培训.pptx', category: 'standard', type: 'ppt', tags: ['communication', 'training'], uploaded_at: '2023-04-05 16:45:00', size: '5.2 MB' },
+                { id: 5, name: '决策模型分析.pdf', category: 'case', type: 'pdf', tags: ['decision', 'analysis'], uploaded_at: '2023-04-07 11:20:00', size: '3.1 MB' },
+                { id: 6, name: '领导力评估题库.docx', category: 'question', type: 'doc', tags: ['leadership', 'assessment'], uploaded_at: '2023-04-08 13:30:00', size: '2.3 MB' },
+                { id: 7, name: '团队建设活动方案.xlsx', category: 'standard', type: 'xls', tags: ['teamwork', 'planning'], uploaded_at: '2023-04-10 10:15:00', size: '1.2 MB' },
+                { id: 8, name: '危机管理案例库.pdf', category: 'case', type: 'pdf', tags: ['management', 'case'], uploaded_at: '2023-04-12 15:45:00', size: '4.6 MB' }
+            ];
+            
+            // 根据搜索和筛选条件过滤文档
+            let filteredDocuments = documents;
+            if (search) {
+                filteredDocuments = filteredDocuments.filter(doc => doc.name.includes(search));
+            }
+            if (category) {
+                filteredDocuments = filteredDocuments.filter(doc => doc.category === category);
+            }
+            if (type) {
+                filteredDocuments = filteredDocuments.filter(doc => doc.type === type);
+            }
+            if (activeTags.length > 0) {
+                filteredDocuments = filteredDocuments.filter(doc => 
+                    activeTags.some(tag => doc.tags.includes(tag))
+                );
+            }
+            
+            const tableBody = document.getElementById('documents-list');
+            tableBody.innerHTML = '';
+            
+            filteredDocuments.forEach(doc => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${doc.id}</td>
+                    <td>${doc.name}</td>
+                    <td>${getCategoryText(doc.category)}</td>
+                    <td>
+                        <div class="document-type">
+                            <i class="fas ${getFileIconClass(doc.type)} ${getFileIconColorClass(doc.type)} military-icon"></i>
+                            <span>${getFileTypeText(doc.type)}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="document-tags">
+                            ${doc.tags.map(tag => `<span class="mini-tag">${tag}</span>`).join('')}
+                        </div>
+                    </td>
+                    <td>${doc.uploaded_at}</td>
+                    <td>${doc.size}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-view" onclick="viewDocument(${doc.id})">
+                                <i class="fas fa-eye military-icon"></i>
+                                预览
+                            </button>
+                            <button class="btn-download" onclick="downloadDocument(${doc.id})">
+                                <i class="fas fa-download military-icon"></i>
+                                下载
+                            </button>
+                            <button class="btn-delete" onclick="deleteDocument(${doc.id})">
+                                <i class="fas fa-trash military-icon"></i>
+                                删除
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // 获取分类文本
+        function getCategoryText(category) {
+            const categoryMap = {
+                'case': '案例库',
+                'standard': '标准库',
+                'question': '题库'
+            };
+            return categoryMap[category] || category;
+        }
+        
+        // 获取文件图标类
+        function getFileIconClass(fileType) {
+            const iconMap = {
+                'pdf': 'fa-file-pdf',
+                'doc': 'fa-file-word',
+                'xls': 'fa-file-excel',
+                'ppt': 'fa-file-powerpoint'
+            };
+            return iconMap[fileType] || 'fa-file';
+        }
+        
+        // 获取文件图标颜色类
+        function getFileIconColorClass(fileType) {
+            const colorMap = {
+                'pdf': 'pdf-icon',
+                'doc': 'doc-icon',
+                'xls': 'xls-icon',
+                'ppt': 'ppt-icon'
+            };
+            return colorMap[fileType] || '';
+        }
+        
+        // 获取文件类型文本
+        function getFileTypeText(fileType) {
+            const typeMap = {
+                'pdf': 'PDF文档',
+                'doc': 'Word文档',
+                'xls': 'Excel文档',
+                'ppt': 'PPT文档'
+            };
+            return typeMap[fileType] || '其他文档';
+        }
+        
+        // 打开上传文档模态框
+        function openUploadModal() {
+            document.getElementById('upload-form').reset();
+            document.getElementById('selected-file-container').style.display = 'none';
+            document.getElementById('tags-container').innerHTML = '';
+            
+            // 显示模态框
+            document.getElementById('upload-modal').style.display = 'block';
+        }
+        
+        // 处理文件选择
+        function handleFileSelection() {
+            const fileInput = document.getElementById('document-file');
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                
+                // 验证文件大小
+                if (file.size > 50 * 1024 * 1024) { // 50MB
+                    alert('文件大小不能超过50MB');
+                    fileInput.value = '';
+                    return;
+                }
+                
+                // 显示选中的文件
+                document.getElementById('selected-file-name').textContent = file.name;
+                document.getElementById('selected-file-size').textContent = formatFileSize(file.size);
+                document.getElementById('selected-file-container').style.display = 'flex';
+                
+                // 设置文档名称（如果还未设置）
+                if (!document.getElementById('document-name').value) {
+                    const fileNameWithoutExtension = file.name.substring(0, file.name.lastIndexOf('.'));
+                    document.getElementById('document-name').value = fileNameWithoutExtension;
+                }
+            }
+        }
+        
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // 移除选中的文件
+        function removeSelectedFile() {
+            document.getElementById('document-file').value = '';
+            document.getElementById('selected-file-container').style.display = 'none';
+        }
+        
+        // 添加标签
+        function addTag() {
+            const tagInput = document.getElementById('tag-input');
+            const tagText = tagInput.value.trim();
+            
+            if (tagText) {
+                const tagsContainer = document.getElementById('tags-container');
+                
+                // 检查标签是否已存在
+                const existingTags = Array.from(tagsContainer.querySelectorAll('.tag-item'));
+                const tagExists = existingTags.some(tag => tag.getAttribute('data-tag') === tagText);
+                
+                if (!tagExists) {
+                    const tagItem = document.createElement('div');
+                    tagItem.className = 'tag-item';
+                    tagItem.setAttribute('data-tag', tagText);
+                    tagItem.innerHTML = `
+                        <span>${tagText}</span>
+                        <button type="button" class="btn-remove-tag" onclick="removeTag('${tagText}')">
+                            &times;
+                        </button>
+                    `;
+                    tagsContainer.appendChild(tagItem);
+                }
+                
+                // 清空输入框
+                tagInput.value = '';
+            }
+        }
+        
+        // 移除标签
+        function removeTag(tagText) {
+            const tagItem = document.querySelector(`.tag-item[data-tag="${tagText}"]`);
+            if (tagItem) {
+                tagItem.remove();
+            }
+        }
+        
+        // 上传文档
+        function uploadDocument() {
+            // 获取表单数据
+            const name = document.getElementById('document-name').value;
+            const category = document.getElementById('document-category').value;
+            const description = document.getElementById('document-description').value;
+            const fileInput = document.getElementById('document-file');
+            
+            // 获取标签
+            const tags = Array.from(document.querySelectorAll('.tag-item')).map(tag => 
+                tag.getAttribute('data-tag')
+            );
+            
+            // 验证表单
+            if (!name) {
+                alert('请输入文档名称');
+                return;
+            }
+            
+            if (fileInput.files.length === 0) {
+                alert('请选择要上传的文件');
+                return;
+            }
+            
+            // 这里应该是实际的API调用上传文档
+            // 模拟上传成功
+            alert('文档上传成功');
+            
+            // 关闭模态框
+            closeUploadModal();
+            
+            // 重新加载文档列表
+            loadDocuments();
+        }
+        
+        // 查看文档
+        function viewDocument(documentId) {
+            // 这里应该是实际的API调用获取文档详情
+            // 模拟数据
+            const documentData = {
+                id: documentId,
+                name: '领导力发展指南.pdf',
+                category: 'standard',
+                type: 'pdf',
+                tags: ['leadership', 'training'],
+                uploaded_at: '2023-04-01 10:00:00',
+                size: '2.5 MB',
+                description: '本指南提供了领导力发展的全面框架和实践方法，帮助领导者提升团队效能和个人领导能力。',
+                summary: '本指南涵盖了领导力的五个核心维度：前瞻力、感召力、影响力、决断力和控制力。通过案例分析和实践指导，帮助领导者在不同情境下应用这些能力，提升团队表现和组织效能。',
+                keywords: ['领导力', '发展', '团队效能', '核心维度', '实践方法']
+            };
+            
+            // 构建预览内容
+            let previewHTML = `
+                <div class="preview-header">
+                    <h4 class="preview-title">${documentData.name}</h4>
+                    <div class="document-type">
+                        <i class="fas ${getFileIconClass(documentData.type)} ${getFileIconColorClass(documentData.type)} military-icon"></i>
+                    </div>
+                </div>
+                
+                <div class="preview-meta">
+                    <span>分类: ${getCategoryText(documentData.category)}</span>
+                    <span>上传时间: ${documentData.uploaded_at}</span>
+                    <span>大小: ${documentData.size}</span>
+                </div>
+                
+                <div class="document-tags">
+                    ${documentData.tags.map(tag => `<span class="mini-tag">${tag}</span>`).join('')}
+                </div>
+                
+                ${documentData.description ? `
+                    <div class="document-summary">
+                        <h5 class="summary-title">文档描述:</h5>
+                        <p>${documentData.description}</p>
+                    </div>
+                ` : ''}
+                
+                ${documentData.summary ? `
+                    <div class="document-summary">
+                        <h5 class="summary-title">AI摘要:</h5>
+                        <p>${documentData.summary}</p>
+                    </div>
+                ` : ''}
+                
+                ${documentData.keywords ? `
+                    <div class="extracted-keywords">
+                        <h5 class="keywords-title">提取的关键词:</h5>
+                        <div class="document-tags">
+                            ${documentData.keywords.map(keyword => `<span class="mini-tag">${keyword}</span>`).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+                
+                <div class="preview-content">
+                    <!-- 这里是文档预览内容 -->
+                    <p>文档内容预览区域</p>
+                    <p>由于浏览器安全限制，某些文件类型可能需要下载后查看。</p>
+                </div>
+            `;
+            
+            // 设置预览内容
+            document.getElementById('document-preview-content').innerHTML = previewHTML;
+            document.getElementById('preview-download-btn').setAttribute('data-document-id', documentId);
+            
+            // 显示预览模态框
+            document.getElementById('preview-modal').style.display = 'block';
+        }
+        
+        // 下载文档
+        function downloadDocument(documentId) {
+            // 这里应该是实际的API调用下载文档
+            // 模拟下载
+            alert(`文档ID ${documentId} 开始下载`);
+        }
+        
+        // 删除文档
+        function deleteDocument(documentId) {
+            // 存储要删除的文档ID
+            document.getElementById('confirm-delete-btn').setAttribute('data-document-id', documentId);
+            
+            // 显示确认删除模态框
+            document.getElementById('delete-modal').style.display = 'block';
+        }
+        
+        // 确认删除文档
+        function confirmDeleteDocument() {
+            const documentId = document.getElementById('confirm-delete-btn').getAttribute('data-document-id');
+            
+            // 这里应该是实际的API调用删除文档
+            // 模拟删除成功
+            alert(`文档ID ${documentId} 已删除`);
+            
+            // 关闭模态框
+            closeDeleteModal();
+            
+            // 重新加载文档列表
+            loadDocuments();
+        }
+        
+        // 分页功能
+        function goToPage(page) {
+            // 这里应该是实际的API调用获取对应页的文档
+            // 模拟切换页码
+            document.querySelectorAll('.page-btn[data-page]').forEach(btn => {
+                btn.classList.remove('active');
+                if (parseInt(btn.getAttribute('data-page')) === page) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // 更新上一页/下一页按钮状态
+            document.getElementById('prev-page').disabled = page === 1;
+            document.getElementById('next-page').disabled = page === 3; // 假设总共有3页
+        }
+        
+        function goToPrevPage() {
+            const activePage = parseInt(document.querySelector('.page-btn.active').getAttribute('data-page'));
+            if (activePage > 1) {
+                goToPage(activePage - 1);
+            }
+        }
+        
+        function goToNextPage() {
+            const activePage = parseInt(document.querySelector('.page-btn.active').getAttribute('data-page'));
+            if (activePage < 3) { // 假设总共有3页
+                goToPage(activePage + 1);
+            }
+        }
+        
+        // 关闭模态框
+        function closeUploadModal() {
+            document.getElementById('upload-modal').style.display = 'none';
+        }
+        
+        function closePreviewModal() {
+            document.getElementById('preview-modal').style.display = 'none';
+        }
+        
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').style.display = 'none';
+        }
+        
+        // 点击模态框外部关闭模态框
+        window.onclick = function(event) {
+            const modals = [
+                document.getElementById('upload-modal'),
+                document.getElementById('preview-modal'),
+                document.getElementById('delete-modal')
+            ];
+            
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+    </script>
+    <!-- 引入自定义JS -->
+    <script src="js/nav.js"></script>
+    
+    <!-- 页面初始化脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化导航栏管理器
+            NavManager.init();
+        });
+    </script>
+</body>
+</html>

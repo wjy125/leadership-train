@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试评估报告生成</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            text-align: center;
+        }
+        .btn-test {
+            background-color: #003366;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .btn-test:hover {
+            background-color: #00509e;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>测试领导力评估报告生成</h1>
+        <p>点击下方按钮，生成测试评估报告并跳转到报告页面</p>
+        <button class="btn-test" id="generateTestReport">生成测试报告</button>
+    </div>
+
+    <script>
+        document.getElementById('generateTestReport').addEventListener('click', function() {
+            // 创建测试评估报告数据
+            const testReport = {
+                totalScore: 4.2,
+                rating: "优秀",
+                scoreLevel: "您的领导力水平处于优秀水平",
+                completionDate: new Date().toLocaleDateString(),
+                completionTime: "15分钟",
+                dimensionScores: [
+                    {
+                        name: "前瞻力",
+                        score: 4.5,
+                        analysis: "您在前瞻力维度表现出色，能够清晰地洞察未来趋势，为团队设定明确的长期目标，并制定可行的战略规划。这使您在面对复杂环境时能够做出明智的决策，引领团队走向成功。"
+                    },
+                    {
+                        name: "感召力",
+                        score: 4.3,
+                        analysis: "您具有很强的感召力，能够有效地激励团队成员，激发他们的工作热情和创造力。您善于与团队建立良好的关系，营造积极向上的团队氛围。"
+                    },
+                    {
+                        name: "影响力",
+                        score: 4.0,
+                        analysis: "您在影响力维度表现良好，能够通过自身的专业能力和人格魅力影响他人，推动团队合作和项目进展。您善于沟通和协调，能够有效地解决团队中的冲突。"
+                    },
+                    {
+                        name: "决断力",
+                        score: 3.8,
+                        analysis: "您在决断力方面有一定的优势，但仍有提升空间。在面对复杂问题时，您能够做出决策，但有时可能会犹豫或需要更多的信息支持。建议在关键决策时更加果断，同时保持理性思考。"
+                    },
+                    {
+                        name: "控制力",
+                        score: 4.4,
+                        analysis: "您在控制力维度表现优秀，能够有效地管理团队和项目，确保各项工作按计划进行。您善于设定目标、分配任务和监督执行，同时保持对细节的关注。"
+                    }
+                ],
+                improvementSuggestions: [
+                    {
+                        title: "提升决策速度",
+                        description: "在面对重要决策时，可以尝试使用结构化决策方法，如SWOT分析或决策树，帮助您更快地评估各种选项并做出决定。同时，建立清晰的决策框架和授权机制，提高团队整体的决策效率。"
+                    },
+                    {
+                        title: "加强团队多样性管理",
+                        description: "有意识地培养团队的多样性思维，鼓励不同背景和观点的团队成员充分表达意见。通过团队建设活动和跨部门合作，增强团队的包容性和创新能力。"
+                    },
+                    {
+                        title: "提升危机管理能力",
+                        description: "制定应急预案，提前识别和评估潜在风险。在危机发生时，保持冷静，快速响应，有效沟通，确保团队稳定并尽快恢复正常运作。"
+                    }
+                ],
+                overallAnalysis: "总体而言，您的领导力水平处于优秀水平，在多个维度都表现出色。您具有清晰的战略视野、强大的团队影响力和出色的执行能力。继续保持这些优势的同时，可以进一步提升决策速度和危机管理能力，以应对更加复杂多变的环境挑战。建议定期进行自我评估，寻求反馈，并不断学习和成长，成为更优秀的领导者。"
+            };
+
+            // 保存测试报告到localStorage
+            localStorage.setItem('assessmentReport', JSON.stringify(testReport));
+
+            // 跳转到报告页面
+            window.location.href = 'reports.html';
+        });
+    </script>
+</body>
+</html>

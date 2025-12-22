@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 系统设置</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏导航 */
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+        }
+        
+        .sidebar.collapsed {
+            width: 80px;
+        }
+        
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .sidebar.collapsed .sidebar-logo span {
+            display: none;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 1rem;
+        }
+        
+        .menu-title {
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin: 1rem 0 0.5rem 1rem;
+        }
+        
+        .menu-item {
+            margin-bottom: 0.3rem;
+        }
+        
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem 1rem;
+            border-radius: var(--border-radius);
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .menu-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .sidebar.collapsed .menu-link span {
+            display: none;
+        }
+        
+        .menu-link i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            transition: var(--transition);
+        }
+        
+        .sidebar.collapsed ~ .main-content {
+            margin-left: 80px;
+        }
+        
+        /* 顶部导航栏 */
+        .admin-header {
+            background-color: white;
+            box-shadow: var(--shadow);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+        
+        .toggle-sidebar:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .header-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .notification-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        .notification-btn:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 10px;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .user-profile:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .user-role {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        /* 内容区域 */
+        .content {
+            padding: 2rem;
+            background-color: var(--bg-color);
+        }
+        
+        /* 设置页面头部 */
+        .settings-header {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .section-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* 设置导航 */
+        .settings-nav {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .nav-tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .nav-tab:hover {
+            color: var(--primary-color);
+        }
+        
+        .nav-tab.active {
+            color: var(--primary-color);
+        }
+        
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+        
+        /* 设置内容区域 */
+        .settings-content {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 85, 170, 0.1);
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 0.95rem;
+            background-color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 85, 170, 0.1);
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 0.95rem;
+            resize: vertical;
+            min-height: 100px;
+            transition: var(--transition);
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 85, 170, 0.1);
+        }
+        
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .form-checkbox label {
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+        
+        .form-help {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #003366;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background-color: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(0, 51, 102, 0.05);
+        }
+        
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: var(--text-secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+            transform: translateY(-2px);
+        }
+        
+        .form-actions {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        /* 管理员列表 */
+        .admins-table-container {
+            margin-top: 2rem;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .table-title {
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        .admins-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .admins-table th,
+        .admins-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .admins-table th {
+            background-color: var(--bg-color);
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .admins-table tr:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .admins-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .admin-role {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .role-super {
+            background-color: rgba(0, 85, 170, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .role-admin {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+        }
+        
+        .admin-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+        }
+        
+        .status-inactive {
+            background-color: rgba(149, 165, 166, 0.1);
+            color: #95a5a6;
+        }
+        
+        /* 系统日志 */
+        .logs-container {
+            margin-top: 2rem;
+        }
+        
+        .logs-filter {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .log-item {
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            margin-bottom: 0.5rem;
+            background-color: white;
+        }
+        
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .log-user {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .log-time {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        
+        .log-action {
+            color: var(--text-primary);
+        }
+        
+        .log-level {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            margin-left: 0.5rem;
+        }
+        
+        .level-info {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+        }
+        
+        .level-warning {
+            background-color: rgba(241, 196, 15, 0.1);
+            color: #f1c40f;
+        }
+        
+        .level-error {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        
+        .level-success {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+        }
+        
+        /* 系统信息 */
+        .system-info {
+            background-color: var(--bg-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .system-info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .system-info-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .system-info-label {
+            color: var(--text-secondary);
+        }
+        
+        .system-info-value {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .sidebar-header span {
+                display: none;
+            }
+            
+            .menu-link span {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .admin-header {
+                padding: 1rem;
+            }
+            
+            .header-title {
+                font-size: 1.1rem;
+            }
+            
+            .content {
+                padding: 1rem;
+            }
+            
+            .settings-header,
+            .settings-content {
+                padding: 1rem;
+            }
+            
+            .section-title {
+                font-size: 1.3rem;
+            }
+            
+            .nav-tab {
+                padding: 0.8rem 1rem;
+                font-size: 0.85rem;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .logs-filter {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>管理控制台</span>
+                </div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="menu-title">主菜单</li>
+                <li class="menu-item">
+                    <a href="admin_dashboard.html" class="menu-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>仪表盘</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_users.html" class="menu-link">
+                        <i class="fas fa-users"></i>
+                        <span>用户管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_assessments.html" class="menu-link">
+                        <i class="fas fa-tasks"></i>
+                        <span>评估管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_questions.html" class="menu-link">
+                        <i class="fas fa-question-circle"></i>
+                        <span>题库管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_cases.html" class="menu-link">
+                        <i class="fas fa-book"></i>
+                        <span>案例管理</span>
+                    </a>
+                </li>
+                
+                <li class="menu-title">系统设置</li>
+                <li class="menu-item">
+                    <a href="admin_reports.html" class="menu-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>数据报表</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_settings.html" class="menu-link active">
+                        <i class="fas fa-cog"></i>
+                        <span>系统设置</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_login.html" class="menu-link logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 顶部导航栏 -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar" id="toggle-sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="header-title">系统设置</h1>
+                </div>
+                
+                <div class="header-right">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name">超级管理员</span>
+                            <span class="user-role">系统管理</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- 内容区域 -->
+            <div class="content">
+                <!-- 设置页面头部 -->
+                <div class="settings-header">
+                    <h2 class="section-title">系统设置</h2>
+                    <p class="section-description">配置系统参数、管理管理员账户和查看系统日志</p>
+                </div>
+                
+                <!-- 设置导航 -->
+                <div class="settings-nav">
+                    <div class="nav-tabs">
+                        <button class="nav-tab active" data-tab="general">基本设置</button>
+                        <button class="nav-tab" data-tab="security">安全设置</button>
+                        <button class="nav-tab" data-tab="admins">管理员管理</button>
+                        <button class="nav-tab" data-tab="logs">系统日志</button>
+                        <button class="nav-tab" data-tab="about">关于系统</button>
+                    </div>
+                </div>
+                
+                <!-- 设置内容区域 -->
+                <div class="settings-content">
+                    <!-- 基本设置 -->
+                    <div class="tab-content" id="tab-general">
+                        <h3>基本设置</h3>
+                        <form id="general-settings-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">系统名称</label>
+                                    <input type="text" class="form-input" value="领导力评估平台" placeholder="请输入系统名称">
+                                    <p class="form-help">显示在浏览器标签和登录页面的系统名称</p>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">系统版本</label>
+                                    <input type="text" class="form-input" value="v2.5.0" placeholder="请输入系统版本" readonly>
+                                    <p class="form-help">系统当前版本号</p>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">系统Logo</label>
+                                    <div style="border: 2px dashed var(--border-color); border-radius: var(--border-radius); padding: 1rem; text-align: center; margin-bottom: 1rem;">
+                                        <i class="fas fa-shield-alt" style="font-size: 3rem; color: var(--text-secondary);"></i>
+                                        <p style="margin-top: 0.5rem; color: var(--text-secondary);">未上传Logo</p>
+                                    </div>
+                                    <button type="button" class="btn btn-outline" style="width: 100%;">
+                                        <i class="fas fa-upload"></i> 上传Logo
+                                    </button>
+                                    <p class="form-help">支持JPG、PNG格式，建议尺寸：200x80像素</p>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">系统描述</label>
+                                    <textarea class="form-textarea" placeholder="请输入系统描述">基于五维领导力模型的评估与训练平台，专为军事人员领导力提升设计。</textarea>
+                                    <p class="form-help">系统的简短描述，将显示在登录页面</p>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">评估设置</label>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="enable-auto-save" checked>
+                                        <label for="enable-auto-save">启用评估自动保存</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="enable-notification" checked>
+                                        <label for="enable-notification">启用评估完成通知</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="enable-email-report" checked>
+                                        <label for="enable-email-report">通过邮件发送评估报告</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">报告有效期（天）</label>
+                                    <select class="form-select">
+                                        <option value="30">30天</option>
+                                        <option value="60">60天</option>
+                                        <option value="90" selected>90天</option>
+                                        <option value="180">180天</option>
+                                        <option value="365">365天</option>
+                                        <option value="0">永久有效</option>
+                                    </select>
+                                    <p class="form-help">评估报告在系统中保存的时长</p>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary">
+                                    <i class="fas fa-undo"></i> 重置
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> 保存设置
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- 安全设置 -->
+                    <div class="tab-content" id="tab-security" style="display: none;">
+                        <h3>安全设置</h3>
+                        <form id="security-settings-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">密码策略</label>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="require-uppercase" checked>
+                                        <label for="require-uppercase">必须包含大写字母</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="require-lowercase" checked>
+                                        <label for="require-lowercase">必须包含小写字母</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="require-number" checked>
+                                        <label for="require-number">必须包含数字</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="require-special" checked>
+                                        <label for="require-special">必须包含特殊字符</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">密码长度要求</label>
+                                    <select class="form-select">
+                                        <option value="8">8位</option>
+                                        <option value="10">10位</option>
+                                        <option value="12" selected>12位</option>
+                                        <option value="16">16位</option>
+                                    </select>
+                                    <p class="form-help">用户密码的最小长度要求</p>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">会话设置</label>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="enable-ip-check" checked>
+                                        <label for="enable-ip-check">启用IP地址验证</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="enable-session-timeout" checked>
+                                        <label for="enable-session-timeout">启用会话超时</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">会话超时时间（分钟）</label>
+                                    <select class="form-select">
+                                        <option value="15">15分钟</option>
+                                        <option value="30">30分钟</option>
+                                        <option value="60" selected>60分钟</option>
+                                        <option value="120">120分钟</option>
+                                        <option value="240">240分钟</option>
+                                    </select>
+                                    <p class="form-help">用户登录后无操作的最长时间</p>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">安全日志记录</label>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="log-failed-login" checked>
+                                        <label for="log-failed-login">记录失败登录尝试</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="log-sensitive-actions" checked>
+                                        <label for="log-sensitive-actions">记录敏感操作</label>
+                                    </div>
+                                    <div class="form-checkbox">
+                                        <input type="checkbox" id="log-password-changes" checked>
+                                        <label for="log-password-changes">记录密码修改</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">安全级别</label>
+                                    <select class="form-select">
+                                        <option value="normal">标准</option>
+                                        <option value="high" selected>高级</option>
+                                        <option value="critical">军密级</option>
+                                    </select>
+                                    <p class="form-help">选择系统的安全级别，影响数据加密强度</p>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary">
+                                    <i class="fas fa-undo"></i> 重置
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> 保存设置
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- 管理员管理 -->
+                    <div class="tab-content" id="tab-admins" style="display: none;">
+                        <h3>管理员管理</h3>
+                        
+                        <div class="table-header">
+                            <h4 class="table-title">管理员列表</h4>
+                            <button class="btn btn-primary" id="add-admin-btn">
+                                <i class="fas fa-plus"></i> 添加管理员
+                            </button>
+                        </div>
+                        
+                        <div class="table-wrapper">
+                            <table class="admins-table">
+                                <thead>
+                                    <tr>
+                                        <th>管理员姓名</th>
+                                        <th>账号</th>
+                                        <th>角色</th>
+                                        <th>联系电话</th>
+                                        <th>邮箱</th>
+                                        <th>创建时间</th>
+                                        <th>最后登录</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>超级管理员</td>
+                                        <td>admin</td>
+                                        <td>
+                                            <span class="admin-role role-super">超级管理员</span>
+                                        </td>
+                                        <td>13800138000</td>
+                                        <td>admin@example.com</td>
+                                        <td>2025-01-01 10:00:00</td>
+                                        <td>2025-09-30 15:30:00</td>
+                                        <td>
+                                            <span class="admin-status status-active">活跃</span>
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="action-btn btn-edit" title="编辑">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="action-btn btn-secondary" title="重置密码" disabled>
+                                                    <i class="fas fa-key"></i>
+                                                </button>
+                                                <button class="action-btn btn-danger" title="删除" disabled>
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr>
+                                        <td>张三</td>
+                                        <td>zhangsan</td>
+                                        <td>
+                                            <span class="admin-role role-admin">管理员</span>
+                                        </td>
+                                        <td>13900139000</td>
+                                        <td>zhangsan@example.com</td>
+                                        <td>2025-03-15 14:20:00</td>
+                                        <td>2025-09-28 09:15:00</td>
+                                        <td>
+                                            <span class="admin-status status-active">活跃</span>
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="action-btn btn-edit" title="编辑">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="action-btn btn-secondary" title="重置密码">
+                                                    <i class="fas fa-key"></i>
+                                                </button>
+                                                <button class="action-btn btn-danger" title="删除">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr>
+                                        <td>李四</td>
+                                        <td>lisi</td>
+                                        <td>
+                                            <span class="admin-role role-admin">管理员</span>
+                                        </td>
+                                        <td>13700137000</td>
+                                        <td>lisi@example.com</td>
+                                        <td>2025-06-20 11:30:00</td>
+                                        <td>2025-09-25 16:45:00</td>
+                                        <td>
+                                            <span class="admin-status status-inactive">非活跃</span>
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="action-btn btn-edit" title="编辑">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="action-btn btn-secondary" title="重置密码">
+                                                    <i class="fas fa-key"></i>
+                                                </button>
+                                                <button class="action-btn btn-danger" title="删除">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- 系统日志 -->
+                    <div class="tab-content" id="tab-logs" style="display: none;">
+                        <h3>系统日志</h3>
+                        
+                        <div class="logs-filter">
+                            <select class="form-select">
+                                <option value="all">所有日志</option>
+                                <option value="login">登录日志</option>
+                                <option value="assessment">评估操作</option>
+                                <option value="user">用户管理</option>
+                                <option value="system">系统操作</option>
+                            </select>
+                            
+                            <select class="form-select">
+                                <option value="all">所有级别</option>
+                                <option value="info">信息</option>
+                                <option value="warning">警告</option>
+                                <option value="error">错误</option>
+                                <option value="success">成功</option>
+                            </select>
+                            
+                            <input type="date" class="form-input" style="max-width: 180px;">
+                            <input type="date" class="form-input" style="max-width: 180px;">
+                            
+                            <button class="btn btn-primary">
+                                <i class="fas fa-search"></i> 搜索
+                            </button>
+                            
+                            <button class="btn btn-outline">
+                                <i class="fas fa-download"></i> 导出日志
+                            </button>
+                        </div>
+                        
+                        <div class="logs-container">
+                            <div class="log-item">
+                                <div class="log-header">
+                                    <span class="log-user">admin</span>
+                                    <span class="log-time">2025-09-30 15:30:00</span>
+                                </div>
+                                <div class="log-action">
+                                    管理员登录系统 <span class="log-level level-success">成功</span>
+                                </div>
+                            </div>
+                            
+                            <div class="log-item">
+                                <div class="log-header">
+                                    <span class="log-user">admin</span>
+                                    <span class="log-time">2025-09-30 14:45:00</span>
+                                </div>
+                                <div class="log-action">
+                                    修改用户张三的评估状态 <span class="log-level level-info">信息</span>
+                                </div>
+                            </div>
+                            
+                            <div class="log-item">
+                                <div class="log-header">
+                                    <span class="log-user">zhangsan</span>
+                                    <span class="log-time">2025-09-30 11:20:00</span>
+                                </div>
+                                <div class="log-action">
+                                    管理员退出系统 <span class="log-level level-info">信息</span>
+                                </div>
+                            </div>
+                            
+                            <div class="log-item">
+                                <div class="log-header">
+                                    <span class="log-user">system</span>
+                                    <span class="log-time">2025-09-30 10:00:00</span>
+                                </div>
+                                <div class="log-action">
+                                    系统自动备份完成 <span class="log-level level-success">成功</span>
+                                </div>
+                            </div>
+                            
+                            <div class="log-item">
+                                <div class="log-header">
+                                    <span class="log-user">unknown</span>
+                                    <span class="log-time">2025-09-30 09:15:00</span>
+                                </div>
+                                <div class="log-action">
+                                    多次尝试登录失败，IP: 192.168.1.100 <span class="log-level level-warning">警告</span>
+                                </div>
+                            </div>
+                            
+                            <div class="log-item">
+                                <div class="log-header">
+                                    <span class="log-user">admin</span>
+                                    <span class="log-time">2025-09-30 08:30:00</span>
+                                </div>
+                                <div class="log-action">
+                                    更新系统设置 <span class="log-level level-info">信息</span>
+                                </div>
+                            </div>
+                            
+                            <div class="log-item">
+                                <div class="log-header">
+                                    <span class="log-user">system</span>
+                                    <span class="log-time">2025-09-29 23:00:00</span>
+                                </div>
+                                <div class="log-action">
+                                    定时任务执行失败: 数据统计 <span class="log-level level-error">错误</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 关于系统 -->
+                    <div class="tab-content" id="tab-about" style="display: none;">
+                        <h3>关于系统</h3>
+                        
+                        <div style="text-align: center; margin-bottom: 2rem;">
+                            <div style="font-size: 4rem; color: var(--primary-color); margin-bottom: 1rem;">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <h4 style="font-size: 1.5rem; color: var(--text-primary); margin-bottom: 0.5rem;">领导力评估平台</h4>
+                            <p style="color: var(--text-secondary);">版本: v2.5.0</p>
+                        </div>
+                        
+                        <div class="system-info">
+                            <div class="system-info-item">
+                                <span class="system-info-label">系统名称</span>
+                                <span class="system-info-value">领导力评估平台</span>
+                            </div>
+                            
+                            <div class="system-info-item">
+                                <span class="system-info-label">版本号</span>
+                                <span class="system-info-value">v2.5.0</span>
+                            </div>
+                            
+                            <div class="system-info-item">
+                                <span class="system-info-label">发布日期</span>
+                                <span class="system-info-value">2025-01-01</span>
+                            </div>
+                            
+                            <div class="system-info-item">
+                                <span class="system-info-label">开发团队</span>
+                                <span class="system-info-value">军事信息化研究中心</span>
+                            </div>
+                            
+                            <div class="system-info-item">
+                                <span class="system-info-label">版权所有</span>
+                                <span class="system-info-value">© 2025 中国人民解放军</span>
+                            </div>
+                            
+                            <div class="system-info-item">
+                                <span class="system-info-label">技术支持</span>
+                                <span class="system-info-value">support@mil-leader.com</span>
+                            </div>
+                            
+                            <div class="system-info-item">
+                                <span class="system-info-label">安全等级</span>
+                                <span class="system-info-value">军密级</span>
+                            </div>
+                            
+                            <div class="system-info-item">
+                                <span class="system-info-label">更新日志</span>
+                                <span class="system-info-value">查看详情</span>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 2rem; text-align: center;">
+                            <button class="btn btn-outline" style="margin-right: 1rem;">
+                                <i class="fas fa-check-circle"></i> 检查更新
+                            </button>
+                            <button class="btn btn-outline">
+                                <i class="fas fa-file-alt"></i> 查看文档
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 检查管理员是否登录
+            const adminToken = localStorage.getItem('admin_token');
+            if (!adminToken) {
+                window.location.href = 'admin_login.html';
+                return;
+            }
+            
+            // 侧边栏折叠切换
+            const toggleSidebar = document.getElementById('toggle-sidebar');
+            const sidebar = document.getElementById('sidebar');
+            
+            toggleSidebar.addEventListener('click', () => {
+                sidebar.classList.toggle('collapsed');
+            });
+            // 退出登录功能
+            document.querySelector('.logout').addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                // 使用改进的Auth.logout方法，传入管理员模式参数
+                Auth.logout({
+                    confirmMessage: '确定要退出登录吗？',
+                    adminMode: true,
+                    redirectUrl: 'admin_login.html',
+                    onConfirm: function() {
+                        console.log('管理员已确认退出登录');
+                    }
+                });
+            });
+            
+            // 选项卡切换功能
+            const tabs = document.querySelectorAll('.nav-tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // 移除所有活动状态
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(content => content.style.display = 'none');
+                    
+                    // 添加当前活动状态
+                    tab.classList.add('active');
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(`tab-${tabId}`).style.display = 'block';
+                });
+            });
+            
+            // 表单提交事件
+            const generalSettingsForm = document.getElementById('general-settings-form');
+            const securitySettingsForm = document.getElementById('security-settings-form');
+            
+            generalSettingsForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                alert('基本设置已保存');
+                // 实际项目中，这里应该调用API保存设置
+            });
+            
+            securitySettingsForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                alert('安全设置已保存');
+                // 实际项目中，这里应该调用API保存设置
+            });
+            
+            // 重置按钮事件
+            document.querySelectorAll('.btn-secondary').forEach(button => {
+                if (button.textContent.includes('重置')) {
+                    button.addEventListener('click', function() {
+                        if (confirm('确定要重置表单吗？')) {
+                            const form = this.closest('form');
+                            form.reset();
+                        }
+                    });
+                }
+            });
+            
+            // 添加管理员按钮
+            document.getElementById('add-admin-btn').addEventListener('click', function() {
+                alert('添加管理员功能即将上线');
+                // 实际项目中，这里应该打开添加管理员模态框
+            });
+            
+            // 管理员操作按钮
+            document.querySelectorAll('.admins-table .action-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    if (this.disabled) return;
+                    
+                    const action = this.classList.contains('btn-edit') ? '编辑' : 
+                                 this.classList.contains('btn-secondary') ? '重置密码' : '删除';
+                    const adminName = this.closest('tr').querySelector('td:nth-child(1)').textContent;
+                    
+                    if (action === '删除') {
+                        if (confirm(`确定要删除管理员 ${adminName} 吗？`)) {
+                            alert(`管理员 ${adminName} 已删除`);
+                            // 实际项目中，这里应该调用API删除管理员
+                        }
+                    } else if (action === '重置密码') {
+                        if (confirm(`确定要重置管理员 ${adminName} 的密码吗？`)) {
+                            alert(`管理员 ${adminName} 的密码已重置为默认密码`);
+                            // 实际项目中，这里应该调用API重置密码
+                        }
+                    } else {
+                        alert(`即将编辑管理员 ${adminName} 的信息`);
+                        // 实际项目中，这里应该打开编辑管理员模态框
+                    }
+                });
+            });
+            
+            // 日志搜索和导出
+            document.querySelector('.logs-filter .btn-primary').addEventListener('click', function() {
+                alert('日志搜索功能即将上线');
+                // 实际项目中，这里应该调用API搜索日志
+            });
+            
+            document.querySelector('.logs-filter .btn-outline').addEventListener('click', function() {
+                alert('日志导出功能即将上线');
+                // 实际项目中，这里应该调用API导出日志
+            });
+            
+            // 关于系统页面按钮
+            document.querySelectorAll('#tab-about .btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    if (this.textContent.includes('检查更新')) {
+                        alert('当前已是最新版本');
+                        // 实际项目中，这里应该调用API检查更新
+                    } else if (this.textContent.includes('查看文档')) {
+                        alert('系统文档查看功能即将上线');
+                        // 实际项目中，这里应该跳转到文档页面
+                    }
+                });
+            });
+        });
+    </script>
+    <!-- 认证相关脚本 -->
+    <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 题库管理</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js 图表库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 认证和API封装 -->
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <style>
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏导航 */
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+        }
+        
+        .sidebar.collapsed {
+            width: 80px;
+        }
+        
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .sidebar.collapsed .sidebar-logo span {
+            display: none;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 1rem;
+        }
+        
+        .menu-title {
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin: 1rem 0 0.5rem 1rem;
+        }
+        
+        .menu-item {
+            margin-bottom: 0.3rem;
+        }
+        
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem 1rem;
+            border-radius: var(--border-radius);
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .menu-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .sidebar.collapsed .menu-link span {
+            display: none;
+        }
+        
+        .menu-link i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            transition: var(--transition);
+        }
+        
+        .sidebar.collapsed ~ .main-content {
+            margin-left: 80px;
+        }
+        
+        /* 顶部导航栏 */
+        .admin-header {
+            background-color: white;
+            box-shadow: var(--shadow);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+        
+        .toggle-sidebar:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .header-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .notification-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        .notification-btn:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 10px;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .user-profile:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .user-role {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        /* 内容区域 */
+        .content {
+            padding: 2rem;
+            background-color: var(--bg-color);
+        }
+        
+        /* 题库管理头部 */
+        .questions-header {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .questions-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-input {
+            padding: 0.8rem 3rem 0.8rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            min-width: 250px;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 85, 170, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+        
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #003366;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background-color: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(0, 51, 102, 0.05);
+        }
+        
+        /* 题库统计 */
+        .questions-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-item {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stat-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .stat-count {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        /* 维度分布图表 */
+        .dimension-chart-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+        
+        .chart-filter {
+            padding: 0.4rem 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 0.8rem;
+            background-color: white;
+            cursor: pointer;
+        }
+        
+        .chart-content {
+            position: relative;
+            height: 300px;
+        }
+        
+        /* 题目列表 */
+        .questions-table-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .table-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-select {
+            padding: 0.6rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            background-color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 85, 170, 0.1);
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        .questions-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .questions-table th,
+        .questions-table td {
+            padding: 1rem 2rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .questions-table th {
+            background-color: var(--bg-color);
+            font-weight: bold;
+            color: var(--primary-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .questions-table tr:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .questions-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .question-content {
+            max-width: 400px;
+            white-space: normal;
+            word-break: break-word;
+            color: var(--text-primary);
+        }
+        
+        .dimension-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .dimension-foresight {
+            background-color: rgba(0, 85, 170, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .dimension-inspiration {
+            background-color: rgba(230, 126, 34, 0.1);
+            color: #e67e22;
+        }
+        
+        .dimension-influence {
+            background-color: rgba(155, 89, 182, 0.1);
+            color: #9b59b6;
+        }
+        
+        .dimension-decision {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        
+        .dimension-control {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+        }
+        
+        .question-type {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .type-scale {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+        }
+        
+        .type-open {
+            background-color: rgba(149, 165, 166, 0.1);
+            color: #95a5a6;
+        }
+        
+        .question-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+        }
+        
+        .status-inactive {
+            background-color: rgba(149, 165, 166, 0.1);
+            color: #95a5a6;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            padding: 0.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        
+        .btn-view {
+            background-color: rgba(0, 85, 170, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .btn-view:hover {
+            background-color: rgba(0, 85, 170, 0.2);
+        }
+        
+        .btn-edit {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+        }
+        
+        .btn-edit:hover {
+            background-color: rgba(46, 204, 113, 0.2);
+        }
+        
+        .btn-delete {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        
+        .btn-delete:hover {
+            background-color: rgba(231, 76, 60, 0.2);
+        }
+        
+        /* 分页 */
+        .pagination {
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .pagination-info {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 0.8rem;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            color: var(--text-primary);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .page-btn:hover:not(:disabled) {
+            background-color: var(--bg-color);
+        }
+        
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .page-btn:disabled {
+            color: var(--text-secondary);
+            cursor: not-allowed;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .questions-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .questions-actions {
+                justify-content: space-between;
+            }
+            
+            .search-input {
+                min-width: auto;
+                flex: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .sidebar-header span {
+                display: none;
+            }
+            
+            .menu-link span {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .admin-header {
+                padding: 1rem;
+            }
+            
+            .header-title {
+                font-size: 1.1rem;
+            }
+            
+            .content {
+                padding: 1rem;
+            }
+            
+            .questions-header {
+                padding: 1rem;
+            }
+            
+            .section-title {
+                font-size: 1.3rem;
+            }
+            
+            .questions-actions {
+                flex-direction: column;
+            }
+            
+            .questions-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-content {
+                height: 250px;
+            }
+            
+            .table-header {
+                padding: 1rem;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .table-controls {
+                justify-content: space-between;
+            }
+            
+            .questions-table th,
+            .questions-table td {
+                padding: 0.8rem 1rem;
+            }
+            
+            .pagination {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>管理控制台</span>
+                </div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="menu-title">主菜单</li>
+                <li class="menu-item">
+                    <a href="admin_dashboard.html" class="menu-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>仪表盘</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_users.html" class="menu-link">
+                        <i class="fas fa-users"></i>
+                        <span>用户管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_assessments.html" class="menu-link">
+                        <i class="fas fa-tasks"></i>
+                        <span>评估管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_questions.html" class="menu-link active">
+                        <i class="fas fa-question-circle"></i>
+                        <span>题库管理</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_cases.html" class="menu-link">
+                        <i class="fas fa-book"></i>
+                        <span>案例管理</span>
+                    </a>
+                </li>
+                
+                <li class="menu-title">系统设置</li>
+                <li class="menu-item">
+                    <a href="admin_reports.html" class="menu-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>数据报表</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_settings.html" class="menu-link">
+                        <i class="fas fa-cog"></i>
+                        <span>系统设置</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="admin_login.html" class="menu-link logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>退出登录</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 顶部导航栏 -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar" id="toggle-sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="header-title">题库管理</h1>
+                </div>
+                
+                <div class="header-right">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name">超级管理员</span>
+                            <span class="user-role">系统管理</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- 内容区域 -->
+            <div class="content">
+                <!-- 题库管理头部 -->
+                <div class="questions-header">
+                    <h2 class="section-title">题库管理</h2>
+                    <div class="questions-actions">
+                        <div class="search-box">
+                            <input type="text" class="search-input" placeholder="搜索题目（关键词）">
+                            <i class="fas fa-search search-icon"></i>
+                        </div>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 添加题目
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 题库统计 -->
+                <div class="questions-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-question-circle stat-icon"></i>
+                        <div class="stat-count">356</div>
+                        <div class="stat-label">总题目数</div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <i class="fas fa-star stat-icon"></i>
+                        <div class="stat-count">289</div>
+                        <div class="stat-label">活跃题目</div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <i class="fas fa-sliders-h stat-icon"></i>
+                        <div class="stat-count">245</div>
+                        <div class="stat-label">量表题</div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <i class="fas fa-comment-alt stat-icon"></i>
+                        <div class="stat-count">111</div>
+                        <div class="stat-label">开放题</div>
+                    </div>
+                </div>
+                
+                <!-- 维度分布图表 -->
+                <div class="dimension-chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">题目维度分布</h3>
+                        <select class="chart-filter">
+                            <option value="all">所有题目</option>
+                            <option value="active">活跃题目</option>
+                            <option value="scale">量表题</option>
+                            <option value="open">开放题</option>
+                        </select>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="dimensionChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- 题目列表 -->
+                <div class="questions-table-container">
+                    <div class="table-header">
+                        <div class="table-controls">
+                            <select class="filter-select">
+                                <option value="all">所有维度</option>
+                                <option value="foresight">前瞻力</option>
+                                <option value="inspiration">感召力</option>
+                                <option value="influence">影响力</option>
+                                <option value="decision">决断力</option>
+                                <option value="control">控制力</option>
+                            </select>
+                            <select class="filter-select">
+                                <option value="all">所有类型</option>
+                                <option value="scale">量表题</option>
+                                <option value="open">开放题</option>
+                            </select>
+                            <select class="filter-select">
+                                <option value="all">所有状态</option>
+                                <option value="active">活跃</option>
+                                <option value="inactive">非活跃</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-outline">
+                            <i class="fas fa-download"></i> 导出题库
+                        </button>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table class="questions-table">
+                            <thead>
+                                <tr>
+                                    <th>题目内容</th>
+                                    <th>题目ID</th>
+                                    <th>维度</th>
+                                    <th>类型</th>
+                                    <th>状态</th>
+                                    <th>使用次数</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="question-content">
+                                        在制定战略计划时，您是否能够预见未来3-5年的发展趋势并做出相应规划？
+                                    </td>
+                                    <td>Q-20250930-001</td>
+                                    <td>
+                                        <span class="dimension-badge dimension-foresight">前瞻力</span>
+                                    </td>
+                                    <td>
+                                        <span class="question-type type-scale">量表题</span>
+                                    </td>
+                                    <td>
+                                        <span class="question-status status-active">活跃</span>
+                                    </td>
+                                    <td>156</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑题目">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除题目">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td class="question-content">
+                                        请描述一次您在团队中成功激发成员积极性，使团队突破困境的经历。
+                                    </td>
+                                    <td>Q-20250930-002</td>
+                                    <td>
+                                        <span class="dimension-badge dimension-inspiration">感召力</span>
+                                    </td>
+                                    <td>
+                                        <span class="question-type type-open">开放题</span>
+                                    </td>
+                                    <td>
+                                        <span class="question-status status-active">活跃</span>
+                                    </td>
+                                    <td>124</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑题目">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除题目">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td class="question-content">
+                                        您是否能够有效地说服他人接受您的观点或建议？
+                                    </td>
+                                    <td>Q-20250929-001</td>
+                                    <td>
+                                        <span class="dimension-badge dimension-influence">影响力</span>
+                                    </td>
+                                    <td>
+                                        <span class="question-type type-scale">量表题</span>
+                                    </td>
+                                    <td>
+                                        <span class="question-status status-active">活跃</span>
+                                    </td>
+                                    <td>145</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑题目">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除题目">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td class="question-content">
+                                        在紧急情况下，您是否能够快速做出决策并承担责任？
+                                    </td>
+                                    <td>Q-20250928-001</td>
+                                    <td>
+                                        <span class="dimension-badge dimension-decision">决断力</span>
+                                    </td>
+                                    <td>
+                                        <span class="question-type type-scale">量表题</span>
+                                    </td>
+                                    <td>
+                                        <span class="question-status status-inactive">非活跃</span>
+                                    </td>
+                                    <td>89</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑题目">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除题目">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td class="question-content">
+                                        请分析一次您在团队管理中遇到的冲突情况，并说明您是如何控制局面并解决问题的。
+                                    </td>
+                                    <td>Q-20250927-001</td>
+                                    <td>
+                                        <span class="dimension-badge dimension-control">控制力</span>
+                                    </td>
+                                    <td>
+                                        <span class="question-type type-open">开放题</span>
+                                    </td>
+                                    <td>
+                                        <span class="question-status status-active">活跃</span>
+                                    </td>
+                                    <td>108</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn btn-view" title="查看详情">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn btn-edit" title="编辑题目">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn btn-delete" title="删除题目">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- 分页 -->
+                    <div class="pagination">
+                        <div class="pagination-info">
+                            显示 1 至 5 条，共 356 条
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="page-btn" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn">2</button>
+                            <button class="page-btn">3</button>
+                            <button class="page-btn">4</button>
+                            <button class="page-btn">5</button>
+                            <span>...</span>
+                            <button class="page-btn">72</button>
+                            <button class="page-btn">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 检查用户是否登录且拥有管理员权限
+            if (!window.Auth.isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // 获取用户信息
+            const user = window.Auth.getUserInfo();
+            if (!user || (user.role !== 'admin' && user.role !== 'teacher')) {
+                alert('您没有权限访问此页面');
+                window.location.href = 'dashboard.html';
+                return;
+            }
+            
+            // 侧边栏折叠切换
+            const toggleSidebar = document.getElementById('toggle-sidebar');
+            const sidebar = document.getElementById('sidebar');
+            
+            if (toggleSidebar && sidebar) {
+                toggleSidebar.addEventListener('click', () => {
+                    sidebar.classList.toggle('collapsed');
+                });
+            }
+            
+            // 退出登录功能 - 改进版，使用统一的Auth.logout方法
+            document.querySelectorAll('.logout').forEach(function(logoutElement) {
+                logoutElement.addEventListener('click', function(e) {
+                    // 首先阻止所有默认行为
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // 使用改进的Auth.logout方法，传入管理员模式参数
+                    Auth.logout({
+                        confirmMessage: '确定要退出登录吗？',
+                        adminMode: true,
+                        redirectUrl: 'admin_login.html',
+                        onConfirm: function() {
+                            console.log('管理员已确认退出登录');
+                        }
+                    });
+                });
+            });
+            
+            // 初始化搜索和筛选功能
+            initSearchAndFilter();
+            
+            // 初始化操作按钮
+            initActionButtons();
+            
+            // 加载题目数据
+            await loadQuestions();
+            
+            // 初始化图表
+            await initDimensionChart();
+        });
+        
+        // 加载题目数据
+        async function loadQuestions(page = 1, searchTerm = '', dimensionId = '', difficulty = '', status = '') {
+            try {
+                // 显示加载状态
+                showLoading();
+                
+                // 构建查询参数
+                const params = new URLSearchParams();
+                params.append('page', page);
+                params.append('page_size', 10);
+                if (searchTerm) params.append('search', searchTerm);
+                if (dimensionId) params.append('dimension_id', dimensionId);
+                if (difficulty) params.append('difficulty', difficulty);
+                if (status) params.append('status', status);
+                
+                // 调用API获取题目数据
+                const response = await window.Questions.getAllQuestions(params);
+                
+                // 更新表格数据
+                updateQuestionsTable(response.data, response.total, page, response.page_size);
+                
+                // 更新统计信息
+                updateStats(response.stats);
+                
+            } catch (error) {
+                console.error('加载题目失败:', error);
+                showError('加载题目失败，请稍后重试');
+            } finally {
+                // 隐藏加载状态
+                hideLoading();
+            }
+        }
+        
+        // 更新题目表格
+        function updateQuestionsTable(questions, total, currentPage, pageSize) {
+            const tableBody = document.querySelector('.questions-table tbody');
+            if (!tableBody) return;
+            
+            // 清空表格
+            tableBody.innerHTML = '';
+            
+            // 如果没有数据，显示空状态
+            if (!questions || questions.length === 0) {
+                const emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = `
+                    <td colspan="7" style="text-align: center; padding: 2rem;">
+                        <i class="fas fa-question-circle" style="font-size: 3rem; color: #ccc;"></i>
+                        <p style="margin-top: 1rem; color: #666;">暂无题目数据</p>
+                    </td>
+                `;
+                tableBody.appendChild(emptyRow);
+                return;
+            }
+            
+            // 填充表格数据
+            questions.forEach(question => {
+                const row = document.createElement('tr');
+                
+                // 获取维度标签类名
+                const dimensionClass = getDimensionClass(question.dimension_name);
+                
+                // 获取题目类型标签
+                const typeLabel = question.type === 'scale' ? '量表题' : '开放题';
+                const typeClass = question.type === 'scale' ? 'type-scale' : 'type-open';
+                
+                // 获取状态标签
+                const statusLabel = question.status === 'active' ? '活跃' : '非活跃';
+                const statusClass = question.status === 'active' ? 'status-active' : 'status-inactive';
+                
+                row.innerHTML = `
+                    <td class="question-content">${question.content}</td>
+                    <td>${question.id}</td>
+                    <td>
+                        <span class="dimension-badge ${dimensionClass}">${question.dimension_name}</span>
+                    </td>
+                    <td>
+                        <span class="question-type ${typeClass}">${typeLabel}</span>
+                    </td>
+                    <td>
+                        <span class="question-status ${statusClass}">${statusLabel}</span>
+                    </td>
+                    <td>${question.used_count || 0}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn btn-view" title="查看详情" data-id="${question.id}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="action-btn btn-edit" title="编辑题目" data-id="${question.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn btn-delete" title="删除题目" data-id="${question.id}" data-content="${question.content.substring(0, 30)}...">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // 更新分页
+            updatePagination(total, currentPage, pageSize);
+        }
+        
+        // 获取维度对应的CSS类名
+        function getDimensionClass(dimensionName) {
+            const dimensionMap = {
+                '前瞻力': 'dimension-foresight',
+                '感召力': 'dimension-inspiration',
+                '影响力': 'dimension-influence',
+                '决断力': 'dimension-decision',
+                '控制力': 'dimension-control'
+            };
+            return dimensionMap[dimensionName] || 'dimension-foresight';
+        }
+        
+        // 更新分页
+        function updatePagination(total, currentPage, pageSize) {
+            const pagination = document.querySelector('.pagination');
+            if (!pagination) return;
+            
+            const totalPages = Math.ceil(total / pageSize);
+            
+            // 更新分页信息
+            const paginationInfo = pagination.querySelector('.pagination-info');
+            if (paginationInfo) {
+                const start = (currentPage - 1) * pageSize + 1;
+                const end = Math.min(currentPage * pageSize, total);
+                paginationInfo.textContent = `显示 ${start} 至 ${end} 条，共 ${total} 条`;
+            }
+            
+            // 这里可以实现更复杂的分页逻辑，暂时保持原有的HTML结构
+        }
+        
+        // 更新统计信息
+        function updateStats(stats) {
+            if (!stats) return;
+            
+            // 更新总题目数
+            const totalCountElement = document.querySelector('.stat-count');
+            if (totalCountElement) {
+                totalCountElement.textContent = stats.total || 0;
+            }
+            
+            // 这里可以根据需要更新其他统计信息
+        }
+        
+        // 初始化搜索和筛选功能
+        function initSearchAndFilter() {
+            // 搜索功能（带防抖）
+            const searchInput = document.querySelector('.search-input');
+            if (searchInput) {
+                let searchTimeout;
+                searchInput.addEventListener('input', function() {
+                    const searchTerm = this.value.trim();
+                    
+                    // 清除之前的定时器
+                    clearTimeout(searchTimeout);
+                    
+                    // 设置新的定时器
+                    searchTimeout = setTimeout(() => {
+                        loadQuestions(1, searchTerm);
+                    }, 300);
+                });
+            }
+            
+            // 筛选功能
+            const filterSelects = document.querySelectorAll('.filter-select');
+            if (filterSelects.length > 0) {
+                filterSelects.forEach(select => {
+                    select.addEventListener('change', function() {
+                        const dimensionSelect = document.getElementById('dimension-filter');
+                        const difficultySelect = document.getElementById('difficulty-filter');
+                        const statusSelect = document.getElementById('status-filter');
+                        
+                        loadQuestions(1, 
+                                     searchInput ? searchInput.value.trim() : '',
+                                     dimensionSelect ? dimensionSelect.value : '',
+                                     difficultySelect ? difficultySelect.value : '',
+                                     statusSelect ? statusSelect.value : '');
+                    });
+                });
+            }
+            
+            // 初始化维度下拉菜单
+            initDimensionSelect();
+        }
+        
+        // 初始化维度下拉菜单
+        async function initDimensionSelect() {
+            try {
+                const dimensionSelect = document.getElementById('dimension-filter');
+                if (!dimensionSelect) return;
+                
+                // 调用API获取维度列表
+                const dimensions = await window.Questions.getDimensions();
+                
+                // 清空并添加默认选项
+                dimensionSelect.innerHTML = '<option value="">全部维度</option>';
+                
+                // 添加维度选项
+                dimensions.forEach(dimension => {
+                    const option = document.createElement('option');
+                    option.value = dimension.id;
+                    option.textContent = dimension.name;
+                    dimensionSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('加载维度列表失败:', error);
+            }
+        }
+        
+        // 初始化操作按钮
+        function initActionButtons() {
+            // 添加题目按钮
+            const addButton = document.querySelector('.btn-primary');
+            if (addButton) {
+                addButton.addEventListener('click', function() {
+                    // 在实际项目中，这里应该打开添加题目模态框
+                    alert('即将打开添加题目界面');
+                    // 示例：openAddQuestionModal();
+                });
+            }
+            
+            // 导出题库按钮
+            const exportButton = document.querySelector('.btn-outline');
+            if (exportButton) {
+                exportButton.addEventListener('click', async function() {
+                    try {
+                        const dimensionSelect = document.getElementById('dimension-filter');
+                        const difficultySelect = document.getElementById('difficulty-filter');
+                        
+                        // 构建筛选条件
+                        const filters = {};
+                        if (dimensionSelect && dimensionSelect.value) {
+                            filters.dimension_id = dimensionSelect.value;
+                        }
+                        if (difficultySelect && difficultySelect.value) {
+                            filters.difficulty = difficultySelect.value;
+                        }
+                        
+                        // 调用API导出题目
+                        await window.Questions.exportQuestions(filters);
+                    } catch (error) {
+                        console.error('导出题目失败:', error);
+                    }
+                });
+            }
+            
+            // 分页按钮事件委托
+            const paginationControls = document.querySelector('.pagination-controls');
+            if (paginationControls) {
+                paginationControls.addEventListener('click', function(e) {
+                    if (e.target.closest('.page-btn') && !e.target.closest('.page-btn').disabled) {
+                        const button = e.target.closest('.page-btn');
+                        if (button.classList.contains('active')) return;
+                        
+                        // 这里可以根据按钮类型（上一页、下一页、具体页码）来决定要加载的页码
+                        let page = 1;
+                        
+                        // 简单实现，实际项目中需要更复杂的逻辑
+                        if (button.textContent.trim() === '1') {
+                            page = 1;
+                        } else if (button.textContent.trim() === '2') {
+                            page = 2;
+                        } // ... 其他页码
+                        
+                        // 获取当前搜索和筛选条件
+                        const searchInput = document.querySelector('.search-input');
+                        const dimensionSelect = document.getElementById('dimension-filter');
+                        const difficultySelect = document.getElementById('difficulty-filter');
+                        const statusSelect = document.getElementById('status-filter');
+                        
+                        // 加载对应页码的数据
+                        loadQuestions(page,
+                                     searchInput ? searchInput.value.trim() : '',
+                                     dimensionSelect ? dimensionSelect.value : '',
+                                     difficultySelect ? difficultySelect.value : '',
+                                     statusSelect ? statusSelect.value : '');
+                    }
+                });
+            }
+        }
+        
+        // 监听题目操作按钮点击事件（使用事件委托）
+        document.addEventListener('click', function(e) {
+            // 查看题目详情
+            if (e.target.closest('.btn-view')) {
+                const button = e.target.closest('.btn-view');
+                const questionId = button.getAttribute('data-id');
+                viewQuestionDetails(questionId);
+            }
+            
+            // 编辑题目
+            if (e.target.closest('.btn-edit')) {
+                const button = e.target.closest('.btn-edit');
+                const questionId = button.getAttribute('data-id');
+                editQuestion(questionId);
+            }
+            
+            // 删除题目
+            if (e.target.closest('.btn-delete')) {
+                const button = e.target.closest('.btn-delete');
+                const questionId = button.getAttribute('data-id');
+                const questionContent = button.getAttribute('data-content');
+                deleteQuestion(questionId, questionContent);
+            }
+        });
+        
+        // 查看题目详情
+        function viewQuestionDetails(questionId) {
+            // 在实际项目中，这里应该打开查看题目详情模态框
+            alert(`即将查看题目 ${questionId} 的详细信息`);
+            // 示例：openViewQuestionModal(questionId);
+        }
+        
+        // 编辑题目
+        function editQuestion(questionId) {
+            // 在实际项目中，这里应该打开编辑题目模态框
+            alert(`即将编辑题目 ${questionId}`);
+            // 示例：openEditQuestionModal(questionId);
+        }
+        
+        // 删除题目
+        async function deleteQuestion(questionId, questionContent) {
+            if (confirm(`确定要删除题目 ${questionId}（${questionContent}）吗？`)) {
+                try {
+                    // 调用API删除题目
+                    await window.Questions.deleteQuestion(questionId);
+                    
+                    // 重新加载题目列表
+                    await loadQuestions();
+                } catch (error) {
+                    console.error('删除题目失败:', error);
+                    showError('删除题目失败，请稍后重试');
+                }
+            }
+        }
+        
+        // 初始化维度分布图表
+        async function initDimensionChart() {
+            try {
+                const ctx = document.getElementById('dimensionChart').getContext('2d');
+                if (!ctx) return;
+                
+                // 调用API获取图表数据（这里简化处理，实际应该从API获取）
+                // 假设我们使用模拟数据，因为没有看到专门的图表数据API
+                const chartData = {
+                    labels: ['前瞻力', '感召力', '影响力', '决断力', '控制力'],
+                    scaleQuestions: [48, 45, 52, 55, 45],
+                    openQuestions: [22, 20, 25, 18, 26]
+                };
+                
+                // 创建图表
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            label: '量表题',
+                            data: chartData.scaleQuestions,
+                            backgroundColor: '#3498db',
+                            borderRadius: 6
+                        }, {
+                            label: '开放题',
+                            data: chartData.openQuestions,
+                            backgroundColor: '#95a5a6',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            }
+                        },
+                        scales: {
+                            x: {
+                                stacked: true,
+                                grid: {
+                                    display: false
+                                }
+                            },
+                            y: {
+                                stacked: true,
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // 图表筛选功能
+                const chartFilter = document.querySelector('.chart-filter');
+                if (chartFilter) {
+                    chartFilter.addEventListener('change', function() {
+                        // 在实际项目中，这里应该根据筛选条件重新加载图表数据
+                        console.log(`维度分布图表筛选: ${this.value}`);
+                    });
+                }
+            } catch (error) {
+                console.error('初始化图表失败:', error);
+            }
+        }
+    </script>
+</body>
+</html>

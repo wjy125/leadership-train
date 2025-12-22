@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 首页</title>
+    <!-- 引入外部CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- 引入自定义样式 -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Chart.js 图表库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 认证模块 -->
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/user_display.js" defer></script>
+    <style>
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .navbar-menu a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--secondary-light);
+        }
+        
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        /* 响应式导航 */
+        @media (max-width: 992px) {
+            .navbar .container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .navbar-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        
+        /* 欢迎区域样式 */
+        .welcome-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #004d99 100%);
+            color: white;
+            padding: 3rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgdmlld0JveD0iMCAwIDYwIDYwIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTMwIDBoMzB2NjBIMHoiLz48cGF0aCBkPSJNMzAgMzBtLTMwLTN2NmgzMHoiLz48cGF0aCBkPSJNMzAgMTVtLTMwLTMwdjMwMzAiLz48L2c+PC9nPjwvc3ZnPg==');
+            opacity: 0.1;
+        }
+        
+        .welcome-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        
+        .welcome-text {
+            max-width: 600px;
+        }
+        
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            max-width: 800px;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .quick-actions .btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-actions .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .welcome-badge::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle, rgba(255,215,0,0.6) 0%, rgba(255,215,0,0) 70%);
+            animation: pulse 2s infinite;
+            z-index: 1;
+        }
+        
+        @keyframes badgePulse {
+            from { box-shadow: 0 0 50px rgba(214, 31, 39, 0.3); }
+            to { box-shadow: 0 0 70px rgba(214, 31, 39, 0.6); }
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.8;
+            }
+            50% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+            100% {
+                transform: scale(0.8);
+                opacity: 0.8;
+            }
+        }
+        
+        /* 领导力维度概览 */
+        .dimensions-overview {
+            padding: 3rem 0;
+            background-color: white;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background-color: var(--secondary-color);
+        }
+        
+        .section-decoration {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+        
+        .decoration-line {
+            width: 50px;
+            height: 2px;
+            background-color: var(--secondary-color);
+            margin: 0 10px;
+            position: relative;
+            top: 10px;
+        }
+        
+        .decoration-star {
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+        }
+        
+        .dimension-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .dimension-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            text-align: center;
+            transition: var(--transition);
+            border-top: 4px solid var(--secondary-color);
+        }
+        
+        .dimension-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dimension-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            background-color: rgba(0, 51, 102, 0.1);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 1.5rem auto;
+        }
+        
+        .dimension-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .dimension-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        
+        /* 最近评估结果 */
+        .assessment-results {
+            padding: 3rem 0;
+            background-color: var(--bg-color);
+        }
+        
+        .results-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .chart-section {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+        }
+        
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .chart-wrapper {
+            height: 400px;
+        }
+        
+        /* 推荐案例 */
+        .recommended-cases {
+            padding: 3rem 0;
+            background-color: white;
+        }
+        
+        .cases-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        
+        .case-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            transition: var(--transition);
+            border-left: 4px solid var(--accent-color);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .case-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .case-type {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            background-color: rgba(50, 205, 50, 0.1);
+            color: var(--accent-color);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            align-self: flex-start;
+        }
+        
+        .case-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .case-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            flex: 1;
+        }
+        
+        .case-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .case-reason {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .case-action {
+            padding: 0.5rem 1.5rem;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .case-action:hover {
+            background-color: #228B22;
+            transform: translateY(-2px);
+        }
+        
+        /* 数据统计卡片 */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto 3rem auto;
+            padding: 0 2rem;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            border-top: 4px solid var(--secondary-color);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 80px;
+            height: 80px;
+            background-color: rgba(212, 160, 23, 0.05);
+            border-radius: 0 0 0 80px;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+        }
+        
+        /* 用户信息样式 */
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: nowrap;
+            min-width: 150px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .username {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .user-role {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .btn-logout {
+            padding: 0.5rem 1rem;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            display: flex !important;
+            align-items: center;
+            gap: 0.3rem;
+            transition: var(--transition);
+            min-width: 80px;
+            white-space: nowrap;
+        }
+        
+        .btn-logout:hover {
+            background-color: #c0392b;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .welcome-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .welcome-text {
+                max-width: 100%;
+            }
+            
+            .welcome-title {
+                font-size: 2rem;
+            }
+            
+            .welcome-badge {
+                width: 120px;
+                height: 120px;
+                margin: 2rem auto 0 auto;
+            }
+            
+            .welcome-badge::before {
+                font-size: 2.5rem;
+            }
+            
+            .quick-actions {
+                justify-content: center;
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .dimension-cards,
+            .stats-cards,
+            .cases-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        
+        /* 军密级安全提示 */
+        .security-notice {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(214, 31, 39, 0.95);
+            color: white;
+            padding: 0.5rem 1rem;
+            z-index: 1000;
+            text-align: center;
+            font-size: 0.9rem;
+            border-top: 2px solid #ffd700;
+        }
+        
+        .security-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        /* 滚动动画 */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 添加延迟动画 */
+        .delay-100 { transition-delay: 0.1s; }
+        .delay-200 { transition-delay: 0.2s; }
+        .delay-300 { transition-delay: 0.3s; }
+        .delay-400 { transition-delay: 0.4s; }
+        .delay-500 { transition-delay: 0.5s; }
+        
+        /* 按钮动画效果 */
+        .btn, .case-action {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:hover, .case-action:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:active, .case-action:active {
+            transform: translateY(0);
+        }
+        
+        .btn::after, .case-action::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+        
+        .btn:active::after, .case-action:active::after {
+            width: 300px;
+            height: 300px;
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 导航栏 -->
+        <header class="header">
+            <div class="container-fluid">
+                <nav class="navbar navbar-expand-lg navbar-dark">
+                    <!-- 平台Logo -->
+                    <a href="index.html" class="navbar-brand">
+                        <i class="fas fa-shield-alt"></i>
+                        领导力评估平台
+                    </a>
+                    
+                    <button class="navbar-toggler" type="button" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    
+                    <!-- 主导航菜单 -->
+                    <div class="navbar-menu collapse navbar-collapse">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a href="index.html" class="nav-link active" data-module="home"><i class="fas fa-home"></i> 首页</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" id="assessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="assessment">
+                                    <i class="fas fa-shield-alt"></i> 评估中心
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="assessmentDropdown">
+                                    <li><a href="assessment.html" class="dropdown-item" data-module="assessment"><i class="fas fa-shield-alt"></i> 领导力评估</a></li>
+                                    <li><a href="reports.html" class="dropdown-item" data-module="reports"><i class="fas fa-file-alt"></i> 评估报告</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" id="trainingDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="resources">
+                                    <i class="fas fa-shield-alt"></i> 学习训练
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="trainingDropdown">
+                                    <li><a href="cases.html" class="dropdown-item" data-module="cases"><i class="fas fa-folder-open"></i> 通用案例库</a></li>
+                                    <li><a href="ai_case_generator.html" class="dropdown-item" data-module="ai"><i class="fas fa-magic"></i> AI定制化案例生成器</a></li>
+                                    <li><a href="leadership_model.html" class="dropdown-item" data-module="resources"><i class="fas fa-graduation-cap"></i> 学习资源</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="ai_chat.html" class="nav-link" data-module="ai"><i class="fas fa-robot"></i> AI助手</a>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 用户信息与登录状态 -->
+                    <div id="user-nav" class="navbar-user">
+                        <!-- 由nav.js动态生成 -->
+                    </div>
+                </nav>
+            </div>
+        </header>
+        
+        <!-- 欢迎区域 -->
+        <section class="welcome-section">
+            <div class="welcome-content">
+                <div class="welcome-text fade-in-up">
+
+                    <h1 class="welcome-title">领导力评估与训练平台</h1>
+                    <p class="welcome-subtitle">
+                        本平台专为军校学员设计，通过科学的五维领导力评估模型，帮助您了解自身领导能力现状，
+                        获取个性化成长建议，并提供针对性的案例训练，助力您成为新时代军事领导人才。
+                    </p>
+                    <div class="quick-actions">
+                        <a href="assessment.html" class="btn btn-secondary">
+                            <i class="fas fa-play-circle"></i> 开始评估
+                        </a>
+                        <a href="cases.html" class="btn btn-outline">
+                            <i class="fas fa-book-open"></i> 浏览案例
+                        </a>
+                        <a href="reports.html" class="btn btn-outline">
+                            <i class="fas fa-file-alt"></i> 查看报告
+                        </a>
+                    </div>
+                </div>
+                <div class="welcome-badge fade-in-up delay-300"></div>
+            </div>
+        </section>
+        
+        <!-- 数据统计卡片 -->
+        <section class="stats-section" style="padding: 2rem 0;">
+            <h2 class="section-title">平台数据</h2>
+            <div class="section-decoration">
+                <div class="decoration-line"></div>
+                <i class="fas fa-star decoration-star"></i>
+                <div class="decoration-line"></div>
+            </div>
+            <div class="stats-cards">
+                <div class="stat-card fade-in-up">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">领导力维度</div>
+                </div>
+                <div class="stat-card fade-in-up delay-100">
+                    <div class="stat-value">50+</div>
+                    <div class="stat-label">专业评估题目</div>
+                </div>
+                <div class="stat-card fade-in-up delay-200">
+                    <div class="stat-value">15+</div>
+                    <div class="stat-label">精品训练案例</div>
+                </div>
+                <div class="stat-card fade-in-up delay-300">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">数据安全保障</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 领导力维度概览 -->
+        <section class="dimensions-overview">
+            <h2 class="section-title">五维领导力模型</h2>
+            <div class="section-decoration">
+                <div class="decoration-line"></div>
+                <i class="fas fa-star decoration-star"></i>
+                <div class="decoration-line"></div>
+            </div>
+            <div class="dimension-cards">
+                <!-- 前瞻力 -->
+                <div class="dimension-card fade-in-up">
+                    <div class="dimension-icon">
+                        <i class="fas fa-binoculars"></i>
+                    </div>
+                    <h3 class="dimension-title">前瞻力</h3>
+                    <p class="dimension-description">
+                        能够预见未来发展趋势，制定长远规划的能力。包括战略思维、创新意识和全局视野等核心要素。
+                    </p>
+                </div>
+                
+                <!-- 感召力 -->
+                <div class="dimension-card fade-in-up delay-100">
+                    <div class="dimension-icon">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                    <h3 class="dimension-title">感召力</h3>
+                    <p class="dimension-description">
+                        能够激发团队成员的积极性和忠诚度，引领团队共同前进的能力。包括沟通表达、情感连接和价值观传递。
+                    </p>
+                </div>
+                
+                <!-- 影响力 -->
+                <div class="dimension-card fade-in-up delay-200">
+                    <div class="dimension-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h3 class="dimension-title">影响力</h3>
+                    <p class="dimension-description">
+                        能够通过自身的言行和专业能力影响他人决策和行为的能力。包括说服力、榜样作用和专业权威。
+                    </p>
+                </div>
+                
+                <!-- 决断力 -->
+                <div class="dimension-card fade-in-up delay-300">
+                    <div class="dimension-icon">
+                        <i class="fas fa-gavel"></i>
+                    </div>
+                    <h3 class="dimension-title">决断力</h3>
+                    <p class="dimension-description">
+                        在复杂情况下迅速做出明智决策的能力。包括分析判断、风险评估和决策勇气。
+                    </p>
+                </div>
+                
+                <!-- 控制力 -->
+                <div class="dimension-card fade-in-up delay-400">
+                    <div class="dimension-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="dimension-title">控制力</h3>
+                    <p class="dimension-description">
+                        有效控制和管理团队资源，确保目标实现的能力。包括计划执行、资源协调和过程监控。
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 最近评估结果 -->
+        <section class="assessment-results">
+            <h2 class="section-title">最近评估结果</h2>
+            <div class="results-container">
+                <div class="results-header">
+                    <div class="results-info">
+                        <p>上次评估时间：2025-09-30</p>
+                        <p>综合得分：4.2/5.0</p>
+                    </div>
+                    <a href="reports.html" class="btn btn-primary">
+                        <i class="fas fa-file-alt"></i> 查看完整报告
+                    </a>
+                </div>
+                
+                <div class="chart-section">
+                    <h3 class="chart-title">领导力五维得分雷达图</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="leadershipRadarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 推荐案例 -->
+        <section class="recommended-cases">
+            <h2 class="section-title">推荐训练案例</h2>
+            <div class="section-decoration">
+                <div class="decoration-line"></div>
+                <i class="fas fa-star decoration-star"></i>
+                <div class="decoration-line"></div>
+            </div>
+            <div class="cases-container">
+                <div class="cases-grid">
+                    <!-- 案例1 -->
+                    <div class="case-card fade-in-up">
+                        <div class="case-type">沉浸式</div>
+                        <h3 class="case-title">战略规划案例：未来五年技术发展趋势分析</h3>
+                        <p class="case-description">
+                            本案例要求学员分析未来五年技术发展趋势，并制定相应的战略规划，提升前瞻力维度。
+                        </p>
+                        <div class="case-footer">
+                            <div class="case-reason">
+                                <i class="fas fa-arrow-up"></i> 针对前瞻力提升
+                            </div>
+                            <button class="case-action">开始训练</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 案例2 -->
+                    <div class="case-card fade-in-up delay-100">
+                        <div class="case-type">对抗式</div>
+                        <h3 class="case-title">团队激励案例：如何提升团队士气</h3>
+                        <p class="case-description">
+                            本案例要求学员分析团队士气低落的原因，并提出有效的激励措施，提升感召力维度。
+                        </p>
+                        <div class="case-footer">
+                            <div class="case-reason">
+                                <i class="fas fa-arrow-up"></i> 针对感召力提升
+                            </div>
+                            <button class="case-action">开始训练</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 案例3 -->
+                    <div class="case-card fade-in-up delay-200">
+                        <div class="case-type">高压力</div>
+                        <h3 class="case-title">危机决策案例：紧急情况下的决策制定</h3>
+                        <p class="case-description">
+                            本案例要求学员在模拟的危机情境中，迅速做出明智的决策，提升决断力维度。
+                        </p>
+                        <div class="case-footer">
+                            <div class="case-reason">
+                                <i class="fas fa-arrow-up"></i> 针对决断力提升
+                            </div>
+                            <button class="case-action">开始训练</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-logo">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <!-- 简洁图标 -->
+                <div class="platform-icon-small">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+                        <span>军校领导力评估平台</span>
+                    </div>
+                </div>
+                    <p>为培养新时代军事领导人才提供科学评估与训练解决方案</p>
+                    <div class="footer-links">
+                        <a href="#">平台介绍</a>
+                        <a href="#">使用指南</a>
+                        <a href="#">联系我们</a>
+                        <a href="#">隐私政策</a>
+                    </div>
+                    <div class="footer-copyright">
+                        &copy; 2025 领导力评估与训练平台 版权所有
+                    </div>
+                </div>
+            </div>
+        </footer>
+        
+
+    </div>
+    
+    <script>
+        // 绘制领导力雷达图
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 检查用户是否登录
+            if (!Auth.isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // 显示用户信息 - 修复版
+            // 创建默认用户信息，确保总是有内容显示
+            let userInfo = Auth.getUserInfo();
+            
+            // 如果没有用户信息，创建一个测试用户信息
+            if (!userInfo) {
+                console.log('未找到用户信息，创建测试用户');
+                // 存储测试用户信息到localStorage
+                const testUser = {
+                    username: '测试用户',
+                    full_name: '测试用户',
+                    role: 'user',
+                    permissions: ['assessment', 'cases', 'reports']
+                };
+                const testToken = 'test-token-' + Date.now();
+                localStorage.setItem('userInfo', JSON.stringify(testUser));
+                localStorage.setItem('userToken', testToken);
+                userInfo = testUser;
+            }
+            
+            // 确保元素存在后再更新内容
+            const usernameElement = document.getElementById('current-username');
+            const roleElement = document.getElementById('current-role');
+            
+            if (usernameElement && userInfo.username) {
+                usernameElement.textContent = userInfo.username;
+            }
+            
+            if (roleElement) {
+                // 根据角色显示对应的中文名称
+                let roleText = '用户';
+                if (userInfo.role === 'admin') {
+                    roleText = '管理员';
+                } else if (userInfo.role === 'teacher') {
+                    roleText = '教员';
+                } else if (userInfo.role === 'student' || userInfo.role === 'user') {
+                    roleText = '学员';
+                }
+                
+                roleElement.textContent = `(${roleText})`;
+            }
+            
+            // 模拟数据 - 实际项目中应从API获取
+            const leadershipData = [
+                { dimension_name: '前瞻力', score: 4.5 },
+                { dimension_name: '感召力', score: 4.2 },
+                { dimension_name: '影响力', score: 4.0 },
+                { dimension_name: '决断力', score: 3.8 },
+                { dimension_name: '控制力', score: 4.5 }
+            ];
+            
+            // 绘制雷达图
+            drawRadarChart('leadershipRadarChart', leadershipData);
+            
+            // 雷达图绘制函数
+            function drawRadarChart(chartId, data) {
+                const ctx = document.getElementById(chartId).getContext('2d');
+                
+                // 创建渐变背景色
+                const backgroundGradient = ctx.createLinearGradient(0, 0, 0, 400);
+                backgroundGradient.addColorStop(0, 'rgba(0, 51, 102, 0.2)');
+                backgroundGradient.addColorStop(1, 'rgba(0, 51, 102, 0)');
+                
+                // 准备图表数据
+                const chartData = {
+                    labels: data.map(item => item.dimension_name),
+                    datasets: [{
+                        label: '领导力评分',
+                        data: data.map(item => item.score * 20), // 转换为0-100的分值
+                        backgroundColor: backgroundGradient,
+                        borderColor: '#003366',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#003366',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                };
+                
+                // 雷达图配置
+                const chartConfig = {
+                    type: 'radar',
+                    data: chartData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        scales: {
+                            r: {
+                                min: 0,
+                                max: 100,
+                                ticks: {
+                                    stepSize: 20,
+                                    backdropColor: 'transparent'
+                                },
+                                pointLabels: {
+                                    font: {
+                                        size: 16,
+                                        weight: 'bold'
+                                    },
+                                    color: '#003366'
+                                },
+                                grid: {
+                                    color: 'rgba(0, 51, 102, 0.1)'
+                                },
+                                angleLines: {
+                                    color: 'rgba(0, 51, 102, 0.2)'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'bottom'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.label + ': ' + context.raw + '%';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+                
+                // 创建雷达图
+                new Chart(ctx, chartConfig);
+            }
+            
+            // 添加案例卡片点击事件
+            document.querySelectorAll('.case-action').forEach(button => {
+                button.addEventListener('click', function() {
+                    const caseCard = this.closest('.case-card');
+                    const caseTitle = caseCard.querySelector('.case-title').textContent;
+                    alert(`即将开始训练：${caseTitle}`);
+                    // 实际项目中应跳转到案例详情页面
+                    // window.location.href = `case-detail.html?case_id=...`;
+                });
+            });
+            
+            // 滚动动画初始化
+            const animateElements = document.querySelectorAll('.fade-in-up');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            animateElements.forEach(el => observer.observe(el));
+        })
+    </script>
+    
+    <!-- 引入外部JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 引入自定义JS -->
+    <script src="js/auth.js"></script>
+    <script src="js/nav.js"></script>
+    
+    <!-- 页面初始化脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化导航管理器
+            if (typeof NavManager !== 'undefined') {
+                NavManager.init();
+            }
+        });
+    </script>
+</body>
+</html>

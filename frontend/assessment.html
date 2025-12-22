@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估 - 领导力评估平台</title>
+    <!-- 引入外部CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- 引入自定义CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/assessment.css">
+    <!-- 认证模块 -->
+    <script src="js/auth.js"></script>
+    <!-- 评估模块 -->
+    <script src="js/assessment.js"></script>
+    <!-- UI交互脚本 -->
+    <script src="js/ui.js" defer></script>
+    <script src="js/user_display.js" defer></script>
+</head>
+<body>
+    <div class="assessment-container">
+        <!-- 顶部导航栏（全局统一） -->
+    <header class="header">
+        <div class="container-fluid">
+            <nav class="navbar navbar-expand-lg navbar-dark">
+                <!-- 平台Logo -->
+                <a href="index.html" class="navbar-brand">
+                    <i class="fas fa-shield-alt"></i>
+                    领导力评估平台
+                </a>
+                
+                <button class="navbar-toggler" type="button" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <!-- 主导航菜单 -->
+                <div class="navbar-menu collapse navbar-collapse">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a href="index.html" class="nav-link" data-module="home"><i class="fas fa-home"></i> 首页</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle active" id="assessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="assessment">
+                                <i class="fas fa-shield-alt"></i> 评估中心
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="assessmentDropdown">
+                                <li><a href="assessment.html" class="dropdown-item active" data-module="assessment"><i class="fas fa-shield-alt"></i> 领导力评估</a></li>
+                                <li><a href="reports.html" class="dropdown-item" data-module="reports"><i class="fas fa-file-alt"></i> 评估报告</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" id="trainingDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="resources">
+                                <i class="fas fa-shield-alt"></i> 学习训练
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="trainingDropdown">
+                                <li><a href="cases.html" class="dropdown-item" data-module="cases"><i class="fas fa-folder-open"></i> 通用案例库</a></li>
+                                <li><a href="ai_case_generator.html" class="dropdown-item" data-module="ai"><i class="fas fa-magic"></i> AI定制化案例生成器</a></li>
+                                <li><a href="leadership_model.html" class="dropdown-item" data-module="resources"><i class="fas fa-graduation-cap"></i> 学习资源</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a href="ai_chat.html" class="nav-link" data-module="ai"><i class="fas fa-robot"></i> AI助手</a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 用户信息与登录状态 -->
+                <div id="user-nav" class="navbar-user">
+                    <!-- 由nav.js动态生成 -->
+                </div>
+            </nav>
+        </div>
+    </header>
+        
+        <!-- 面包屑导航 -->
+        <div class="container">
+            <nav aria-label="breadcrumb" class="breadcrumb-container">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="index.html">首页</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">领导力评估</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <!-- 返回按钮 -->
+        <div class="container mb-3">
+            <button class="btn btn-outline-secondary back-button" onclick="NavManager.goBack()">
+                <i class="fas fa-arrow-left mr-2"></i>返回上一页
+            </button>
+        </div>
+        
+        <!-- 评估主内容区域 -->
+        <section class="assessment-content">
+            <div class="assessment-wrapper">
+                <!-- 左侧导航栏 -->
+                <aside class="assessment-sidebar">
+                    <div class="sidebar-header">
+                        <h3 class="sidebar-title">评估维度</h3>
+                        <div class="sidebar-decoration">
+                            <div class="decoration-line"></div>
+                            <i class="fas fa-star decoration-star"></i>
+                            <div class="decoration-line"></div>
+                        </div>
+                    </div>
+                    <ul class="dimension-nav" id="dimension-nav">
+                        <!-- 动态生成的维度导航 -->
+                    </ul>
+                </aside>
+                
+                <!-- 右侧评估内容 -->
+                <main class="assessment-main">
+                    <div class="assessment-header">
+                        <div class="header-content">
+                            <h2 class="assessment-title">
+                                <i class="fas fa-shield-alt"></i> 五维领导力评估
+                            </h2>
+                            <p class="assessment-description">
+                                请根据您的实际情况，对以下问题进行诚实作答。评估结果将帮助您了解自身领导能力现状，获取个性化成长建议。
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- 总体进度条 -->
+                    <div class="assessment-progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="assessment-progress"></div>
+                        </div>
+                        <div class="progress-text" id="progress-text">已完成 0/0 题</div>
+                    </div>
+                    
+                    <!-- 动态生成的维度内容 -->
+                    <div class="dimension-content" id="dimension-content">
+                        <!-- 动态内容将在这里生成 -->
+                        <div class="loading-indicator">
+                            <i class="fas fa-circle-notch fa-spin"></i>
+                            <p>加载评估内容中...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 导航按钮 -->
+                    <div class="navigation-buttons">
+                        <button id="btn-prev" class="btn-nav btn-prev btn-disabled">
+                            <i class="fas fa-chevron-left"></i> 上一题
+                        </button>
+                        
+                        <div class="progress-info">
+                            <span id="current-progress">1/0</span> 题
+                        </div>
+                        
+                        <button id="btn-next" class="btn-nav btn-next">
+                            下一题 <i class="fas fa-chevron-right"></i>
+                        </button>
+                        
+                        <button id="btn-finish" class="btn-nav btn-finish" style="display: none;">
+                            <i class="fas fa-check-circle"></i> 完成评估
+                        </button>
+                    </div>
+                </main>
+            </div>
+        </section>
+        
+        <!-- 维度完成确认弹窗 -->
+        <div id="dimension-modal" class="dimension-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">维度完成确认</h3>
+                    <button class="modal-close" id="close-modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <p>您确定要完成当前维度的评估，前往下一个维度吗？您可以随时返回修改已完成的维度。</p>
+                    <div class="dimension-summary" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                        <p class="dimension-score" style="font-weight: 500; color: var(--primary-color);">当前维度得分：<span id="modal-dimension-score">0</span></p>
+                        <p class="dimension-progress-text" style="color: var(--text-secondary); font-size: 0.9rem;">完成度：<span id="modal-dimension-progress">0%</span></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="cancel-modal">取消</button>
+                    <button class="btn btn-primary" id="confirm-modal">确认</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-logo">
+                        <i class="fas fa-shield-alt"></i> 领导力评估平台
+                    </div>
+                    <p>为培养新时代军事领导人才提供科学评估与训练解决方案</p>
+                    <div class="footer-links">
+                        <a href="#">平台介绍</a>
+                        <a href="#">使用指南</a>
+                        <a href="#">联系我们</a>
+                        <a href="#">隐私政策</a>
+                    </div>
+                    <div class="footer-copyright">
+                        &copy; 2025 领导力评估与训练平台 版权所有
+                    </div>
+                </div>
+            </div>
+        </footer>
+        
+        <!-- 语音助手按钮 -->
+        <button class="voice-assistant" id="voice-assistant-btn">
+            <i class="fas fa-volume-up"></i>
+        </button>
+        
+        <!-- 语音助手面板 -->
+        <div class="voice-panel" id="voice-panel">
+            <div class="voice-panel-header">
+                <h4 class="voice-panel-title">语音助手</h4>
+                <button class="voice-panel-close" id="voice-panel-close">×</button>
+            </div>
+            <div class="voice-panel-content">
+                <div class="voice-status" id="voice-status">
+                    <span>语音助手已就绪</span>
+                </div>
+            </div>
+            <div class="voice-controls">
+                <button class="voice-control-btn" id="read-current-question">
+                    <i class="fas fa-volume-read"></i> 朗读当前问题
+                </button>
+                <button class="voice-control-btn" id="stop-voice">
+                    <i class="fas fa-stop"></i> 停止朗读
+                </button>
+            </div>
+        </div>
+        
+        <!-- 保存状态指示器 -->
+        <div class="save-status" id="save-status">
+            <i class="fas fa-check-circle"></i> 评估进度已保存
+        </div>
+    </div>
+    
+    <!-- 引入外部JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 引入自定义JS -->
+    <script src="js/nav.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 初始化导航栏管理器
+            NavManager.init();
+            NavManager.initBreadcrumb(['首页', '领导力评估']);
+            
+            // 等待Auth对象加载完成
+            function waitForAuth() {
+                return new Promise(resolve => {
+                    if (window.Auth && window.Auth.isLoaded) {
+                        resolve();
+                    } else {
+                        const checkAuth = setInterval(() => {
+                            if (window.Auth && window.Auth.isLoaded) {
+                                clearInterval(checkAuth);
+                                resolve();
+                            }
+                        }, 100);
+                    }
+                });
+            }
+            
+            // 等待Auth加载完成
+            await waitForAuth();
+            
+            // 检查用户是否登录
+            if (!Auth.isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // 登录状态检测
+            if (typeof Auth !== 'undefined' && typeof Auth.isLoggedIn === 'function' && Auth.isLoggedIn()) {
+                // 用户已登录，隐藏登录/注册链接
+                const authLinks = document.getElementById('auth-links');
+                if (authLinks) {
+                    authLinks.style.display = 'none';
+                }
+                
+                // 更新用户名显示
+                const userNameElement = document.getElementById('user-name');
+                if (userNameElement) {
+                    userNameElement.textContent = Auth.getUserInfo() ? Auth.getUserInfo().username : '用户';
+                }
+            }
+            
+            // 根据用户角色显示/隐藏管理控制台入口
+            function updateAdminConsoleLink() {
+                const adminLink = document.getElementById('admin-console-link');
+                if (typeof Auth !== 'undefined' && Auth.hasRole && Auth.isLoggedIn()) {
+                    adminLink.style.display = Auth.hasRole('admin') ? 'block' : 'none';
+                } else if (adminLink) {
+                    adminLink.style.display = 'none';
+                }
+            }
+            
+            updateAdminConsoleLink();
+            
+            // 初始化评估功能
+            if (window.assessment) {
+                await window.assessment.init();
+            }
+            
+            // 添加页面滚动动画效果
+            document.addEventListener('scroll', function() {
+                const elements = document.querySelectorAll('.dimension-section, .question-container');
+                elements.forEach(element => {
+                    const elementTop = element.getBoundingClientRect().top;
+                    const windowHeight = window.innerHeight;
+                    
+                    if (elementTop < windowHeight * 0.75) {
+                        element.classList.add('fade-in-up');
+                    }
+                });
+            });
+            
+            // 初始触发一次滚动事件，以显示可见元素
+            window.dispatchEvent(new Event('scroll'));
+        });
+    </script>
+</body>
+</html>

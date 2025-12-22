@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - AI助手</title>
+    <!-- 引入外部CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    
+    <!-- 引入自定义CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- 认证模块 -->
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/user_display.js" defer></script>
+    <!-- 前端AI大模型 -->
+    <script src="js/ai_model.js" defer></script>
+    <style>
+        .ai-chat-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* 装饰线 */
+        .section-decoration {
+            position: relative;
+        }
+        
+        .section-decoration::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #d61f27, #f39c12);
+            border-radius: 2px;
+        }
+        
+        /* 滚动动画效果 */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 添加延迟动画 */
+        .delay-100 { transition-delay: 0.1s; }
+        .delay-200 { transition-delay: 0.2s; }
+        .delay-300 { transition-delay: 0.3s; }
+        .delay-400 { transition-delay: 0.4s; }
+        .delay-500 { transition-delay: 0.5s; }
+        
+        /* AI对话主内容区域 */
+        .ai-chat-content {
+            flex: 1;
+            padding: 3rem 0;
+            background-color: var(--bg-color);
+        }
+        
+        .ai-chat-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        /* AI对话头部 */
+        .ai-chat-header {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .ai-chat-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        /* AI对话主体布局 */
+        .ai-chat-body {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            width: 280px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+        
+        .sidebar-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        /* 常用问题 */
+        .common-questions {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .question-item {
+            margin-bottom: 0.8rem;
+        }
+        
+        .question-link {
+            display: block;
+            padding: 0.8rem;
+            background-color: var(--bg-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .question-link:hover {
+            background-color: rgba(0, 51, 102, 0.1);
+            color: var(--primary-color);
+        }
+        
+        /* 快捷指令 */
+        .quick-commands {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .command-btn {
+            padding: 0.6rem 0.8rem;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .command-btn:hover {
+            background-color: rgba(0, 51, 102, 0.1);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .command-btn i {
+            font-size: 1.2rem;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        /* AI助手卡片 */
+        .ai-assistant-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .ai-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary-color), #004080);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 2.5rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 51, 102, 0.2);
+        }
+        
+        .ai-info h3 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 1.3rem;
+        }
+        
+        .ai-info p {
+            margin: 0.5rem 0 0 0;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        
+        /* 对话区域 */
+        .chat-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 450px);
+            min-height: 500px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .message {
+            display: flex;
+            gap: 1rem;
+            max-width: 80%;
+        }
+        
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        
+        .message.assistant {
+            align-self: flex-start;
+        }
+        
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+        
+        .message.assistant .message-avatar {
+            background: linear-gradient(135deg, var(--primary-color), #004080);
+        }
+        
+        .message-content {
+            background-color: var(--bg-color);
+            padding: 1rem 1.5rem;
+            border-radius: 18px;
+            position: relative;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+        
+        .message.user .message-content {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .message-content p {
+            margin: 0 0 0.8rem 0;
+        }
+        
+        .message-content p:last-child {
+            margin-bottom: 0;
+        }
+        
+        .message-content ul {
+            margin: 0.5rem 0;
+            padding-left: 1.5rem;
+        }
+        
+        .message-content li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .message-content li:last-child {
+            margin-bottom: 0;
+        }
+        
+        /* 消息输入区域 */
+        .chat-input-area {
+            border-top: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            font-size: 1rem;
+            resize: none;
+            min-height: 50px;
+            max-height: 150px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .message-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .send-btn:hover {
+            background-color: #003366;
+            transform: scale(1.05);
+        }
+        
+        .send-btn:disabled {
+            background-color: var(--border-color);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* 打字动画 */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 1rem 1.5rem;
+            background-color: var(--bg-color);
+            border-radius: 18px;
+            align-self: flex-start;
+            max-width: 80%;
+        }
+        
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-8px);
+            }
+        }
+        
+        /* 历史对话 */
+        .history-dialogs {
+            margin-top: 2rem;
+        }
+        
+        .history-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .history-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .history-item {
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .history-item:hover {
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow);
+        }
+        
+        .history-item h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        .history-item p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .history-item .timestamp {
+            margin-top: 0.5rem;
+            color: var(--text-tertiary);
+            font-size: 0.8rem;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .ai-chat-body {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                order: 2;
+            }
+            
+            .main-content {
+                order: 1;
+            }
+            
+            .chat-container {
+                height: calc(100vh - 550px);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .ai-chat-wrapper {
+                padding: 0 1rem;
+            }
+            
+            .ai-chat-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .ai-assistant-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .message {
+                max-width: 95%;
+            }
+            
+            .message-content {
+                padding: 0.8rem 1.2rem;
+                font-size: 0.95rem;
+            }
+            
+            .chat-messages {
+                padding: 1rem;
+            }
+            
+            .chat-input-area {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ai-chat-container">
+        <!-- 导航栏 -->
+        <header class="header">
+            <div class="container-fluid">
+                <nav class="navbar navbar-expand-lg navbar-dark">
+                    <!-- 平台Logo -->
+                    <a href="index.html" class="navbar-brand">
+                        <i class="fas fa-shield-alt"></i>
+                        领导力评估平台
+                    </a>
+                    
+                    <button class="navbar-toggler" type="button" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    
+                    <!-- 主导航菜单 -->
+                    <div class="navbar-menu collapse navbar-collapse">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a href="index.html" class="nav-link" data-module="home"><i class="fas fa-home"></i> 首页</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" id="assessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="assessment">
+                                    <i class="fas fa-shield-alt"></i> 评估中心
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="assessmentDropdown">
+                                    <li><a href="assessment.html" class="dropdown-item" data-module="assessment"><i class="fas fa-shield-alt"></i> 领导力评估</a></li>
+                                    <li><a href="reports.html" class="dropdown-item" data-module="reports"><i class="fas fa-file-alt"></i> 评估报告</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" id="trainingDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="resources">
+                                    <i class="fas fa-shield-alt"></i> 学习训练
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="trainingDropdown">
+                                    <li><a href="cases.html" class="dropdown-item" data-module="cases"><i class="fas fa-folder-open"></i> 通用案例库</a></li>
+                                    <li><a href="ai_case_generator.html" class="dropdown-item" data-module="ai"><i class="fas fa-magic"></i> AI定制化案例生成器</a></li>
+                                    <li><a href="leadership_model.html" class="dropdown-item" data-module="resources"><i class="fas fa-graduation-cap"></i> 学习资源</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="ai_chat.html" class="nav-link active" data-module="ai"><i class="fas fa-robot"></i> AI助手</a>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 用户信息与登录状态 -->
+                    <div id="user-nav" class="navbar-user">
+                        <!-- 由nav.js动态生成 -->
+                    </div>
+                </nav>
+            </div>
+        </header>
+        
+        <!-- AI对话主内容区域 -->
+        <section class="ai-chat-content">
+            <div class="ai-chat-wrapper">
+                <!-- AI对话头部 -->
+                <div class="ai-chat-header fade-in-up">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <!-- 简洁图标 -->
+        <div class="platform-icon">
+            <i class="fas fa-robot"></i>
+        </div>
+                        <h1 class="ai-chat-title">AI领导力助手</h1>
+                    </div>
+                </div>
+                
+                <!-- 安全提示 -->
+                <div class="security-notice fade-in-up delay-100">
+                    <p><i class="fas fa-shield-alt"></i> AI助手提供的建议仅供参考，请结合实际情况判断使用。</p>
+                </div>
+                
+                <!-- AI对话主体 -->
+                <div class="ai-chat-body">
+                    <!-- 侧边栏 -->
+                    <aside class="sidebar fade-in-up delay-200">
+                        <div class="sidebar-section">
+                            <h3 class="sidebar-title">常用问题</h3>
+                            <ul class="common-questions">
+                                <li class="question-item">
+                                    <div class="question-link">如何提高我的决策能力？</div>
+                                </li>
+                                <li class="question-item">
+                                    <div class="question-link">如何更好地激励团队成员？</div>
+                                </li>
+                                <li class="question-item">
+                                    <div class="question-link">如何有效管理团队冲突？</div>
+                                </li>
+                                <li class="question-item">
+                                    <div class="question-link">如何提升我的演讲感染力？</div>
+                                </li>
+                                <li class="question-item">
+                                    <div class="question-link">如何在压力下做出正确决策？</div>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="sidebar-section">
+                            <h3 class="sidebar-title">快捷指令</h3>
+                            <div class="quick-commands">
+                                <button class="command-btn">
+                                    <i class="fas fa-bullseye"></i>
+                                    <span>目标设定</span>
+                                </button>
+                                <button class="command-btn">
+                                    <i class="fas fa-users"></i>
+                                    <span>团队管理</span>
+                                </button>
+                                <button class="command-btn">
+                                    <i class="fas fa-balance-scale"></i>
+                                    <span>决策分析</span>
+                                </button>
+                                <button class="command-btn">
+                                    <i class="fas fa-heart"></i>
+                                    <span>情绪管理</span>
+                                </button>
+                                <button class="command-btn">
+                                    <i class="fas fa-project-diagram"></i>
+                                    <span>项目规划</span>
+                                </button>
+                                <button class="command-btn">
+                                    <i class="fas fa-graduation-cap"></i>
+                                    <span>学习建议</span>
+                                </button>
+                            </div>
+                        </div>
+                    </aside>
+                    
+                    <!-- 主内容区域 -->
+                    <main class="main-content">
+                        <!-- AI助手卡片 -->
+                        <div class="ai-assistant-card fade-in-up delay-300">
+                            <div class="ai-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="ai-info">
+                                <h3>战鹰助手</h3>
+                                <p>专业的领导力发展AI助手，帮助您提升领导能力，解决管理挑战</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 对话区域 -->
+                        <div class="chat-container fade-in-up delay-400">
+                            <!-- 对话消息 -->
+                            <div class="chat-messages" id="chat-messages">
+                                <!-- 欢迎消息 -->
+                                <div class="message assistant">
+                                    <div class="message-avatar">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                    <div class="message-content">
+                                        <p>您好！我是战鹰助手，您的专业领导力发展AI助手。我可以帮助您：</p>
+                                        <ul>
+                                            <li>分析领导力评估结果</li>
+                                            <li>提供提升领导能力的建议</li>
+                                            <li>解答管理和决策中的困惑</li>
+                                            <li>推荐相关学习资源和方法</li>
+                                        </ul>
+                                        <p>请告诉我您想了解什么，或者您当前面临的领导力挑战是什么？</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 消息输入区域 -->
+                            <div class="chat-input-area">
+                                <form id="chat-form">
+                                    <div class="input-container">
+                                        <textarea 
+                                            id="message-input" 
+                                            class="message-input" 
+                                            placeholder="请输入您的问题或需求..."
+                                            rows="1"
+                                            required
+                                        ></textarea>
+                                        <button type="submit" id="send-btn" class="send-btn">
+                                            <i class="fas fa-paper-plane"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <!-- 历史对话 -->
+                        <div class="history-dialogs fade-in-up delay-500">
+                            <h3 class="history-title">历史对话</h3>
+                            <div class="history-list">
+                                <!-- 历史对话项目将通过JavaScript动态添加 -->
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-logo">军校领导力评估平台</div>
+                    <p>为培养新时代军事领导人才提供科学评估与训练解决方案</p>
+                    <div class="footer-links">
+                        <a href="#">平台介绍</a>
+                        <a href="#">使用指南</a>
+                        <a href="#">联系我们</a>
+                        <a href="#">隐私政策</a>
+                    </div>
+                    <div class="footer-copyright">
+                        &copy; 2025 领导力评估与训练平台 版权所有
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 检查用户是否登录
+            if (!Auth.isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // DOM元素
+            const chatMessages = document.getElementById('chat-messages');
+            const messageInput = document.getElementById('message-input');
+            const sendBtn = document.getElementById('send-btn');
+            const chatForm = document.getElementById('chat-form');
+            const questionLinks = document.querySelectorAll('.question-link');
+            const commandBtns = document.querySelectorAll('.command-btn');
+            
+            // 自动调整文本框高度
+            messageInput.addEventListener('input', () => {
+                messageInput.style.height = 'auto';
+                messageInput.style.height = Math.min(messageInput.scrollHeight, 150) + 'px';
+            });
+            
+            // 添加用户消息到聊天界面
+            function addUserMessage(content) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message user';
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="message-content">
+                        <p>${content}</p>
+                    </div>
+                `;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // 添加AI消息到聊天界面
+            function addAIMessage(content) {
+                // 移除打字动画
+                const typingIndicator = document.querySelector('.typing-indicator');
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                }
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message assistant';
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        ${content}
+                    </div>
+                `;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // 显示打字动画
+            function showTypingIndicator() {
+                // 移除之前的打字动画
+                const typingIndicator = document.querySelector('.typing-indicator');
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                }
+                
+                const typingDiv = document.createElement('div');
+                typingDiv.className = 'typing-indicator';
+                typingDiv.innerHTML = `
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                `;
+                chatMessages.appendChild(typingDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // 处理用户消息发送
+                        async function handleSendMessage(content) {
+                            if (!content.trim()) return;
+                             
+                            // 禁用发送按钮和输入框
+                            sendBtn.disabled = true;
+                            messageInput.disabled = true;
+                             
+                            try {
+                                // 添加用户消息
+                                addUserMessage(content);
+                                 
+                                // 清空输入框
+                                messageInput.value = '';
+                                messageInput.style.height = 'auto';
+                                 
+                                // 显示打字动画
+                                showTypingIndicator();
+                                 
+                                // 使用前端AI模型获取回复
+                                const response = await window.AIChatModel.generateResponse(content);
+                                 
+                                // 添加AI回复
+                                addAIMessage(response);
+                            } catch (error) {
+                                console.error('生成回复失败:', error);
+                                // 错误情况下的默认回复
+                                addAIMessage(`<p>抱歉，我暂时无法回答这个问题。请稍后再试，或者尝试其他问题。</p>`);
+                            } finally {
+                                // 启用发送按钮和输入框
+                                sendBtn.disabled = false;
+                                messageInput.disabled = false;
+                                messageInput.focus();
+                            }
+                        }
+            
+            // 格式化消息内容（将纯文本转换为HTML）
+            function formatMessage(text) {
+                // 处理换行
+                text = text.replace(/\n\n/g, '</p><p>');
+                text = text.replace(/\n/g, '<br>');
+                
+                // 检查是否已包含段落标签
+                if (!text.startsWith('<p>')) {
+                    text = `<p>${text}</p>`;
+                }
+                
+                return text;
+            }
+            
+            // 表单提交事件
+            chatForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const content = messageInput.value.trim();
+                await handleSendMessage(content);
+            });
+            
+            // 常用问题点击事件
+            questionLinks.forEach(link => {
+                link.addEventListener('click', async () => {
+                    const question = link.textContent;
+                    await handleSendMessage(question);
+                });
+            });
+            
+            // 快捷指令点击事件
+                        commandBtns.forEach(btn => {
+                            btn.addEventListener('click', async () => {
+                                const command = btn.querySelector('span').textContent;
+                                // 使用AI模型获取指令对应的提示
+                                const prompt = window.AIChatModel.getCommandPrompt(command);
+                                await handleSendMessage(prompt);
+                            });
+                        });
+            
+            // 滚动动画初始化
+            const animateElements = document.querySelectorAll('.fade-in-up');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            animateElements.forEach(el => observer.observe(el));
+        });
+    </script>
+    <!-- 引入外部JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 引入自定义JS -->
+    <script src="js/nav.js"></script>
+    
+    <!-- 页面初始化脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化导航栏管理器
+            NavManager.init();
+        });
+    </script>
+</body>
+</html>

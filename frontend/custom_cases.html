@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>定制化训练案例 - 领导力评估平台</title>
+    <!-- 引入外部CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- 引入自定义样式 -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航栏（全局统一） -->
+    <header class="header">
+        <div class="container-fluid">
+            <nav class="navbar navbar-expand-lg navbar-dark">
+                <!-- 平台Logo - 使用专业军事风格图标 -->
+                <a href="index.html" class="navbar-brand logo">
+                    <i class="fas fa-shield-alt"></i>
+                    领导力评估平台
+                </a>
+                
+                <button class="navbar-toggler" type="button" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <!-- 主导航菜单 -->
+                <div class="navbar-menu collapse navbar-collapse">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a href="index.html" class="nav-link" data-module="home"><i class="fas fa-home"></i> 首页</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" id="assessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="assessment">
+                                <i class="fas fa-shield-alt"></i> 评估中心
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="assessmentDropdown">
+                                <li><a href="assessment.html" class="dropdown-item" data-module="assessment"><i class="fas fa-shield-alt"></i> 领导力评估</a></li>
+                                <li><a href="reports.html" class="dropdown-item" data-module="reports"><i class="fas fa-file-alt"></i> 评估报告</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" id="trainingDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="resources">
+                                <i class="fas fa-shield-alt"></i> 学习训练
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="trainingDropdown">
+                                <li><a href="cases.html" class="dropdown-item" data-module="cases"><i class="fas fa-folder-open"></i> 通用案例库</a></li>
+                                <li><a href="ai_case_generator.html" class="dropdown-item" data-module="ai"><i class="fas fa-magic"></i> AI定制化案例生成器</a></li>
+                                <li><a href="leadership_model.html" class="dropdown-item" data-module="resources"><i class="fas fa-graduation-cap"></i> 学习资源</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle active" id="growthDropdown" data-bs-toggle="dropdown" aria-expanded="true" data-module="growth">
+                                <i class="fas fa-chart-line"></i> 个人成长
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="growthDropdown">
+                                <li><a href="growth_tracking.html" class="dropdown-item" data-module="growth"><i class="fas fa-chart-line"></i> 成长轨迹</a></li>
+                                <li><a href="custom_cases.html" class="dropdown-item active" data-module="growth"><i class="fas fa-magic"></i> 定制化训练案例</a></li>
+                                <li><a href="learning_progress.html" class="dropdown-item" data-module="growth"><i class="fas fa-tasks"></i> 学习进度</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a href="ai_chat.html" class="nav-link" data-module="ai"><i class="fas fa-robot"></i> AI助手</a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 用户信息与登录状态 -->
+                <div id="user-nav" class="navbar-user">
+                    <!-- 由nav.js动态生成 -->
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 面包屑导航 -->
+    <div class="container">
+        <div class="breadcrumb" aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.html">首页</a></li>
+                <li class="breadcrumb-item active" aria-current="page">个人成长</li>
+                <li class="breadcrumb-item active" aria-current="page">定制化训练案例</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- 主要内容区域 -->
+    <main class="main-content">
+        <div class="container">
+            <h2 class="section-title">定制化训练案例</h2>
+            
+            <!-- 生成案例表单 -->
+            <div class="generation-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">生成定制化训练案例</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="generateCaseForm">
+                            <div class="form-group">
+                                <label for="assessmentSelect">选择评估结果</label>
+                                <select class="form-control" id="assessmentSelect" required>
+                                    <option value="">请选择评估结果</option>
+                                    <!-- 数据将通过JavaScript动态加载 -->
+                                </select>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="difficultySelect">难度级别</label>
+                                        <select class="form-control" id="difficultySelect" required>
+                                            <option value="easy">简单</option>
+                                            <option value="medium" selected>中等</option>
+                                            <option value="hard">困难</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="lengthSelect">案例长度</label>
+                                        <select class="form-control" id="lengthSelect" required>
+                                            <option value="short">简短</option>
+                                            <option value="medium" selected>中等</option>
+                                            <option value="long">详细</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4 text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-magic"></i> 生成案例
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 生成结果展示 -->
+            <div class="result-section mt-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">生成结果</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="loadingIndicator" class="text-center py-5" style="display: none;">
+                            <div class="spinner-border" style="width: 3rem; height: 3rem;"></div>
+                            <p class="mt-3">AI正在为您生成定制化案例，请稍候...</p>
+                        </div>
+                        <div id="caseResult" class="case-content" style="display: none;">
+                            <h4 id="caseTitle" class="case-title"></h4>
+                            <div class="case-meta">
+                                <span class="badge badge-primary" id="caseDimension"></span>
+                                <span class="badge badge-secondary" id="caseType"></span>
+                                <span class="badge badge-info" id="caseDifficulty"></span>
+                            </div>
+                            <div class="case-description mt-3">
+                                <h5>案例描述</h5>
+                                <p id="caseDescription"></p>
+                            </div>
+                            <div class="case-scenario mt-4">
+                                <h5>案例场景</h5>
+                                <div class="bg-light p-3 rounded" id="caseScenario"></div>
+                            </div>
+                            <div class="case-challenges mt-4">
+                                <h5>面临挑战</h5>
+                                <ul class="list-group" id="caseChallenges">
+                                    <!-- 数据将通过JavaScript动态加载 -->
+                                </ul>
+                            </div>
+                            <div class="case-actions mt-4">
+                                <h5>预期行动</h5>
+                                <ul class="list-group" id="caseActions">
+                                    <!-- 数据将通过JavaScript动态加载 -->
+                                </ul>
+                            </div>
+                            <div class="mt-4 text-center">
+                                <button class="btn btn-success" id="startTrainingBtn">
+                                    <i class="fas fa-play-circle"></i> 开始训练
+                                </button>
+                                <button class="btn btn-secondary ml-2" id="regenerateBtn">
+                                    <i class="fas fa-redo"></i> 重新生成
+                                </button>
+                            </div>
+                        </div>
+                        <div id="emptyResult" class="text-center py-5">
+                            <i class="fas fa-file-alt fa-5x text-muted"></i>
+                            <p class="mt-3">请选择评估结果并点击生成案例按钮</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 历史案例列表 -->
+            <div class="history-section mt-4">
+                <h3 class="section-subtitle">历史案例</h3>
+                <div class="card">
+                    <div class="card-body">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>案例标题</th>
+                                    <th>目标维度</th>
+                                    <th>难度</th>
+                                    <th>生成时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- 数据将通过JavaScript动态加载 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 footer-column">
+                    <h3 class="footer-title">关于我们</h3>
+                    <p>领导力评估平台致力于为军事人员提供科学、专业的领导力评估与发展解决方案，助力提升领导效能和团队绩效。</p>
+                </div>
+                <div class="col-md-4 footer-column">
+                    <h3 class="footer-title">快速链接</h3>
+                    <ul class="footer-links">
+                        <li><a href="leadership_model.html">领导力模型</a></li>
+                        <li><a href="assessment.html">开始评估</a></li>
+                        <li><a href="reports.html">评估报告</a></li>
+                        <li><a href="user_center.html">用户中心</a></li>
+                        <li><a href="ai_chat.html">AI助手</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 footer-column">
+                    <h3 class="footer-title">联系我们</h3>
+                    <p>如有任何问题或建议，请随时联系我们。</p>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fab fa-weixin"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-weibo"></i></a>
+                        <a href="#" class="social-icon"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <div class="copyright">
+        <div class="container">
+            <p>&copy; 2025 领导力评估平台. 保留所有权利.</p>
+        </div>
+    </div>
+
+    <!-- 引入外部JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 引入自定义JS -->
+    <script src="js/nav.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/ui.js"></script>
+    
+    <!-- 页面初始化脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化导航管理器
+            if (typeof NavManager !== 'undefined') {
+                NavManager.init();
+            }
+            
+            // 加载评估列表
+            loadAssessments();
+            
+            // 加载历史案例
+            loadHistoryCases();
+            
+            // 绑定表单提交事件
+            document.getElementById('generateCaseForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                generateCustomCase();
+            });
+            
+            // 绑定重新生成按钮事件
+            document.getElementById('regenerateBtn').addEventListener('click', function() {
+                generateCustomCase();
+            });
+            
+            // 绑定开始训练按钮事件
+            document.getElementById('startTrainingBtn').addEventListener('click', function() {
+                startCaseTraining();
+            });
+        });
+        
+        // 加载评估列表
+        function loadAssessments() {
+            // 模拟数据
+            const assessments = [
+                { id: 1, time: '2024-06-15 14:30:00', score: 80 },
+                { id: 2, time: '2024-05-10 10:15:00', score: 78 },
+                { id: 3, time: '2024-04-05 09:45:00', score: 76 }
+            ];
+            
+            const select = document.getElementById('assessmentSelect');
+            
+            assessments.forEach(assessment => {
+                const option = document.createElement('option');
+                option.value = assessment.id;
+                option.textContent = `评估时间：${assessment.time} (总分：${assessment.score})`;
+                select.appendChild(option);
+            });
+        }
+        
+        // 生成定制化案例
+        function generateCustomCase() {
+            const assessmentId = document.getElementById('assessmentSelect').value;
+            const difficulty = document.getElementById('difficultySelect').value;
+            const length = document.getElementById('lengthSelect').value;
+            
+            // 显示加载指示器
+            document.getElementById('emptyResult').style.display = 'none';
+            document.getElementById('caseResult').style.display = 'none';
+            document.getElementById('loadingIndicator').style.display = 'block';
+            
+            // 模拟API调用延迟
+            setTimeout(() => {
+                // 模拟生成的案例数据
+                const caseData = {
+                    id: 1,
+                    title: '战略转型决策：新技术趋势下的组织变革',
+                    description: '在新兴技术快速发展的背景下，您需要分析市场趋势，制定组织转型战略，并说服团队接受变革。',
+                    scenario: '您是一家传统制造企业的部门负责人，近年来行业受到智能化、自动化技术的巨大冲击。市场竞争加剧，客户需求也在发生变化。您需要制定一项战略转型计划，以应对这些挑战。\n\n此外，您需要考虑组织文化的变革、技术人才的引进与培养、以及转型过程中的成本控制等方面的问题。',
+                    challenges: [
+                        '如何准确预测未来3-5年的技术发展趋势？',
+                        '如何平衡短期业绩压力与长期战略转型的关系？',
+                        '如何说服团队接受变革并积极参与转型？',
+                        '如何应对不确定性因素对战略的影响？',
+                        '如何平衡不同利益相关者的需求？'
+                    ],
+                    expected_actions: [
+                        '分析行业技术发展趋势和市场变化',
+                        '评估组织现有能力与未来需求的差距',
+                        '制定分阶段转型战略和具体实施计划',
+                        '设计有效的沟通方案以获得团队支持',
+                        '制定组织文化变革计划',
+                        '设计技术人才培养体系',
+                        '建立转型成本监控机制'
+                    ],
+                    case_type: 'immersive',
+                    target_dimension: '前瞻力',
+                    difficulty: difficulty,
+                    length: length
+                };
+                
+                // 隐藏加载指示器，显示结果
+                document.getElementById('loadingIndicator').style.display = 'none';
+                document.getElementById('caseResult').style.display = 'block';
+                
+                // 填充案例数据
+                document.getElementById('caseTitle').textContent = caseData.title;
+                document.getElementById('caseDimension').textContent = caseData.target_dimension;
+                document.getElementById('caseType').textContent = caseData.case_type === 'immersive' ? '沉浸式' : '战略式';
+                document.getElementById('caseDifficulty').textContent = 
+                    caseData.difficulty === 'easy' ? '简单' : 
+                    caseData.difficulty === 'medium' ? '中等' : '困难';
+                document.getElementById('caseDescription').textContent = caseData.description;
+                document.getElementById('caseScenario').textContent = caseData.scenario;
+                
+                // 填充挑战列表
+                const challengesList = document.getElementById('caseChallenges');
+                challengesList.innerHTML = '';
+                caseData.challenges.forEach(challenge => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item';
+                    li.textContent = challenge;
+                    challengesList.appendChild(li);
+                });
+                
+                // 填充预期行动列表
+                const actionsList = document.getElementById('caseActions');
+                actionsList.innerHTML = '';
+                caseData.expected_actions.forEach(action => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item';
+                    li.textContent = action;
+                    actionsList.appendChild(li);
+                });
+                
+            }, 2000);
+        }
+        
+        // 开始案例训练
+        function startCaseTraining() {
+            // 这里可以跳转到案例训练页面
+            showNotification('即将开始案例训练', 'success');
+        }
+        
+        // 加载历史案例
+        function loadHistoryCases() {
+            // 模拟数据
+            const historyCases = [
+                {
+                    id: 1,
+                    title: '战略转型决策：新技术趋势下的组织变革',
+                    target_dimension: '前瞻力',
+                    difficulty: 'medium',
+                    generated_at: '2024-06-15 15:30:00',
+                    status: 'completed'
+                },
+                {
+                    id: 2,
+                    title: '团队士气重建：应对项目失败后的团队激励',
+                    target_dimension: '感召力',
+                    difficulty: 'easy',
+                    generated_at: '2024-06-10 10:15:00',
+                    status: 'in_progress'
+                },
+                {
+                    id: 3,
+                    title: '跨部门协作：推动资源共享与协同创新',
+                    target_dimension: '影响力',
+                    difficulty: 'hard',
+                    generated_at: '2024-06-05 09:45:00',
+                    status: 'pending'
+                }
+            ];
+            
+            const tableBody = document.getElementById('historyTableBody');
+            
+            historyCases.forEach(caseItem => {
+                const row = document.createElement('tr');
+                const statusClass = 
+                    caseItem.status === 'completed' ? 'badge-success' :
+                    caseItem.status === 'in_progress' ? 'badge-warning' : 'badge-secondary';
+                const statusText = 
+                    caseItem.status === 'completed' ? '已完成' :
+                    caseItem.status === 'in_progress' ? '进行中' : '待开始';
+                const difficultyText = 
+                    caseItem.difficulty === 'easy' ? '简单' :
+                    caseItem.difficulty === 'medium' ? '中等' : '困难';
+                
+                row.innerHTML = `
+                    <td>${caseItem.title}</td>
+                    <td>${caseItem.target_dimension}</td>
+                    <td>${difficultyText}</td>
+                    <td>${caseItem.generated_at}</td>
+                    <td><span class="badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="viewCase(${caseItem.id})"><i class="fas fa-eye"></i> 查看</button>
+                        <button class="btn btn-sm btn-success" onclick="continueTraining(${caseItem.id})"><i class="fas fa-play"></i> 继续</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // 查看案例
+        function viewCase(caseId) {
+            showNotification(`查看案例 ${caseId}`, 'info');
+            // 这里可以跳转到案例详情页面
+        }
+        
+        // 继续训练
+        function continueTraining(caseId) {
+            showNotification(`继续案例 ${caseId} 的训练`, 'success');
+            // 这里可以跳转到案例训练页面
+        }
+    </script>
+</body>
+</html>

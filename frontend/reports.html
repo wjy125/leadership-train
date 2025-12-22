@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台 - 我的报告</title>
+    <!-- 引入外部CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    
+    <!-- 引入自定义CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Chart.js 图表库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 认证模块 -->
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/user_display.js" defer></script>
+    <style>
+        .reports-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* 装饰线 */
+        .section-decoration {
+            position: relative;
+        }
+        
+        .section-decoration::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #d61f27, #f39c12);
+            border-radius: 2px;
+        }
+        
+        /* 滚动动画效果 */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 添加延迟动画 */
+        .delay-100 { transition-delay: 0.1s; }
+        .delay-200 { transition-delay: 0.2s; }
+        .delay-300 { transition-delay: 0.3s; }
+        .delay-400 { transition-delay: 0.4s; }
+        .delay-500 { transition-delay: 0.5s; }
+        
+        /* 按钮动画效果 */
+        .action-btn, .view-report-btn, .suggestion-action {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .action-btn:hover, .view-report-btn:hover, .suggestion-action:hover {
+            transform: translateY(-2px);
+        }
+        
+        .action-btn:active, .view-report-btn:active, .suggestion-action:active {
+            transform: translateY(0);
+        }
+        
+        .action-btn::after, .view-report-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+        
+        .action-btn:active::after, .view-report-btn:active::after {
+            width: 300px;
+            height: 300px;
+        }
+        
+        /* 报告主内容区域 */
+        .reports-content {
+            flex: 1;
+            padding: 3rem 0;
+            background-color: var(--bg-color);
+        }
+        
+        .reports-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        /* 报告头部 */
+        .report-header {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .report-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .report-meta {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+        }
+        
+        .report-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .action-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-download {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-download:hover {
+            background-color: #003366;
+            transform: translateY(-2px);
+        }
+        
+        .btn-print {
+            background-color: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+        
+        .btn-print:hover {
+            background-color: rgba(0, 51, 102, 0.05);
+        }
+        
+        /* 报告概览 */
+        .report-overview {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .overview-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+        }
+        
+        .overview-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .chart-wrapper {
+            height: 350px;
+        }
+        
+        .score-card {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .total-score {
+            font-size: 5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .score-label {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        
+        .score-rating {
+            margin-top: 1rem;
+            padding: 0.5rem 2rem;
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--accent-color);
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        /* 维度详情 */
+        .dimension-details {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .details-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .dimension-list {
+            display: space-y;
+            gap: 2rem;
+        }
+        
+        .dimension-detail {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .dimension-detail:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .dimension-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .dimension-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .dimension-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+        
+        .dimension-progress {
+            width: 100%;
+            height: 10px;
+            background-color: var(--border-color);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            transition: width 1s ease-in-out;
+        }
+        
+        .dimension-analysis {
+            margin-bottom: 1.5rem;
+        }
+        
+        .analysis-title {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .analysis-content {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        
+        /* 改进建议 */
+        .improvement-suggestions {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+        }
+        
+        .suggestions-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .suggestions-list {
+            display: space-y;
+            gap: 1.5rem;
+        }
+        
+        .suggestion-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .suggestion-icon {
+            width: 50px;
+            height: 50px;
+            background-color: rgba(0, 51, 102, 0.1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .suggestion-content {
+            flex: 1;
+        }
+        
+        .suggestion-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .suggestion-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        
+        .suggestion-action {
+            margin-top: 0.8rem;
+            display: inline-block;
+            color: var(--primary-color);
+            font-weight: 500;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .suggestion-action:hover {
+            color: var(--secondary-color);
+        }
+        
+        /* 历史报告 */
+        .historical-reports {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .historical-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .reports-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .reports-table th,
+        .reports-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .reports-table th {
+            font-weight: bold;
+            color: var(--primary-color);
+            background-color: rgba(0, 51, 102, 0.05);
+        }
+        
+        .reports-table tr:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .view-report-btn {
+            padding: 0.5rem 1rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .view-report-btn:hover {
+            background-color: #003366;
+            transform: translateY(-2px);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .report-overview {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .reports-wrapper {
+                padding: 0 1rem;
+            }
+            
+            .report-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .report-meta {
+                gap: 1rem;
+            }
+            
+            .report-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+            
+            .total-score {
+                font-size: 4rem;
+            }
+            
+            .dimension-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .suggestion-item {
+                flex-direction: column;
+            }
+            
+            .suggestion-icon {
+                align-self: flex-start;
+            }
+            
+            .reports-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="reports-container">
+        <!-- 导航栏 -->
+        <!-- 导航栏 -->
+        <header class="header">
+            <div class="container-fluid">
+                <nav class="navbar navbar-expand-lg navbar-dark">
+                    <!-- 平台Logo -->
+                    <a href="index.html" class="navbar-brand">
+                        <i class="fas fa-shield-alt"></i>
+                        领导力评估平台
+                    </a>
+                    
+                    <button class="navbar-toggler" type="button" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    
+                    <!-- 主导航菜单 -->
+                    <div class="navbar-menu collapse navbar-collapse">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a href="index.html" class="nav-link" data-module="home"><i class="fas fa-home"></i> 首页</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" id="assessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="assessment">
+                                    <i class="fas fa-shield-alt"></i> 评估中心
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="assessmentDropdown">
+                                    <li><a href="assessment.html" class="dropdown-item" data-module="assessment"><i class="fas fa-shield-alt"></i> 领导力评估</a></li>
+                                    <li><a href="reports.html" class="dropdown-item active" data-module="reports"><i class="fas fa-file-alt"></i> 评估报告</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" id="trainingDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-module="resources">
+                                    <i class="fas fa-shield-alt"></i> 学习训练
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="trainingDropdown">
+                                    <li><a href="cases.html" class="dropdown-item" data-module="cases"><i class="fas fa-folder-open"></i> 通用案例库</a></li>
+                                    <li><a href="ai_case_generator.html" class="dropdown-item" data-module="ai"><i class="fas fa-magic"></i> AI定制化案例生成器</a></li>
+                                    <li><a href="leadership_model.html" class="dropdown-item" data-module="resources"><i class="fas fa-graduation-cap"></i> 学习资源</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="ai_chat.html" class="nav-link" data-module="ai"><i class="fas fa-robot"></i> AI助手</a>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 用户信息与登录状态 -->
+                    <div id="user-nav" class="navbar-user">
+                        <!-- 由nav.js动态生成 -->
+                    </div>
+                </nav>
+            </div>
+        </header>
+        
+        <!-- 报告主内容区域 -->
+        <section class="reports-content">
+            <div class="reports-wrapper">
+                <!-- 报告头部 -->
+                <div class="report-header fade-in-up">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <!-- 简洁图标 -->
+        <div class="platform-icon">
+            <i class="fas fa-chart-line"></i>
+        </div>
+                            <h1 class="report-title">领导力评估报告</h1>
+                        </div>
+                        <div class="report-meta">
+                            <div class="meta-item">
+                                <i class="far fa-calendar-alt"></i>
+                                <span>评估时间：2025-09-30</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="far fa-clock"></i>
+                                <span>完成时长：45分钟</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="report-actions">
+                        <button class="action-btn btn-download">
+                            <i class="fas fa-download"></i> 下载报告
+                        </button>
+                        <button class="action-btn btn-print">
+                            <i class="fas fa-print"></i> 打印报告
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 安全提示 -->
+                <div class="security-notice fade-in-up delay-100">
+                    <p><i class="fas fa-shield-alt"></i> 本报告内容仅供内部教学使用，严禁外传。请妥善保管您的评估结果，定期修改密码。</p>
+                </div>
+                
+                <!-- 报告概览 -->
+                <div class="report-overview">
+                    <div class="overview-card fade-in-up delay-200">
+                        <h2 class="overview-title">领导力五维得分雷达图</h2>
+                        <div class="chart-wrapper">
+                            <canvas id="leadershipRadarChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="overview-card score-card fade-in-up delay-300">
+                        <h2 class="overview-title">综合评分</h2>
+                        <div class="total-score">4.2</div>
+                        <p class="score-label">
+                            您的综合领导能力处于优秀水平，在控制力和前瞻力方面表现尤为突出。
+                            继续保持优势，同时关注决断力的提升，将使您的领导能力更加全面。
+                        </p>
+                        <span class="score-rating">优秀领导者</span>
+                    </div>
+                </div>
+                
+                <!-- 维度详情 -->
+                <div class="dimension-details fade-in-up delay-200">
+                    <h2 class="details-title">维度详细分析</h2>
+                    
+                    <!-- 前瞻力 -->
+                    <div class="dimension-detail">
+                        <div class="dimension-header">
+                            <div class="dimension-name">
+                                <i class="fas fa-binoculars"></i> 前瞻力
+                            </div>
+                            <div class="dimension-score">4.5/5.0</div>
+                        </div>
+                        <div class="dimension-progress">
+                            <div class="progress-bar" style="width: 90%;"></div>
+                        </div>
+                        <div class="dimension-analysis">
+                            <h3 class="analysis-title">分析</h3>
+                            <p class="analysis-content">
+                                您在前瞻力维度表现出色，能够清晰地预见未来发展趋势，制定长远规划。
+                                您善于识别新兴机会，并将其转化为团队或组织的发展优势。
+                                在案例分析中，您提出的战略规划显示出了卓越的前瞻性思维。
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- 感召力 -->
+                    <div class="dimension-detail">
+                        <div class="dimension-header">
+                            <div class="dimension-name">
+                                <i class="fas fa-bullhorn"></i> 感召力
+                            </div>
+                            <div class="dimension-score">4.2/5.0</div>
+                        </div>
+                        <div class="dimension-progress">
+                            <div class="progress-bar" style="width: 84%;"></div>
+                        </div>
+                        <div class="dimension-analysis">
+                            <h3 class="analysis-title">分析</h3>
+                            <p class="analysis-content">
+                                您在感召力维度表现良好，能够有效地向团队成员传达组织愿景和目标。
+                                您关注团队成员的个人发展需求，并为他们提供支持和指导。
+                                在团队激励方面，您能够建立信任和尊重的氛围。
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- 影响力 -->
+                    <div class="dimension-detail">
+                        <div class="dimension-header">
+                            <div class="dimension-name">
+                                <i class="fas fa-handshake"></i> 影响力
+                            </div>
+                            <div class="dimension-score">4.0/5.0</div>
+                        </div>
+                        <div class="dimension-progress">
+                            <div class="progress-bar" style="width: 80%;"></div>
+                        </div>
+                        <div class="dimension-analysis">
+                            <h3 class="analysis-title">分析</h3>
+                            <p class="analysis-content">
+                                您在影响力维度表现中等偏上，能够通过自身的言行和专业能力影响他人决策和行为。
+                                您具备一定的说服力和专业权威，但在某些复杂情况下的影响力还有提升空间。
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- 决断力 -->
+                    <div class="dimension-detail">
+                        <div class="dimension-header">
+                            <div class="dimension-name">
+                                <i class="fas fa-gavel"></i> 决断力
+                            </div>
+                            <div class="dimension-score">3.8/5.0</div>
+                        </div>
+                        <div class="dimension-progress">
+                            <div class="progress-bar" style="width: 76%;"></div>
+                        </div>
+                        <div class="dimension-analysis">
+                            <h3 class="analysis-title">分析</h3>
+                            <p class="analysis-content">
+                                您在决断力维度表现中等，能够在大多数情况下做出明智的决策。
+                                但在时间紧迫、信息不全的高压力环境下，决策的速度和准确性还有待提高。
+                                这是您需要重点关注和提升的领域。
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- 控制力 -->
+                    <div class="dimension-detail">
+                        <div class="dimension-header">
+                            <div class="dimension-name">
+                                <i class="fas fa-shield-alt"></i> 控制力
+                            </div>
+                            <div class="dimension-score">4.5/5.0</div>
+                        </div>
+                        <div class="dimension-progress">
+                            <div class="progress-bar" style="width: 90%;"></div>
+                        </div>
+                        <div class="dimension-analysis">
+                            <h3 class="analysis-title">分析</h3>
+                            <p class="analysis-content">
+                                您在控制力维度表现出色，能够有效控制和管理团队资源，确保目标实现。
+                                您擅长计划执行、资源协调和过程监控，能够确保项目和任务按时高质量完成。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 改进建议 -->
+                <div class="improvement-suggestions fade-in-up delay-300">
+                    <h2 class="suggestions-title">个性化改进建议</h2>
+                    <div class="suggestions-list">
+                        <div class="suggestion-item">
+                            <div class="suggestion-icon">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <div class="suggestion-content">
+                                <h3 class="suggestion-title">提升决断力训练</h3>
+                                <p class="suggestion-description">
+                                    针对您在高压力环境下决策速度和准确性有待提高的情况，建议参加"危机决策案例：紧急情况下的决策制定"训练，
+                                    该案例将模拟多种突发危机场景，帮助您在时间紧迫、信息不全的情况下迅速做出明智的决策。
+                                </p>
+                                <a href="cases.html" class="suggestion-action">
+                                    <i class="fas fa-arrow-right"></i> 查看相关案例
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="suggestion-item">
+                            <div class="suggestion-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="suggestion-content">
+                                <h3 class="suggestion-title">增强影响力技巧</h3>
+                                <p class="suggestion-description">
+                                    为了进一步提升您的影响力维度，建议阅读《领导力影响力》专业书籍，并参加"谈判技巧案例：资源分配与利益协调"训练，
+                                    学习如何在复杂情况下有效地影响他人决策和行为。
+                                </p>
+                                <a href="cases.html" class="suggestion-action">
+                                    <i class="fas fa-arrow-right"></i> 查看相关案例
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="suggestion-item">
+                            <div class="suggestion-icon">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            <div class="suggestion-content">
+                                <h3 class="suggestion-title">定期复盘与反思</h3>
+                                <p class="suggestion-description">
+                                    建议您每周抽出固定时间，对过去一周的决策和领导行为进行复盘和反思，分析哪些决策是有效的，哪些可以改进，
+                                    不断总结经验教训，提升领导能力。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 历史报告 -->
+                <div class="historical-reports fade-in-up delay-400">
+                    <h2 class="historical-title">历史评估报告</h2>
+                    <table class="reports-table">
+                        <thead>
+                            <tr>
+                                <th>报告日期</th>
+                                <th>综合得分</th>
+                                <th>完成时长</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2025-07-15</td>
+                                <td>4.0/5.0</td>
+                                <td>40分钟</td>
+                                <td>
+                                    <a href="reports.html?report_id=20250715" class="view-report-btn">查看报告</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2025-04-20</td>
+                                <td>3.8/5.0</td>
+                                <td>45分钟</td>
+                                <td>
+                                    <a href="reports.html?report_id=20250420" class="view-report-btn">查看报告</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2025-01-10</td>
+                                <td>3.5/5.0</td>
+                                <td>50分钟</td>
+                                <td>
+                                    <a href="reports.html?report_id=20250110" class="view-report-btn">查看报告</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-logo">军校领导力评估平台</div>
+                    <p>为培养新时代军事领导人才提供科学评估与训练解决方案</p>
+                    <div class="footer-links">
+                        <a href="#">平台介绍</a>
+                        <a href="#">使用指南</a>
+                        <a href="#">联系我们</a>
+                        <a href="#">隐私政策</a>
+                    </div>
+                    <div class="footer-copyright">
+                        &copy; 2025 领导力评估与训练平台 版权所有
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 检查用户是否登录
+            if (!Auth.isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // 从localStorage获取评估报告数据
+            const assessmentReport = JSON.parse(localStorage.getItem('assessmentReport'));
+            
+            // 如果没有评估报告数据，使用模拟数据
+            if (!assessmentReport) {
+                console.warn('没有找到评估报告数据，使用模拟数据');
+                // 模拟数据 - 实际项目中应从API获取
+                const leadershipData = [
+                    { dimension_name: '前瞻力', score: 4.5 },
+                    { dimension_name: '感召力', score: 4.2 },
+                    { dimension_name: '影响力', score: 4.0 },
+                    { dimension_name: '决断力', score: 3.8 },
+                    { dimension_name: '控制力', score: 4.5 }
+                ];
+                
+                // 绘制雷达图
+                drawRadarChart('leadershipRadarChart', leadershipData);
+            } else {
+                // 使用实际评估报告数据
+                updateReportContent(assessmentReport);
+            }
+            
+            // 雷达图绘制函数
+            function drawRadarChart(chartId, data) {
+                const ctx = document.getElementById(chartId).getContext('2d');
+                
+                // 创建渐变背景色
+                const backgroundGradient = ctx.createLinearGradient(0, 0, 0, 400);
+                backgroundGradient.addColorStop(0, 'rgba(0, 51, 102, 0.2)');
+                backgroundGradient.addColorStop(1, 'rgba(0, 51, 102, 0)');
+                
+                // 准备图表数据
+                const chartData = {
+                    labels: data.map(item => item.dimension_name),
+                    datasets: [{
+                        label: '领导力评分',
+                        data: data.map(item => item.score * 20), // 转换为0-100的分值
+                        backgroundColor: backgroundGradient,
+                        borderColor: '#003366',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#003366',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                };
+                
+                // 雷达图配置
+                const chartConfig = {
+                    type: 'radar',
+                    data: chartData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        scales: {
+                            r: {
+                                min: 0,
+                                max: 100,
+                                ticks: {
+                                    stepSize: 20,
+                                    backdropColor: 'transparent'
+                                },
+                                pointLabels: {
+                                    font: {
+                                        size: 16,
+                                        weight: 'bold'
+                                    },
+                                    color: '#003366'
+                                },
+                                grid: {
+                                    color: 'rgba(0, 51, 102, 0.1)'
+                                },
+                                angleLines: {
+                                    color: 'rgba(0, 51, 102, 0.2)'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'bottom'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.label + ': ' + context.raw + '%';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+                
+                // 创建雷达图
+                new Chart(ctx, chartConfig);
+            }
+            
+            // 更新报告内容
+            function updateReportContent(report) {
+                // 更新报告头部信息
+                document.querySelector('.report-date').textContent = report.completionDate;
+                document.querySelector('.completion-time').textContent = report.completionTime;
+                
+                // 更新综合评分
+                const totalScoreElement = document.querySelector('.total-score');
+                const ratingElement = document.querySelector('.rating');
+                const scoreLevelElement = document.querySelector('.score-level');
+                
+                if (totalScoreElement && ratingElement && scoreLevelElement) {
+                    totalScoreElement.textContent = report.totalScore.toFixed(1);
+                    ratingElement.textContent = report.rating;
+                    scoreLevelElement.textContent = report.scoreLevel;
+                }
+                
+                // 更新雷达图
+                const radarData = report.dimensionScores.map(dimension => ({
+                    dimension_name: dimension.name,
+                    score: dimension.score
+                }));
+                drawRadarChart('leadershipRadarChart', radarData);
+                
+                // 更新维度详情
+                const dimensionDetailsContainer = document.querySelector('.dimension-details');
+                if (dimensionDetailsContainer) {
+                    // 清空现有内容
+                    const dimensionItems = dimensionDetailsContainer.querySelectorAll('.dimension-item');
+                    
+                    // 更新每个维度的信息
+                    dimensionItems.forEach((item, index) => {
+                        if (index < report.dimensionScores.length) {
+                            const dimension = report.dimensionScores[index];
+                            const dimensionName = item.querySelector('.dimension-name');
+                            const dimensionScore = item.querySelector('.dimension-score');
+                            const progressBar = item.querySelector('.progress-bar');
+                            const dimensionAnalysis = item.querySelector('.dimension-analysis');
+                            
+                            if (dimensionName) dimensionName.textContent = dimension.name;
+                            if (dimensionScore) dimensionScore.textContent = dimension.score.toFixed(1);
+                            if (progressBar) progressBar.style.width = (dimension.score * 20) + '%';
+                            if (dimensionAnalysis) dimensionAnalysis.textContent = dimension.analysis;
+                        }
+                    });
+                }
+                
+                // 更新改进建议
+                const suggestionsContainer = document.querySelector('.improvement-suggestions');
+                if (suggestionsContainer) {
+                    const suggestionItems = suggestionsContainer.querySelectorAll('.suggestion-item');
+                    
+                    suggestionItems.forEach((item, index) => {
+                        if (index < report.improvementSuggestions.length) {
+                            const suggestion = report.improvementSuggestions[index];
+                            const suggestionTitle = item.querySelector('.suggestion-title');
+                            const suggestionDesc = item.querySelector('.suggestion-desc');
+                            
+                            if (suggestionTitle) suggestionTitle.textContent = suggestion.title;
+                            if (suggestionDesc) suggestionDesc.textContent = suggestion.description;
+                        }
+                    });
+                }
+                
+                // 更新综合分析
+                const overallAnalysisElement = document.querySelector('.overall-analysis');
+                if (overallAnalysisElement) {
+                    overallAnalysisElement.textContent = report.overallAnalysis;
+                }
+            }
+            
+            // 添加下载报告功能
+            document.querySelector('.btn-download').addEventListener('click', function() {
+                alert('报告下载功能即将上线，请稍后再试。');
+            });
+            
+            // 添加打印报告功能
+            document.querySelector('.btn-print').addEventListener('click', function() {
+                window.print();
+            });
+            
+            // 添加查看历史报告功能
+            document.querySelectorAll('.view-report-btn').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const reportId = this.getAttribute('href').split('=')[1];
+                    alert(`即将加载历史报告：${reportId}`);
+                    // 实际项目中应根据reportId加载不同的报告内容
+                });
+            });
+            
+            // 滚动动画初始化
+            const animateElements = document.querySelectorAll('.fade-in-up');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            animateElements.forEach(el => observer.observe(el));
+        });
+    </script>
+    <!-- 引入外部JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 引入自定义JS -->
+    <script src="js/nav.js"></script>
+    
+    <!-- 页面初始化脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化导航栏管理器
+            NavManager.init();
+        });
+    </script>
+</body>
+</html>

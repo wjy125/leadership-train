@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个性化训练 - 领导力提升平台</title>
+    <!-- 引入外部CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- 引入自定义样式 -->
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* 训练页面样式 */
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        /* 导航栏样式 */
+        .navbar {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            box-shadow: 0 4px 20px rgba(0, 51, 102, 0.15);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white !important;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            margin: 0 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #ffcc00 !important;
+            transform: translateY(-2px);
+        }
+        
+        /* 页面标题 */
+        .page-header {
+            background: white;
+            padding: 3rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 1rem;
+        }
+        
+        .page-subtitle {
+            color: #666;
+            font-size: 1.125rem;
+        }
+        
+        /* 训练计划卡片 */
+        .training-section {
+            padding: 4rem 0;
+        }
+        
+        .plan-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-top: 4px solid #0066cc;
+        }
+        
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+        }
+        
+        .plan-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 0.5rem;
+        }
+        
+        .plan-meta {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+            color: #666;
+        }
+        
+        .plan-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .plan-status {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .plan-status.in-progress {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        }
+        
+        .plan-status.completed {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+        
+        /* 训练内容 */
+        .training-content {
+            margin-top: 2rem;
+        }
+        
+        .content-section {
+            margin-bottom: 2.5rem;
+        }
+        
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        /* 训练项目 */
+        .training-item {
+            background: #f5f7fa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            border-left: 3px solid #0066cc;
+        }
+        
+        .training-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .item-title {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: #003366;
+        }
+        
+        .item-duration {
+            background: #0066cc;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        
+        .item-description {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #ffcc00 0%, #ff9900 100%);
+            border: none;
+            padding: 0.5rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(255, 204, 0, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 204, 0, 0.4);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #0066cc;
+            color: #0066cc;
+            padding: 0.5rem 1.5rem;
+            font-size: 0.9rem;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline:hover {
+            background: #0066cc;
+            color: white;
+        }
+        
+        /* 进度条 */
+        .progress-section {
+            background: #f5f7fa;
+            padding: 4rem 0;
+        }
+        
+        .progress-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .progress-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .progress-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 1rem;
+        }
+        
+        .progress-subtitle {
+            color: #666;
+        }
+        
+        .progress-item {
+            margin-bottom: 2rem;
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .progress-label {
+            font-weight: bold;
+            color: #003366;
+        }
+        
+        .progress-value {
+            font-weight: bold;
+            color: #0066cc;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0066cc 0%, #003366 100%);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+        
+        /* 推荐训练 */
+        .recommended-section {
+            padding: 4rem 0;
+        }
+        
+        .recommended-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .recommended-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid #0066cc;
+        }
+        
+        .recommended-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .recommended-icon {
+            font-size: 2.5rem;
+            color: #0066cc;
+            margin-bottom: 1.5rem;
+        }
+        
+        .recommended-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 1rem;
+        }
+        
+        .recommended-description {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .plan-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .plan-meta {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .item-actions {
+                flex-direction: column;
+            }
+            
+            .recommended-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="new_index.html">
+                <i class="fas fa-shield-alt"></i> 领导力提升平台
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_index.html">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_assessment.html">领导力评估</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="new_training.html">个性化训练</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_cases.html">案例库</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_resources.html">学习资源</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_growth.html">个人成长</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_ai_assistant.html">AI助手</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="login.html">登录/注册</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 页面标题 -->
+    <section class="page-header">
+        <div class="container">
+            <h1 class="page-title">个性化训练</h1>
+            <p class="page-subtitle">根据您的领导力评估结果，为您量身定制的训练计划，帮助您针对性提升领导力水平</p>
+        </div>
+    </section>
+
+    <!-- 训练计划 -->
+    <section class="training-section">
+        <div class="container">
+            <h2 class="section-title text-center mb-5" style="font-size: 2rem; font-weight: bold; color: #003366;">我的训练计划</h2>
+            
+            <!-- 主要训练计划 -->
+            <div class="plan-card">
+                <div class="plan-header">
+                    <div>
+                        <h3 class="plan-title">五维领导力提升计划</h3>
+                        <div class="plan-meta">
+                            <div class="plan-meta-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>2025-01-15 至 2025-04-15</span>
+                            </div>
+                            <div class="plan-meta-item">
+                                <i class="fas fa-clock"></i>
+                                <span>12周</span>
+                            </div>
+                            <div class="plan-meta-item">
+                                <i class="fas fa-tasks"></i>
+                                <span>36个训练项目</span>
+                            </div>
+                        </div>
+                        <p>基于您的领导力评估结果，针对前瞻力、感召力、影响力、决断力和控制力五个维度的定制化训练计划。</p>
+                    </div>
+                    <div class="plan-status in-progress">进行中</div>
+                </div>
+                
+                <!-- 训练内容 -->
+                <div class="training-content">
+                    <!-- 本周训练 -->
+                    <div class="content-section">
+                        <h4 class="section-title"><i class="fas fa-calendar-week"></i> 本周训练</h4>
+                        
+                        <div class="training-item">
+                            <div class="item-header">
+                                <h5 class="item-title">战略规划能力训练</h5>
+                                <div class="item-duration">60分钟</div>
+                            </div>
+                            <p class="item-description">通过案例分析和模拟练习，提升您的战略规划能力和未来趋势洞察力。</p>
+                            <div class="item-actions">
+                                <a href="#" class="btn btn-primary">开始训练</a>
+                                <a href="#" class="btn btn-outline">查看详情</a>
+                            </div>
+                        </div>
+                        
+                        <div class="training-item">
+                            <div class="item-header">
+                                <h5 class="item-title">团队激励技巧</h5>
+                                <div class="item-duration">45分钟</div>
+                            </div>
+                            <p class="item-description">学习如何有效激励团队成员，提升团队凝聚力和工作积极性。</p>
+                            <div class="item-actions">
+                                <a href="#" class="btn btn-primary">开始训练</a>
+                                <a href="#" class="btn btn-outline">查看详情</a>
+                            </div>
+                        </div>
+                        
+                        <div class="training-item">
+                            <div class="item-header">
+                                <h5 class="item-title">决策分析框架</h5>
+                                <div class="item-duration">30分钟</div>
+                            </div>
+                            <p class="item-description">掌握科学的决策分析框架，提高在复杂情况下的决策能力。</p>
+                            <div class="item-actions">
+                                <a href="#" class="btn btn-primary">开始训练</a>
+                                <a href="#" class="btn btn-outline">查看详情</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 下周计划 -->
+                    <div class="content-section">
+                        <h4 class="section-title"><i class="fas fa-calendar-plus"></i> 下周计划</h4>
+                        <div class="training-item">
+                            <div class="item-header">
+                                <h5 class="item-title">沟通表达技巧</h5>
+                                <div class="item-duration">45分钟</div>
+                            </div>
+                            <p class="item-description">提升您的沟通表达能力，学习如何清晰传达愿景和目标。</p>
+                            <div class="item-actions">
+                                <a href="#" class="btn btn-outline">查看详情</a>
+                            </div>
+                        </div>
+                        
+                        <div class="training-item">
+                            <div class="item-header">
+                                <h5 class="item-title">冲突管理策略</h5>
+                                <div class="item-duration">60分钟</div>
+                            </div>
+                            <p class="item-description">学习有效的冲突管理策略，提高团队协作效率。</p>
+                            <div class="item-actions">
+                                <a href="#" class="btn btn-outline">查看详情</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 训练进度 -->
+    <section class="progress-section">
+        <div class="container">
+            <div class="progress-card">
+                <div class="progress-header">
+                    <h2 class="progress-title">训练进度</h2>
+                    <p class="progress-subtitle">实时跟踪您的训练进度和技能提升情况</p>
+                </div>
+                
+                <div class="progress-item">
+                    <div class="progress-info">
+                        <span class="progress-label">整体进度</span>
+                        <span class="progress-value">35%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 35%;"></div>
+                    </div>
+                </div>
+                
+                <div class="progress-item">
+                    <div class="progress-info">
+                        <span class="progress-label">前瞻力提升</span>
+                        <span class="progress-value">42%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 42%;"></div>
+                    </div>
+                </div>
+                
+                <div class="progress-item">
+                    <div class="progress-info">
+                        <span class="progress-label">感召力提升</span>
+                        <span class="progress-value">38%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 38%;"></div>
+                    </div>
+                </div>
+                
+                <div class="progress-item">
+                    <div class="progress-info">
+                        <span class="progress-label">影响力提升</span>
+                        <span class="progress-value">32%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 32%;"></div>
+                    </div>
+                </div>
+                
+                <div class="progress-item">
+                    <div class="progress-info">
+                        <span class="progress-label">决断力提升</span>
+                        <span class="progress-value">30%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 30%;"></div>
+                    </div>
+                </div>
+                
+                <div class="progress-item">
+                    <div class="progress-info">
+                        <span class="progress-label">控制力提升</span>
+                        <span class="progress-value">35%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 35%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 推荐训练 -->
+    <section class="recommended-section">
+        <div class="container">
+            <h2 class="section-title text-center mb-5" style="font-size: 2rem; font-weight: bold; color: #003366;">推荐训练</h2>
+            
+            <div class="recommended-grid">
+                <div class="recommended-card">
+                    <div class="recommended-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="recommended-title">战略思维训练</h3>
+                    <p class="recommended-description">通过模拟战略决策场景，提升您的战略思维能力和未来趋势洞察力。</p>
+                    <a href="#" class="btn btn-primary">开始训练</a>
+                </div>
+                
+                <div class="recommended-card">
+                    <div class="recommended-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3 class="recommended-title">有效沟通技巧</h3>
+                    <p class="recommended-description">学习如何清晰表达观点，倾听他人意见，提升沟通效率和影响力。</p>
+                    <a href="#" class="btn btn-primary">开始训练</a>
+                </div>
+                
+                <div class="recommended-card">
+                    <div class="recommended-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="recommended-title">团队建设与管理</h3>
+                    <p class="recommended-description">掌握团队建设的核心原则和管理技巧，打造高效协作的团队。</p>
+                    <a href="#" class="btn btn-primary">开始训练</a>
+                </div>
+                
+                <div class="recommended-card">
+                    <div class="recommended-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3 class="recommended-title">危机管理</h3>
+                    <p class="recommended-description">学习如何在危机情况下保持冷静，做出明智决策，有效应对各种挑战。</p>
+                    <a href="#" class="btn btn-primary">开始训练</a>
+                </div>
+                
+                <div class="recommended-card">
+                    <div class="recommended-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="recommended-title">变革领导力</h3>
+                    <p class="recommended-description">掌握变革管理的核心技能，引领团队成功应对组织变革。</p>
+                    <a href="#" class="btn btn-primary">开始训练</a>
+                </div>
+                
+                <div class="recommended-card">
+                    <div class="recommended-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3 class="recommended-title">创新思维训练</h3>
+                    <p class="recommended-description">培养创新思维能力，学习如何激发团队创造力，推动组织创新。</p>
+                    <a href="#" class="btn btn-primary">开始训练</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer" style="background: #003366; color: white; padding: 3rem 0 1.5rem; margin-top: 4rem;">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h3 class="footer-title" style="font-size: 1.25rem; font-weight: bold; margin-bottom: 1.5rem;">关于我们</h3>
+                    <p>领导力提升平台致力于为军事人员提供科学、专业的领导力评估和训练服务，帮助他们成为更优秀的指挥官。</p>
+                </div>
+                <div class="col-md-4">
+                    <h3 class="footer-title" style="font-size: 1.25rem; font-weight: bold; margin-bottom: 1.5rem;">快速链接</h3>
+                    <ul class="footer-links" style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 0.75rem;"><a href="new_index.html" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: color 0.3s ease;">首页</a></li>
+                        <li style="margin-bottom: 0.75rem;"><a href="new_assessment.html" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: color 0.3s ease;">领导力评估</a></li>
+                        <li style="margin-bottom: 0.75rem;"><a href="new_training.html" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: color 0.3s ease;">个性化训练</a></li>
+                        <li style="margin-bottom: 0.75rem;"><a href="new_cases.html" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: color 0.3s ease;">案例库</a></li>
+                        <li style="margin-bottom: 0.75rem;"><a href="new_resources.html" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: color 0.3s ease;">学习资源</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h3 class="footer-title" style="font-size: 1.25rem; font-weight: bold; margin-bottom: 1.5rem;">联系我们</h3>
+                    <ul class="footer-links" style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 0.75rem;"><i class="fas fa-envelope"></i> contact@leadership-platform.com</li>
+                        <li style="margin-bottom: 0.75rem;"><i class="fas fa-phone"></i> 400-123-4567</li>
+                        <li style="margin-bottom: 0.75rem;"><i class="fas fa-map-marker-alt"></i> 北京市海淀区中关村大街1号</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: center; opacity: 0.7;">
+                <p>&copy; 2025 领导力提升平台 版权所有</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 引入外部JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/nav.js"></script>
+    <script>
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查用户登录状态
+            if (typeof Auth !== 'undefined' && Auth.isLoggedIn && Auth.isLoggedIn()) {
+                // 用户已登录，更新导航栏
+                const navItems = document.querySelectorAll('.navbar-nav .nav-item');
+                navItems.forEach(item => {
+                    if (item.querySelector('.nav-link[href="login.html"]')) {
+                        item.innerHTML = `
+                            <div class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-user-circle"></i> ${Auth.getUserInfo() ? Auth.getUserInfo().username : '用户'}
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                    <li><a class="dropdown-item" href="new_growth.html"><i class="fas fa-user"></i> 个人中心</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> 退出登录</a></li>
+                                </ul>
+                            </div>
+                        `;
+                        
+                        // 添加退出登录事件监听
+                        document.getElementById('logout-btn').addEventListener('click', (e) => {
+                            e.preventDefault();
+                            Auth.logout();
+                        });
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

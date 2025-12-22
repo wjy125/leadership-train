@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 领导力评估平台</title>
+    <style>
+        /* 完全独立的样式 - 不依赖任何外部CSS */
+        :root {
+            --primary-color: #4a6cf7;
+            --primary-hover: #3a5bd8;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #495057;
+            --gray-800: #343a40;
+            --gray-900: #212529;
+            --border-radius: 8px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .login-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .login-content {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 32px;
+            transition: var(--transition);
+        }
+
+        .login-content:hover {
+            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--gray-700);
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-300);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+            background-color: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+
+        .form-control.error {
+            border-color: var(--danger-color);
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .remember-me input {
+            margin-right: 8px;
+            width: auto;
+        }
+
+        .remember-me label {
+            font-weight: normal;
+            color: var(--gray-600);
+            margin: 0;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px 24px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-login:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-login:disabled {
+            background-color: var(--gray-400);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--gray-600);
+            font-size: 14px;
+        }
+
+        .register-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+            color: var(--primary-hover);
+        }
+
+        /* 加载动画 */
+        .loader {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid white;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 480px) {
+            .login-container {
+                margin: 10px;
+            }
+
+            .login-content {
+                padding: 24px;
+            }
+        }
+        
+        /* 图标样式 - 不依赖Font Awesome */
+        .icon {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            stroke-width: 0;
+            stroke: currentColor;
+            fill: currentColor;
+            vertical-align: middle;
+        }
+        
+        .user-icon {
+            width: 24px;
+            height: 24px;
+        }
+    </style>
+    <script>
+        // 完全独立的认证模块 - 不依赖任何外部JavaScript文件
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查登录状态并更新UI
+            checkLoginStatus();
+            
+            // 登录表单提交处理
+            document.getElementById('loginForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // 验证表单
+                if (!validateForm()) {
+                    return;
+                }
+                
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value.trim();
+                const rememberMe = document.getElementById('rememberMe').checked;
+                
+                // 显示加载状态
+                const loginButton = document.querySelector('.btn-login');
+                const originalText = loginButton.innerHTML;
+                loginButton.innerHTML = '登录中... <span class="loader"></span>';
+                loginButton.disabled = true;
+                
+                try {
+                    // 执行登录
+                    const result = await login(username, password, rememberMe);
+                    
+                    if (result.success) {
+                        // 获取登录成功后的用户信息
+                        const userInfo = getUserInfo();
+                        // 根据角色跳转到不同页面
+                        if (userInfo.role === 'admin') {
+                            window.location.href = 'admin_dashboard.html';
+                        } else {
+                            window.location.href = 'dashboard.html';
+                        }
+                    } else {
+                        alert(result.message || '登录失败，请重试');
+                    }
+                } catch (error) {
+                    console.error('登录错误:', error);
+                    alert(error.message || '登录失败，请检查网络连接后重试');
+                } finally {
+                    // 恢复按钮状态
+                    loginButton.innerHTML = originalText;
+                    loginButton.disabled = false;
+                }
+            });
+            
+            // 输入框实时验证
+            document.getElementById('username').addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('error');
+                    document.getElementById('usernameError').style.display = 'none';
+                }
+            });
+            
+            document.getElementById('password').addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('error');
+                    document.getElementById('passwordError').style.display = 'none';
+                }
+            });
+        });
+        
+        // 表单验证函数
+        function validateForm() {
+            let isValid = true;
+            
+            // 验证用户名
+            const username = document.getElementById('username').value.trim();
+            if (!username) {
+                document.getElementById('username').classList.add('error');
+                document.getElementById('usernameError').style.display = 'block';
+                isValid = false;
+            } else {
+                document.getElementById('username').classList.remove('error');
+                document.getElementById('usernameError').style.display = 'none';
+            }
+            
+            // 验证密码
+            const password = document.getElementById('password').value.trim();
+            if (!password) {
+                document.getElementById('password').classList.add('error');
+                document.getElementById('passwordError').style.display = 'block';
+                isValid = false;
+            } else {
+                document.getElementById('password').classList.remove('error');
+                document.getElementById('passwordError').style.display = 'none';
+            }
+            
+            return isValid;
+        }
+        
+        // 检查用户是否已登录
+        function checkLoginStatus() {
+            const userInfo = localStorage.getItem('userInfo');
+            if (userInfo) {
+                // 用户已登录，自动重定向到首页
+                try {
+                    const parsedInfo = JSON.parse(userInfo);
+                    if (parsedInfo.role === 'admin') {
+                        window.location.href = 'admin_dashboard.html';
+                    } else {
+                        window.location.href = 'dashboard.html';
+                    }
+                } catch (error) {
+                    console.error('解析用户信息失败:', error);
+                }
+            }
+        }
+        
+        // 获取用户信息
+        function getUserInfo() {
+            try {
+                const userInfo = localStorage.getItem('userInfo');
+                return userInfo ? JSON.parse(userInfo) : null;
+            } catch (error) {
+                console.error('获取用户信息失败:', error);
+                return null;
+            }
+        }
+        
+        // 登录功能
+        async function login(username, password, rememberMe) {
+            // 这里应该是实际的登录API调用
+            // 为了演示，我们模拟一个成功的登录响应
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // 模拟用户信息
+                    const userInfo = {
+                        id: '1',
+                        username: username,
+                        role: username === 'admin' ? 'admin' : 'user',
+                        name: username === 'admin' ? '管理员' : '用户'
+                    };
+                    
+                    // 存储用户信息
+                    localStorage.setItem('userInfo', JSON.stringify(userInfo));
+                    
+                    resolve({ success: true, userInfo: userInfo });
+                }, 500);
+            });
+        }
+    </script>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>
+                <!-- 内联SVG图标 - 不依赖外部图标库 -->
+                <svg class="user-icon" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                </svg>
+                领导力评估平台
+            </h1>
+        </div>
+        <div class="login-content">
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" class="form-control" placeholder="请输入用户名">
+                    <div id="usernameError" class="error-message">请输入用户名</div>
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" class="form-control" placeholder="请输入密码">
+                    <div id="passwordError" class="error-message">请输入密码</div>
+                </div>
+                <div class="remember-me">
+                    <input type="checkbox" id="rememberMe">
+                    <label for="rememberMe">记住我</label>
+                </div>
+                <button type="submit" class="btn-login">
+                    登录
+                </button>
+                <div class="register-link">
+                    还没有账号？<a href="#">立即注册</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

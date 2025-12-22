@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估 - 领导力提升平台</title>
+    <!-- 引入外部CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- 引入自定义样式 -->
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* 评估页面样式 */
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        /* 导航栏样式 */
+        .navbar {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            box-shadow: 0 4px 20px rgba(0, 51, 102, 0.15);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white !important;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            margin: 0 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #ffcc00 !important;
+            transform: translateY(-2px);
+        }
+        
+        /* 页面标题 */
+        .page-header {
+            background: white;
+            padding: 3rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 1rem;
+        }
+        
+        .page-subtitle {
+            color: #666;
+            font-size: 1.125rem;
+        }
+        
+        /* 评估维度卡片 */
+        .assessment-dimensions {
+            padding: 4rem 0;
+        }
+        
+        .dimension-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid #0066cc;
+        }
+        
+        .dimension-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .dimension-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .dimension-icon {
+            font-size: 2.5rem;
+            color: #0066cc;
+            margin-right: 1.5rem;
+        }
+        
+        .dimension-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 0.5rem;
+        }
+        
+        .dimension-description {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+        
+        .dimension-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #0066cc;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.875rem;
+        }
+        
+        /* 评估按钮 */
+        .assessment-actions {
+            text-align: center;
+            padding: 3rem 0;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #ffcc00 0%, #ff9900 100%);
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.25rem;
+            font-weight: 500;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 204, 0, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 204, 0, 0.4);
+        }
+        
+        /* 评估流程 */
+        .assessment-process {
+            background: #f5f7fa;
+            padding: 4rem 0;
+        }
+        
+        .process-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .process-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+        
+        .step-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #0066cc 0%, #003366 100%);
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 50%;
+            margin-right: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 0.5rem;
+        }
+        
+        .step-description {
+            color: #666;
+        }
+        
+        /* 评估历史 */
+        .assessment-history {
+            padding: 4rem 0;
+        }
+        
+        .history-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .history-card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .history-date {
+            font-weight: bold;
+            color: #003366;
+        }
+        
+        .history-score {
+            background: linear-gradient(135deg, #0066cc 0%, #003366 100%);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .history-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #0066cc;
+            color: #0066cc;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline:hover {
+            background: #0066cc;
+            color: white;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .dimension-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .dimension-icon {
+                margin-bottom: 1rem;
+            }
+            
+            .dimension-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .process-step {
+                flex-direction: column;
+            }
+            
+            .step-number {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="new_index.html">
+                <i class="fas fa-shield-alt"></i> 领导力提升平台
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_index.html">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="new_assessment.html">领导力评估</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_training.html">个性化训练</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_cases.html">案例库</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_resources.html">学习资源</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_growth.html">个人成长</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new_ai_assistant.html">AI助手</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="login.html">登录/注册</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 页面标题 -->
+    <section class="page-header">
+        <div class="container">
+            <h1 class="page-title">领导力评估</h1>
+            <p class="page-subtitle">基于五维领导力模型，科学评估您的领导力水平，为您提供个性化的提升建议</p>
+        </div>
+    </section>
+
+    <!-- 评估维度 -->
+    <section class="assessment-dimensions">
+        <div class="container">
+            <h2 class="section-title text-center mb-5" style="font-size: 2rem; font-weight: bold; color: #003366;">五维领导力模型</h2>
+            
+            <!-- 前瞻力 -->
+            <div class="dimension-card">
+                <div class="dimension-header">
+                    <div class="dimension-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div>
+                        <h3 class="dimension-title">前瞻力</h3>
+                        <p class="dimension-description">对未来趋势的洞察和把握能力，能够制定长远的战略规划</p>
+                    </div>
+                </div>
+                <p>前瞻力是领导者对未来发展趋势的预见能力，包括对环境变化的敏感度、对机会的识别能力和战略规划能力。</p>
+                <div class="dimension-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">85%</div>
+                        <div class="stat-label">平均得分</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">15</div>
+                        <div class="stat-label">评估题目</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">30min</div>
+                        <div class="stat-label">评估时长</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 感召力 -->
+            <div class="dimension-card">
+                <div class="dimension-header">
+                    <div class="dimension-icon">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                    <div>
+                        <h3 class="dimension-title">感召力</h3>
+                        <p class="dimension-description">影响和激励他人的能力，能够凝聚团队共同实现目标</p>
+                    </div>
+                </div>
+                <p>感召力是领导者通过自身的价值观、愿景和行为来影响他人的能力，包括沟通表达能力、情绪管理能力和团队激励能力。</p>
+                <div class="dimension-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">82%</div>
+                        <div class="stat-label">平均得分</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">15</div>
+                        <div class="stat-label">评估题目</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">30min</div>
+                        <div class="stat-label">评估时长</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 影响力 -->
+            <div class="dimension-card">
+                <div class="dimension-header">
+                    <div class="dimension-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <div>
+                        <h3 class="dimension-title">影响力</h3>
+                        <p class="dimension-description">说服和引导他人的能力，能够推动决策和行动</p>
+                    </div>
+                </div>
+                <p>影响力是领导者通过沟通、协商和说服来影响他人决策和行为的能力，包括谈判能力、冲突管理能力和决策影响力。</p>
+                <div class="dimension-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">78%</div>
+                        <div class="stat-label">平均得分</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">15</div>
+                        <div class="stat-label">评估题目</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">30min</div>
+                        <div class="stat-label">评估时长</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 决断力 -->
+            <div class="dimension-card">
+                <div class="dimension-header">
+                    <div class="dimension-icon">
+                        <i class="fas fa-gavel"></i>
+                    </div>
+                    <div>
+                        <h3 class="dimension-title">决断力</h3>
+                        <p class="dimension-description">在复杂情况下做出明智决策的能力，能够迅速行动</p>
+                    </div>
+                </div>
+                <p>决断力是领导者在信息不全、时间紧迫的情况下做出有效决策的能力，包括问题分析能力、风险评估能力和快速决策能力。</p>
+                <div class="dimension-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">80%</div>
+                        <div class="stat-label">平均得分</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">15</div>
+                        <div class="stat-label">评估题目</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">30min</div>
+                        <div class="stat-label">评估时长</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 控制力 -->
+            <div class="dimension-card">
+                <div class="dimension-header">
+                    <div class="dimension-icon">
+                        <i class="fas fa-sliders-h"></i>
+                    </div>
+                    <div>
+                        <h3 class="dimension-title">控制力</h3>
+                        <p class="dimension-description">对团队和资源的管理能力，能够确保目标的顺利实现</p>
+                    </div>
+                </div>
+                <p>控制力是领导者对团队、资源和过程的管理能力，包括计划执行能力、资源分配能力和绩效监控能力。</p>
+                <div class="dimension-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">83%</div>
+                        <div class="stat-label">平均得分</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">15</div>
+                        <div class="stat-label">评估题目</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">30min</div>
+                        <div class="stat-label">评估时长</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 评估流程 -->
+    <section class="assessment-process">
+        <div class="container">
+            <h2 class="section-title text-center mb-5" style="font-size: 2rem; font-weight: bold; color: #003366;">评估流程</h2>
+            <div class="process-card">
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3 class="step-title">开始评估</h3>
+                        <p class="step-description">点击"开始评估"按钮，进入评估系统</p>
+                    </div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3 class="step-title">完成问卷</h3>
+                        <p class="step-description">根据实际情况回答75道评估题目，预计耗时约2.5小时</p>
+                    </div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3 class="step-title">AI分析</h3>
+                        <p class="step-description">系统使用AI算法对您的回答进行分析，生成详细的评估报告</p>
+                    </div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3 class="step-title">获取报告</h3>
+                        <p class="step-description">查看您的领导力评估报告，了解自己的优势和不足</p>
+                    </div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <h3 class="step-title">定制计划</h3>
+                        <p class="step-description">根据评估结果，获取个性化的领导力提升训练计划</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 评估历史 -->
+    <section class="assessment-history">
+        <div class="container">
+            <h2 class="section-title text-center mb-5" style="font-size: 2rem; font-weight: bold; color: #003366;">评估历史</h2>
+            
+            <!-- 历史记录示例 -->
+            <div class="history-card">
+                <div class="history-header">
+                    <div class="history-date">2025-01-15</div>
+                    <div class="history-score">82分</div>
+                </div>
+                <p>完整的五维领导力评估，涵盖前瞻力、感召力、影响力、决断力和控制力五个维度。</p>
+                <div class="history-actions">
+                    <a href="#" class="btn btn-outline">查看报告</a>
+                    <a href="#" class="btn btn-outline">对比分析</a>
+                </div>
+            </div>
+            
+            <div class="history-card">
+                <div class="history-header">
+                    <div class="history-date">2024-09-20</div>
+                    <div class="history-score">78分</div>
+                </div>
+                <p>完整的五维领导力评估，涵盖前瞻力、感召力、影响力、决断力和控制力五个维度。</p>
+                <div class="history-actions">
+                    <a href="#" class="btn btn-outline">查看报告</a>
+                    <a href="#" class="btn btn-outline">对比分析</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 开始评估按钮 -->
+    <section class="assessment-actions">
+        <div class="container">
+            <a href="#" class="btn btn-primary">开始领导力评估</a>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer" style="background: #003366; color: white; padding: 3rem 0 1.5rem; margin-top: 4rem;">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h3 class="footer-title" style="font-size: 1.25rem; font-weight: bold; margin-bottom: 1.5rem;">关于我们</h3>
+                    <p>领导力提升平台致力于为军事人员提供科学、专业的领导力评估和训练服务，帮助他们成为更优秀的指挥官。</p>
+                </div>
+                <div class="col-md-4">
+                    <h3 class="footer-title" style="font-size: 1.25rem; font-weight: bold; margin-bottom: 1.5rem;">快速链接</h3>
+                    <ul class="footer-links" style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 0.75rem;"><a href="new_index.html" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: color 0.3s ease;">首页</a></li>
+                        <li style="margin-bottom: 0.75rem;"><a href="new_assessment.html" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: color 0.3s ease;">领导力评估</a></li>
+                        <li style="margin-bottom: 0.75rem;"><a href="new_training.html" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: color 0.3s ease;">个性化训练</a></li>
+                        <li style="margin-bottom: 0.75rem;"><a href="new_cases.html" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: color 0.3s ease;">案例库</a></li>
+                        <li style="margin-bottom: 0.75rem;"><a href="new_resources.html" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: color 0.3s ease;">学习资源</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h3 class="footer-title" style="font-size: 1.25rem; font-weight: bold; margin-bottom: 1.5rem;">联系我们</h3>
+                    <ul class="footer-links" style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 0.75rem;"><i class="fas fa-envelope"></i> contact@leadership-platform.com</li>
+                        <li style="margin-bottom: 0.75rem;"><i class="fas fa-phone"></i> 400-123-4567</li>
+                        <li style="margin-bottom: 0.75rem;"><i class="fas fa-map-marker-alt"></i> 北京市海淀区中关村大街1号</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: center; opacity: 0.7;">
+                <p>&copy; 2025 领导力提升平台 版权所有</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 引入外部JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/nav.js"></script>
+    <script>
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查用户登录状态
+            if (typeof Auth !== 'undefined' && Auth.isLoggedIn && Auth.isLoggedIn()) {
+                // 用户已登录，更新导航栏
+                const navItems = document.querySelectorAll('.navbar-nav .nav-item');
+                navItems.forEach(item => {
+                    if (item.querySelector('.nav-link[href="login.html"]')) {
+                        item.innerHTML = `
+                            <div class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-user-circle"></i> ${Auth.getUserInfo() ? Auth.getUserInfo().username : '用户'}
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                    <li><a class="dropdown-item" href="new_growth.html"><i class="fas fa-user"></i> 个人中心</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> 退出登录</a></li>
+                                </ul>
+                            </div>
+                        `;
+                        
+                        // 添加退出登录事件监听
+                        document.getElementById('logout-btn').addEventListener('click', (e) => {
+                            e.preventDefault();
+                            Auth.logout();
+                        });
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

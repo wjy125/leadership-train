@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领导力评估平台</title>
+    <style>
+        /* 完全独立的样式 - 不依赖任何外部CSS */
+        :root {
+            --primary-color: #4a6cf7;
+            --primary-hover: #3a5bd8;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #495057;
+            --gray-800: #343a40;
+            --gray-900: #212529;
+            --border-radius: 8px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: var(--gray-100);
+            color: var(--gray-800);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            background-color: white;
+            box-shadow: var(--shadow);
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: var(--dark-color);
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        .navbar-brand svg {
+            margin-right: 12px;
+        }
+
+        .navbar-nav {
+            display: flex;
+            align-items: center;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            margin-left: 24px;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--gray-700);
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color);
+            background-color: var(--gray-100);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            text-decoration: none;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* 主要内容 */
+        .main-content {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* 英雄区域 */
+        .hero {
+            text-align: center;
+            padding: 80px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 40px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 20px;
+            margin-bottom: 32px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-lg {
+            padding: 12px 24px;
+            font-size: 16px;
+        }
+
+        /* 特性区域 */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 32px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-icon {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .feature-icon svg {
+            width: 60px;
+            height: 60px;
+            color: var(--primary-color);
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--gray-800);
+            text-align: center;
+        }
+
+        .feature-card p {
+            color: var(--gray-600);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        /* 页脚 */
+        .footer {
+            background-color: var(--gray-800);
+            color: white;
+            padding: 40px 24px;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-col h3 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .footer-col p,
+        .footer-col ul {
+            color: var(--gray-400);
+            line-height: 1.6;
+        }
+
+        .footer-col ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-col ul li a {
+            color: var(--gray-400);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-col ul li a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+
+        /* 版权信息 */
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            margin-top: 20px;
+            border-top: 1px solid var(--gray-700);
+            color: var(--gray-400);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero p {
+                font-size: 18px;
+            }
+
+            .navbar-container {
+                flex-direction: column;
+                height: auto;
+                padding: 16px 0;
+            }
+
+            .navbar-nav {
+                margin-top: 16px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .nav-item {
+                margin: 8px;
+            }
+        }
+
+        /* 图标样式 - 不依赖外部图标库 */
+        .icon {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            stroke-width: 0;
+            stroke: currentColor;
+            fill: currentColor;
+            vertical-align: middle;
+        }
+    </style>
+    <script>
+        // 完全独立的认证模块 - 不依赖任何外部JavaScript文件
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查登录状态
+            checkLoginStatus();
+        });
+        
+        // 检查用户是否已登录
+        function checkLoginStatus() {
+            const userInfo = localStorage.getItem('userInfo');
+            if (userInfo) {
+                // 用户已登录，更新导航栏
+                updateNavForLoggedInUser();
+            } else {
+                // 用户未登录，保持默认导航
+                updateNavForLoggedOutUser();
+            }
+        }
+        
+        // 更新已登录用户的导航栏
+        function updateNavForLoggedInUser() {
+            try {
+                const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+                const userNav = document.getElementById('user-nav');
+                
+                if (userNav) {
+                    // 清除现有内容
+                    userNav.innerHTML = '';
+                    
+                    // 创建用户名显示
+                    const usernameElement = document.createElement('span');
+                    usernameElement.className = 'nav-link';
+                    usernameElement.textContent = `欢迎，${userInfo.name}`;
+                    userNav.appendChild(usernameElement);
+                    
+                    // 创建仪表板链接
+                    const dashboardLink = document.createElement('a');
+                    dashboardLink.href = userInfo.role === 'admin' ? 'admin_dashboard.html' : 'dashboard.html';
+                    dashboardLink.className = 'nav-link';
+                    dashboardLink.textContent = '仪表板';
+                    userNav.appendChild(dashboardLink);
+                    
+                    // 创建退出登录按钮
+                    const logoutBtn = document.createElement('button');
+                    logoutBtn.className = 'btn btn-primary';
+                    logoutBtn.textContent = '退出登录';
+                    logoutBtn.addEventListener('click', function() {
+                        logout();
+                    });
+                    userNav.appendChild(logoutBtn);
+                }
+            } catch (error) {
+                console.error('解析用户信息失败:', error);
+            }
+        }
+        
+        // 更新未登录用户的导航栏
+        function updateNavForLoggedOutUser() {
+            const userNav = document.getElementById('user-nav');
+            
+            if (userNav) {
+                // 清除现有内容
+                userNav.innerHTML = '';
+                
+                // 创建登录链接
+                const loginLink = document.createElement('a');
+                loginLink.href = 'login_final.html';
+                loginLink.className = 'nav-link';
+                loginLink.textContent = '登录';
+                userNav.appendChild(loginLink);
+                
+                // 创建注册按钮
+                const registerBtn = document.createElement('button');
+                registerBtn.className = 'btn btn-primary';
+                registerBtn.textContent = '注册';
+                registerBtn.addEventListener('click', function() {
+                    alert('注册功能即将上线');
+                });
+                userNav.appendChild(registerBtn);
+            }
+        }
+        
+        // 退出登录功能
+        function logout() {
+            // 清除用户信息
+            localStorage.removeItem('userInfo');
+            
+            // 重定向到登录页面
+            window.location.href = 'login_final.html';
+        }
+    </script>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a class="navbar-brand" href="index_final.html">
+                <!-- 内联SVG图标 - 不依赖外部图标库 -->
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                </svg>
+                领导力评估平台
+            </a>
+            <ul class="navbar-nav" id="user-nav">
+                <!-- 导航内容将通过JavaScript动态生成 -->
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="main-content">
+        <!-- 英雄区域 -->
+        <section class="hero">
+            <h1>提升您的领导力，引领团队走向成功</h1>
+            <p>全面的领导力评估和发展平台，帮助您识别优势、发现潜力、制定个性化的发展计划。</p>
+            <a href="login_final.html" class="btn btn-primary btn-lg">立即开始</a>
+        </section>
+
+        <!-- 特性区域 -->
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <!-- 内联SVG图标 -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                </div>
+                <h3>科学评估</h3>
+                <p>基于行业领先的评估模型，全面分析您的领导风格和能力。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <!-- 内联SVG图标 -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                    </svg>
+                </div>
+                <h3>个性化发展</h3>
+                <p>根据评估结果，为您量身定制个性化的领导力发展计划。</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <!-- 内联SVG图标 -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                    </svg>
+                </div>
+                <h3>团队协作</h3>
+                <p>促进团队成员之间的有效沟通和协作，提升整体团队绩效。</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>关于我们</h3>
+                <p>我们致力于为组织和个人提供高质量的领导力评估和发展解决方案，帮助您在竞争激烈的商业环境中取得成功。</p>
+            </div>
+            <div class="footer-col">
+                <h3>快速链接</h3>
+                <ul>
+                    <li><a href="index_final.html">首页</a></li>
+                    <li><a href="login_final.html">登录</a></li>
+                    <li><a href="#">评估模型</a></li>
+                    <li><a href="#">发展资源</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>联系我们</h3>
+                <p>邮箱：contact@leadership.com</p>
+                <p>电话：400-123-4567</p>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2025 领导力评估平台 版权所有
+        </div>
+    </footer>
+</body>
+</html>
