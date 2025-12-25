@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>军校学员领导力智能培育平台 - Kimi AI驱动版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1f2937;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 头部导航 */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 1rem 0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* 主布局 */
+        .main-layout {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 0 12px;
+            border-radius: 8px;
+        }
+
+        .menu-item:hover {
+            background: var(--bg-main);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+        }
+
+        .menu-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        /* 卡片组件 */
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        /* 按钮 */
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* 标签 */
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .tag-warning {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .tag-info {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .tag-success {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        /* 能力指标 */
+        .ability-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .ability-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .ability-score {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .ability-score.high { color: var(--secondary); }
+        .ability-score.medium { color: var(--warning); }
+        .ability-score.low { color: var(--danger); }
+
+        /* 雷达图容器 */
+        .radar-container {
+            width: 100%;
+            height: 400px;
+            margin: 1.5rem 0;
+        }
+
+        /* 案例列表 */
+        .case-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .case-item {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .case-item:hover {
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-color: var(--primary-light);
+        }
+
+        .case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+        }
+
+        .case-title {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .case-meta {
+            display: flex;
+            gap: 1rem;
+            margin: 0.75rem 0;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* 对话框 */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .dialog {
+            background: var(--bg-card);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dialog-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dialog-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .dialog-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 测评问题 */
+        .question-card {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .question-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .option-item {
+            display: block;
+            padding: 12px;
+            margin: 8px 0;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-item:hover {
+            border-color: var(--primary-light);
+            background: #eff6ff;
+        }
+
+        .option-item.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -260px;
+                top: 80px;
+                height: calc(100vh - 80px);
+                transition: left 0.3s;
+                z-index: 99;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+            .content-area {
+                padding: 1rem;
+            }
+
+            .dialog {
+                width: 95%;
+                height: 95vh;
+            }
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 提示消息 */
+        .toast {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            z-index: 2000;
+            animation: slideIn 0.3s;
+        }
+
+        .toast.success { background: var(--secondary); }
+        .toast.error { background: var(--danger); }
+        .toast.info { background: var(--primary); }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="logo">
+                    <div class="logo-icon">军</div>
+                    <span>领导力智能培育平台</span>
+                </div>
+                <div class="user-info">
+                   <span id="userName">学员 张三</span>
+                   <div class="avatar">张</div>
+                      <button class="btn btn-primary" onclick="logout()">退出</button>
+                      <button class="btn btn-success" style="margin-left:8px;" onclick="saveCasesToServer()">同步案例到后端</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-layout">
+            <!-- 侧边栏 -->
+            <aside class="sidebar" id="sidebar">
+                <div class="menu-item active" onclick="switchPage('dashboard')">
+                    <span class="menu-icon">📊</span>
+                    <span>能力仪表盘</span>
+                </div>
+                <div class="menu-item" onclick="switchPage('assessment')">
+                    <span class="menu-icon">📝</span>
+                    <span>领导力测评</span>
+                </div>
+                <div class="menu-item" onclick="switchPage('training')">
+                    <span class="menu-icon">🎯</span>
+                    <span>智能训练</span>
+                </div>
+                <div class="menu-item" onclick="switchPage('report')">
+                    <span class="menu-icon">📈</span>
+                    <span>成长报告</span>
+                </div>
+                <div class="menu-item" onclick="switchPage('cases')">
+                    <span class="menu-icon">📚</span>
+                    <span>案例库</span>
+                </div>
+            </aside>
+
+            <!-- 主内容区 -->
+            <main class="content-area" id="mainContent">
+                <!-- 仪表盘页面 -->
+                <div id="dashboardPage" class="page">
+                    <!-- 统计卡片 -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="card">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-gray-600">综合领导力</p>
+                                    <p class="text-3xl font-bold text-blue-600" id="compositeScore">4.11</p>
+                                    <p class="text-sm text-green-600">▲ 较上月 +0.32</p>
+                                </div>
+                                <div class="text-3xl">🏆</div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-gray-600">已完成训练</p>
+                                    <p class="text-3xl font-bold text-green-600" id="completedCount">15</p>
+                                    <p class="text-sm text-gray-500">本周 3 个案例</p>
+                                </div>
+                                <div class="text-3xl">✅</div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-gray-600">能力短板</p>
+                                    <p class="text-3xl font-bold text-orange-600">2项</p>
+                                    <p class="text-sm text-gray-500">信息研判力、风险承担力</p>
+                                </div>
+                                <div class="text-3xl">⚠️</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 能力雷达图 -->
+                    <div class="card">
+                        <h3 class="card-title">五维能力评估雷达图</h3>
+                        <div class="radar-container" id="radarChart"></div>
+                    </div>
+
+                    <!-- AI学伴 -->
+                    <div class="card">
+                        <h3 class="card-title">🤖 AI学伴助手</h3>
+                        <div class="bg-blue-50 rounded-lg p-4">
+                            <p class="text-gray-700 mb-3">我是您的专属领导力训练AI助手，基于Kimi大模型为您提供24小时支持。</p>
+                            <div class="btn-group">
+                                <button class="btn btn-primary" onclick="askAI('推荐今日训练')">推荐训练</button>
+                                <button class="btn btn-primary" onclick="askAI('解读我的报告')">报告解读</button>
+                                <button class="btn btn-primary" onclick="askAI('训练建议')">训练建议</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 个性化推荐 -->
+                    <div class="card">
+                        <h3 class="card-title">🎯 今日推荐训练</h3>
+                        <div class="case-list" id="recommendationList">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 测评页面 -->
+                <div id="assessmentPage" class="page hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">领导力多维测评</h3>
+                            <button class="btn btn-primary" onclick="startAssessment()">开始测评</button>
+                        </div>
+                        <div id="assessmentContent">
+                            <div class="text-center py-12 text-gray-500">
+                                <div class="text-6xl mb-4">📝</div>
+                                <p>点击"开始测评"开始您的领导力评估</p>
+                                <p class="text-sm mt-2">共15题，预计用时8分钟</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 训练页面 -->
+                <div id="trainingPage" class="page hidden">
+                    <div class="card">
+                        <h3 class="card-title">📚 定制化训练案例</h3>
+                        <div class="case-list" id="trainingList">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 报告页面 -->
+                <div id="reportPage" class="page hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">📊 领导力发展报告</h3>
+                            <div class="btn-group">
+                                <select class="btn" id="periodSelect">
+                                    <option value="week">近一周</option>
+                                    <option value="month" selected>近一月</option>
+                                    <option value="semester">本学期</option>
+                                </select>
+                                <button class="btn btn-primary" onclick="exportReport()">导出PDF</button>
+                            </div>
+                        </div>
+                        <div class="space-y-6">
+                            <div>
+                                <h4 class="font-semibold mb-3">能力雷达图对比</h4>
+                                <div class="radar-container" id="reportRadarChart"></div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3">成长轨迹</h4>
+                                <div id="growthChart" style="width: 100%; height: 300px;"></div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3">个性化提升建议</h4>
+                                <div class="space-y-3" id="adviceList">
+                                    <!-- 动态生成 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 案例库页面 -->
+                <div id="casesPage" class="page hidden">
+                    <div class="card">
+                        <h3 class="card-title">📚 军事案例知识库</h3>
+                        <div class="mb-4 flex gap-2">
+                            <input type="text" placeholder="搜索案例..." class="flex-1 px-3 py-2 border rounded-lg" id="caseSearch">
+                            <select class="px-3 py-2 border rounded-lg" id="categoryFilter">
+                                <option value="">全部类别</option>
+                                <option value="crisis">危机处理</option>
+                                <option value="command">指挥决策</option>
+                                <option value="equipment">装备管理</option>
+                                <option value="personnel">人员管理</option>
+                            </select>
+                        </div>
+                        <div class="case-list" id="caseLibrary">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 对话框 -->
+    <div id="dialogOverlay" class="dialog-overlay hidden">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3 id="dialogTitle">案例训练</h3>
+                <button onclick="closeDialog()" class="text-gray-500 hover:text-gray-700">✕</button>
+            </div>
+            <div class="dialog-body" id="dialogBody">
+                <!-- 动态内容 -->
+            </div>
+            <div class="dialog-footer">
+                <div id="dialogMeta" class="text-sm text-gray-500"></div>
+                <div class="btn-group">
+                    <button onclick="closeDialog()" class="btn">取消</button>
+                    <button onclick="submitCase()" class="btn btn-primary" id="submitBtn">提交训练</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script>
+        // ========== 全局状态 ==========
+        const AppState = {
+            user: {
+                name: '张三',
+                role: 'student',
+                position: '雷达站长',
+                compositeScore: 4.11
+            },
+            currentPage: 'dashboard',
+            assessment: {
+                questions: [
+                    {
+                        dimension: 'decision',
+                        question: '在信息不完备的情况下，你通常如何做出决策？',
+                        options: [
+                            { text: '等待更多信息', score: 2 },
+                            { text: '基于经验快速判断', score: 4 },
+                            { text: '征求多方意见', score: 3 },
+                            { text: '向上级请示', score: 2 }
+                        ]
+                    },
+                    {
+                        dimension: 'charisma',
+                        question: '当团队士气低落时，你会首先：',
+                        options: [
+                            { text: '分析原因', score: 3 },
+                            { text: '以身作则', score: 4 },
+                            { text: '组织激励活动', score: 4 },
+                            { text: '个别谈话', score: 3 }
+                        ]
+                    },
+                    {
+                        dimension: 'influence',
+                        question: '与其他部门协调资源时，你更倾向于：',
+                        options: [
+                            { text: '强调共同目标', score: 4 },
+                            { text: '展示自身需求紧迫性', score: 3 },
+                            { text: '寻求上级支持', score: 2 },
+                            { text: '资源置换', score: 3 }
+                        ]
+                    }
+                ],
+                currentIndex: 0,
+                answers: [],
+                completed: false
+            },
+            trainingCases: [
+                {
+                    id: 'case-001',
+                    title: '雷达站遭遇电磁干扰处置',
+                    category: 'crisis',
+                    scenario: '2025年5月，你作为雷达站站长，正在执行日常空情值班任务。14:30，雷达屏幕突然出现大面积杂波干扰，多个批次目标丢失，值班员报告："干扰强度S9，无法识别真实目标"。此时，上级指挥所要求14:45前提供准确空情数据，而电子对抗部门反馈周边有疑似敌方干扰机活动...',
+                    difficulty: 4,
+                    conflictIntensity: 4,
+                    timePressure: 5,
+                    competency: ['decision', 'control'],
+                    estimatedTime: 25,
+                    decisionPoints: [
+                        {
+                            question: '面对电磁干扰，你的首要行动是？',
+                            options: ['立即切换备用频段', '组织技术人员排查干扰源', '向上级报告情况', '启动抗干扰预案']
+                        },
+                        {
+                            question: '上级要求15分钟内恢复空情保障，你如何分配任务？',
+                            options: ['集中人力排查干扰源', '分班作业恢复雷达功能', '请求外部支援', '启用备用雷达站']
+                        }
+                    ],
+                    reflectionQuestions: [
+                        '你的决策依据是什么？',
+                        '如果再次发生类似情况，你会如何改进？'
+                    ]
+                },
+                {
+                    id: 'case-002',
+                    title: '战时装备抢修资源调配',
+                    category: 'equipment',
+                    scenario: '凌晨3点，导弹发射车在例行检查中发现液压系统故障，无法起竖。此时距预定发射窗口仅剩2小时，而维修班组仅有3人，备件库中同类液压组件只剩1个。同时，通信系统报告另一辆发射车需要临时调试...',
+                    difficulty: 3,
+                    conflictIntensity: 3,
+                    timePressure: 4,
+                    competency: ['decision', 'prospective'],
+                    estimatedTime: 20,
+                    decisionPoints: [
+                        {
+                            question: '如何分配有限的维修资源？',
+                            options: ['优先保障发射车', '分两班同时作业', '请求推迟发射', '启用备用方案']
+                        }
+                    ],
+                    reflectionQuestions: [
+                        '资源冲突时的决策原则是什么？'
+                    ]
+                }
+            ],
+            caseLibrary: []
+        };
+
+        // ========== 工具函数 ==========
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function switchPage(pageName) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            // 显示目标页面
+            document.getElementById(pageName + 'Page').classList.remove('hidden');
+            
+            // 更新菜单状态
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            event.target.closest('.menu-item').classList.add('active');
+            
+            AppState.currentPage = pageName;
+            
+            // 页面初始化
+            if (pageName === 'dashboard') initDashboard();
+            if (pageName === 'report') initReport();
+        }
+
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                location.reload();
+            }
+        }
+
+        // ========== 仪表盘功能 ==========
+        function initDashboard() {
+            // 生成推荐案例
+            const recommendationList = document.getElementById('recommendationList');
+            const recommendations = AppState.trainingCases.slice(0, 2);
+            
+            recommendationList.innerHTML = recommendations.map(caseItem => `
+                <div class="case-item">
+                    <div class="case-header">
+                        <h4 class="case-title">${caseItem.title}</h4>
+                        <button class="btn btn-primary" onclick="startTraining('${caseItem.id}')">开始训练</button>
+                    </div>
+                    <p class="text-gray-600">${caseItem.scenario.slice(0, 100)}...</p>
+                    <div class="case-meta">
+                        <span class="tag tag-warning">难度 ${caseItem.difficulty}/5</span>
+                        <span class="tag tag-info">匹配度 95%</span>
+                        <span>⏱️ ${caseItem.estimatedTime}分钟</span>
+                    </div>
+                </div>
+            `).join('');
+            
+            // 初始化雷达图
+            initRadarChart('radarChart');
+        }
+
+        function initRadarChart(containerId) {
+            const chart = echarts.init(document.getElementById(containerId));
+            const option = {
+                title: { text: '五维能力评估', left: 'center' },
+                radar: {
+                    indicator: [
+                        { name: '前瞻力', max: 5 },
+                        { name: '感召力', max: 5 },
+                        { name: '影响力', max: 5 },
+                        { name: '决断力', max: 5 },
+                        { name: '控制力', max: 5 }
+                    ],
+                    radius: '70%'
+                },
+                series: [{
+                    name: '能力值',
+                    type: 'radar',
+                    data: [
+                        {
+                            value: [4.27, 4.12, 4.05, 3.85, 4.18],
+                            name: '我的能力',
+                            areaStyle: { color: 'rgba(30, 58, 138, 0.2)' }
+                        },
+                        {
+                            value: [3.81, 3.65, 3.78, 3.94, 3.82],
+                            name: '班级平均',
+                            areaStyle: { color: 'rgba(156, 163, 175, 0.1)' }
+                        }
+                    ]
+                }]
+            };
+            chart.setOption(option);
+        }
+
+        // ========== 测评功能 ==========
+        function startAssessment() {
+            AppState.assessment.currentIndex = 0;
+            AppState.assessment.answers = [];
+            AppState.assessment.completed = false;
+            
+            renderAssessmentQuestion();
+}    function renderAssessment() {
+        const content = document.getElementById('assessmentContent');
+        const question = AppState.assessment.questions[AppState.assessment.currentIndex];
+        
+        content.innerHTML = `
+            <div class="question-card">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-sm text-gray-600">进度 ${AppState.assessment.currentIndex + 1}/${AppState.assessment.questions.length}</span>
+                    <div class="w-48 bg-gray-200 rounded-full h-2">
+                        <div class="bg-blue-600 h-2 rounded-full" style="width: ${((AppState.assessment.currentIndex + 1) / AppState.assessment.questions.length) * 100}%"></div>
+                    </div>
+                </div>
+                <h4 class="question-title">${question.question}</h4>
+                <div class="options">
+                    ${question.options.map((option, idx) => `
+                        <div class="option-item" onclick="selectOption(${idx})" data-index="${idx}">
+                            ${option.text}
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="flex justify-end mt-4">
+                    <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn" disabled>下一题</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function selectOption(index) {
+        document.querySelectorAll('.option-item').forEach(item => item.classList.remove('selected'));
+        document.querySelector(`[data-index="${index}"]`).classList.add('selected');
+        document.getElementById('nextBtn').disabled = false;
+        
+        // 保存答案
+        AppState.assessment.answers[AppState.assessment.currentIndex] = {
+            questionIndex: AppState.assessment.currentIndex,
+            optionIndex: index,
+            scores: AppState.assessment.questions[AppState.assessment.currentIndex].options[index].score
+        };
+    }
+
+    function nextQuestion() {
+        if (AppState.assessment.currentIndex < AppState.assessment.questions.length - 1) {
+            AppState.assessment.currentIndex++;
+            renderAssessment();
+        } else {
+            completeAssessment();
+        }
+    }
+
+    function completeAssessment() {
+        // 计算得分
+        const scores = { prospective: 0, charisma: 0, influence: 0, decision: 0, control: 0 };
+        const maxScores = { prospective: 0, charisma: 0, influence: 0, decision: 0, control: 0 };
+        
+        AppState.assessment.questions.forEach((q, idx) => {
+            q.options.forEach(option => {
+                Object.keys(option.score).forEach(key => {
+                    maxScores[key] = Math.max(maxScores[key] || 0, option.score[key]);
+                });
+            });
+            
+            const answer = AppState.assessment.answers[idx];
+            if (answer && answer.scores) {
+                Object.keys(answer.scores).forEach(key => {
+                    scores[key] += answer.scores[key];
+                });
+            }
+        });
+        
+        // 标准化得分
+        Object.keys(scores).forEach(key => {
+            scores[key] = (scores[key] / (maxScores[key] || 1) * 5).toFixed(2);
+        });
+        
+        AppState.assessment.completed = true;
+        
+        // 显示结果
+        const content = document.getElementById('assessmentContent');
+        content.innerHTML = `
+            <div class="text-center py-12">
+                <div class="text-6xl mb-4">🎉</div>
+                <h4 class="text-2xl font-bold text-gray-800 mb-4">测评完成！</h4>
+                <div class="grid grid-cols-5 gap-4 max-w-2xl mx-auto mb-6">
+                    ${Object.entries(scores).map(([k, v]) => `
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-blue-600">${v}</div>
+                            <div class="text-sm text-gray-600">${k}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="mb-6">
+                    <p class="text-lg">综合得分: <span class="text-3xl font-bold text-green-600">${AppState.user.compositeScore}</span></p>
+                </div>
+                <button class="btn btn-primary" onclick="switchPage('dashboard')">返回仪表盘</button>
+            </div>
+        `;
+        
+        // 更新雷达图
+        setTimeout(() => initRadarChart('radarChart'), 500);
+        showToast('测评完成！已更新能力评估', 'success');
+    }
+
+    // ========== 训练功能 ==========
+    function startTraining(caseId) {
+        const caseItem = AppState.trainingCases.find(c => c.id === caseId);
+        if (!caseItem) return;
+        
+        document.getElementById('dialogTitle').textContent = caseItem.title;
+        
+        const body = document.getElementById('dialogBody');
+        body.innerHTML = `
+            <div class="space-y-6">
+                <!-- 情境描述 -->
+                <div>
+                    <h4 class="font-semibold mb-3">🎯 案例情境</h4>
+                    <div class="bg-gray-50 rounded-lg p-4 text-gray-700 leading-relaxed">
+                        ${caseItem.scenario}
+                    </div>
+                </div>
+                
+                <!-- 元信息 -->
+                <div class="flex gap-4 text-sm text-gray-600">
+                    <span>冲突强度: ${'🔥'.repeat(caseItem.conflictIntensity)}</span>
+                    <span>时间压力: ${'⏱️'.repeat(caseItem.timePressure)}</span>
+                    <span>预计时长: ${caseItem.estimatedTime}分钟</span>
+                    <span>难度: ${'★'.repeat(caseItem.difficulty)}</span>
+                </div>
+                
+                <!-- 决策点 -->
+                ${caseItem.decisionPoints.map((point, idx) => `
+                    <div>
+                        <h4 class="font-semibold mb-3">🤔 决策节点 ${idx + 1}</h4>
+                        <p class="mb-3">${point.question}</p>
+                        ${point.options.map((option, optIdx) => `
+                            <div class="option-item" onclick="window.trainingDecision${idx} = ${optIdx}">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                `).join('')}
+                
+                <!-- 反思问题 -->
+                <div>
+                    <h4 class="font-semibold mb-3">💭 反思问题</h4>
+                    ${caseItem.reflectionQuestions.map((question, idx) => `
+                        <div class="mb-4">
+                            <p class="mb-2">${question}</p>
+                            <textarea class="w-full p-3 border rounded-lg" rows="3" 
+                                      placeholder="请输入您的思考..."
+                                      onchange="window.reflectionAnswer${idx} = this.value"></textarea>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('dialogMeta').innerHTML = `
+            针对能力: ${caseItem.competency.join('、')} | 
+            匹配度: 95% | 
+            已训练: ${AppState.completedCount}次
+        `;
+        
+        document.getElementById('dialogOverlay').classList.remove('hidden');
+    }
+
+    function closeDialog() {
+        document.getElementById('dialogOverlay').classList.add('hidden');
+    }
+
+    function submitCase() {
+        const caseItem = AppState.trainingCases.find(c => c.id === window.currentCaseId);
+        if (!caseItem) {
+            closeDialog();
+            return;
+        }
+        
+        // 收集决策和反思
+        const decisions = caseItem.decisionPoints.map((_, idx) => window[`trainingDecision${idx}`]);
+        const reflections = caseItem.reflectionQuestions.map((_, idx) => window[`reflectionAnswer${idx}`]);
+        
+        // 模拟AI分析
+        showToast('正在分析您的决策...', 'info');
+        
+        setTimeout(() => {
+            // 更新完成计数
+            AppState.completedCount++;
+            document.getElementById('completedCount').textContent = AppState.completedCount;
+            
+            // 模拟得分提升
+            const improvement = (Math.random() * 0.3 + 0.1).toFixed(2);
+            AppState.user.compositeScore = (parseFloat(AppState.user.compositeScore) + parseFloat(improvement)).toFixed(2);
+            document.getElementById('compositeScore').textContent = AppState.user.compositeScore;
+            
+            showToast(`训练完成！决断力提升${improvement}分`, 'success');
+            closeDialog();
+            
+            // 重新初始化雷达图
+            initRadarChart('radarChart');
+        }, 2000);
+    }
+
+    // ========== 报告功能 ==========
+    function initReport() {
+        initRadarChart('reportRadarChart');
+        
+        // 成长曲线
+        const growthChart = echarts.init(document.getElementById('growthChart'));
+        const option = {
+            title: { text: '能力成长趋势', left: 'center' },
+            tooltip: { trigger: 'axis' },
+            legend: { bottom: 0 },
+            xAxis: {
+                type: 'category',
+                data: ['第1周', '第2周', '第3周', '第4周']
+            },
+            yAxis: { type: 'value', min: 3, max: 5 },
+            series: [
+                {
+                    name: '决断力',
+                    type: 'line',
+                    data: [3.85, 3.92, 4.01, 4.31],
+                    smooth: true,
+                    itemStyle: { color: '#3b82f6' }
+                },
+                {
+                    name: '控制力',
+                    type: 'line',
+                    data: [3.95, 4.02, 4.08, 4.18],
+                    smooth: true,
+                    itemStyle: { color: '#10b981' }
+                }
+            ]
+        };
+        growthChart.setOption(option);
+        
+        // 生成建议
+        const adviceList = document.getElementById('adviceList');
+        adviceList.innerHTML = [
+            {
+                dimension: '决断力',
+                suggestion: '在信息不完备情境下，建议多进行压力决策训练，提升风险承担意识。',
+                tasks: ['每日1个限时决策案例', '参加模拟指挥演练']
+            },
+            {
+                dimension: '控制力',
+                suggestion: '加强情绪管理训练，可通过冥想练习和高压情境模拟来提升韧性。',
+                tasks: ['每周3次正念冥想', '记录情绪管理日志']
+            },
+            {
+                dimension: '影响力',
+                suggestion: '提升跨部门沟通能力，学习利益相关方分析和沟通话术。',
+                tasks: ['学习沟通技巧微课', '主动承担协调任务']
+            }
+        ].map((advice, idx) => `
+            <div class="bg-gray-50 rounded-lg p-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                        ${idx + 1}
+                    </div>
+                    <div class="flex-1">
+                        <h5 class="font-semibold text-gray-800">${advice.dimension}</h5>
+                        <p class="text-gray-600 mt-1">${advice.suggestion}</p>
+                        <div class="mt-3 space-y-1">
+                            ${advice.tasks.map(task => `
+                                <label class="flex items-center gap-2 text-sm">
+                                    <input type="checkbox" class="rounded">
+                                    <span>${task}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function exportReport() {
+        showToast('正在生成PDF报告...', 'info');
+        setTimeout(() => {
+            showToast('报告已生成并下载', 'success');
+        }, 2000);
+    }
+
+    // ========== 案例库功能 ==========
+    function renderCaseLibrary() {
+        const container = document.getElementById('caseLibrary');
+        const search = document.getElementById('caseSearch').value.toLowerCase();
+        const category = document.getElementById('categoryFilter').value;
+        
+        let cases = AppState.trainingCases;
+        
+        if (search) {
+            cases = cases.filter(c => c.title.toLowerCase().includes(search) || c.scenario.toLowerCase().includes(search));
+        }
+        
+        if (category) {
+            cases = cases.filter(c => c.category === category);
+        }
+        
+        container.innerHTML = cases.map(caseItem => `
+            <div class="case-item" onclick="previewCase('${caseItem.id}')">
+                <div class="case-header">
+                    <h4 class="case-title">${caseItem.title}</h4>
+                    <button class="btn btn-success" onclick="event.stopPropagation(); startTraining('${caseItem.id}')">
+                        开始训练
+                    </button>
+                </div>
+                <p class="text-gray-600">${caseItem.scenario.slice(0, 150)}...</p>
+                <div class="case-meta">
+                    <span class="tag tag-warning">难度 ${caseItem.difficulty}/5</span>
+                    <span class="tag tag-info">${caseItem.competency.join('、')}</span>
+                    <span>⏱️ ${caseItem.estimatedTime}分钟</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function previewCase(caseId) {
+        const caseItem = AppState.trainingCases.find(c => c.id === caseId);
+        if (!caseItem) return;
+        
+        document.getElementById('dialogTitle').textContent = '案例预览';
+        
+        const body = document.getElementById('dialogBody');
+        body.innerHTML = `
+            <div class="space-y-4">
+                <div>
+                    <h4 class="font-semibold mb-2">案例标题</h4>
+                    <p>${caseItem.title}</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">情境描述</h4>
+                    <p>${caseItem.scenario}</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">训练要点</h4>
+                    <p>本案例旨在提升 ${caseItem.competency.join('、')} 能力</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">难度信息</h4>
+                    <p>难度等级: ${caseItem.difficulty}/5 | 预计用时: ${caseItem.estimatedTime}分钟</p>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('dialogMeta').innerHTML = `
+            预览模式 | <button class="btn btn-primary" onclick="startTraining('${caseId}'); closeDialog();">开始训练</button>
+        `;
+        
+        document.getElementById('dialogOverlay').classList.remove('hidden');
+    }
+
+        // askServerAI: call backend /api/ask
+    async function askServerAI(query) {
+        showToast('正在查询本地 AI...', 'info');
+        try {
+            const res = await fetch('/api/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query })
+            });
+            const j = await res.json();
+            if (j.ok) {
+                showToast('已返回服务器检索结果', 'success');
+                // 展示结果（简易）
+                document.getElementById('dialogTitle').textContent = 'AI 推荐';
+                document.getElementById('dialogBody').innerHTML = `<pre style="white-space:pre-wrap">${j.answer}</pre>`;
+                document.getElementById('dialogOverlay').classList.remove('hidden');
+                return j;
+            } else {
+                showToast('查询失败：' + (j.error || '未知错误'), 'error');
+                return j;
+            }
+        } catch (e) {
+            console.error(e);
+            showToast('无法连接到后端 /api/ask', 'error');
+            return { ok: false, error: String(e) };
+        }
+    }
+    
+    // saveCasesToServer: push AppState.trainingCases to /api/cases
+    async function saveCasesToServer() {
+        showToast('正在同步案例到后端...', 'info');
+        try {
+            const payload = { cases: AppState.trainingCases.concat(AppState.caseLibrary || []) };
+            const res = await fetch('/api/cases', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const j = await res.json();
+            if (j.ok) {
+                showToast('案例已同步: ' + (j.inserted ? j.inserted.length : '已保存'), 'success');
+            } else {
+                showToast('同步失败：' + (j.error || '未知错误'), 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showToast('无法连接到后端 /api/cases', 'error');
+        }
+    }
+    
+    // Backwards-compatible askAI wrapper
+    function askAI(topic) {
+        const mapping = {
+            '推荐今日训练': '推荐今日训练',
+            '解读我的报告': '解读我的报告',
+            '训练建议': '训练建议'
+        };
+        const query = mapping[topic] || topic;
+        askServerAI(query);
+    }
+    // ========== AI学伴功能 ==========
+    function askAI(topic) {
+        const questions = {
+            '推荐今日训练': '基于您当前信息研判力较弱的情况，建议优先训练【雷达站遭遇电磁干扰处置】案例',
+            '解读我的报告': '您的决断力得分3.85，低于班级常模4.0，主要短板体现在信息不完备情境下的决策速度',
+            '训练建议': '建议每天完成1个限时决策案例，每周参加2次小组研讨，重点关注风险承担训练'
+        };
+        
+        showToast(`🤖 AI学伴: ${questions[topic] || '已记录您的需求，正在生成个性化建议...'}`, 'info');
+        
+        // 模拟AI生成推荐
+        if (topic === '推荐今日训练') {
+            setTimeout(() => {
+                switchPage('training');
+                showToast('已为您跳转到推荐训练', 'success');
+            }, 2000);
+        }
+    }
+
+    // ========== 初始化 ==========
+    document.addEventListener('DOMContentLoaded', function() {
+        // 绑定案例库搜索事件
+        document.getElementById('caseSearch')?.addEventListener('input', renderCaseLibrary);
+        document.getElementById('categoryFilter')?.addEventListener('change', renderCaseLibrary);
+        
+        // 初始化仪表盘
+        initDashboard();
+        
+        // 模拟Kimi AI初始化
+        showToast('🤖 Kimi AI智能引擎已启动，开始您的领导力训练之旅！', 'success');
+    });
+</script>
+</body>
+</html>
+```

@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>军校学员领导力智能测评与训练平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/element-plus@2.3.8/dist/index.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-plus@2.3.8/dist/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.5.0/dist/axios.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --secondary-color: #3b82f6;
+            --success-color: #10b981;
+        }
+        .military-gradient {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+        .radar-container {
+            background: radial-gradient(circle at center, rgba(30, 58, 138, 0.05) 0%, transparent 70%);
+        }
+        .case-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid #3b82f6;
+        }
+        .case-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .ability-indicator {
+            position: relative;
+            overflow: hidden;
+        }
+        .ability-indicator::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, #ef4444 0%, #eab308 50%, #10b981 100%);
+            opacity: 0.2;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="app">
+        <!-- 登录页面 -->
+        <div v-if="!isAuthenticated" class="min-h-screen flex items-center justify-center military-gradient">
+            <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+                <div class="text-center mb-8">
+                    <div class="w-20 h-20 bg-blue-600 rounded-full mx-auto flex items-center justify-center text-white text-3xl font-bold">军</div>
+                    <h2 class="text-2xl font-bold text-gray-800 mt-4">领导力智能平台</h2>
+                    <p class="text-gray-600">军事教育智能化转型解决方案</p>
+                </div>
+                <el-form :model="loginForm" label-width="0">
+                    <el-form-item>
+                        <el-input v-model="loginForm.username" placeholder="请输入用户名" prefix-icon="User" size="large"></el-input>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-input v-model="loginForm.password" type="password" placeholder="请输入密码" prefix-icon="Lock" size="large"></el-input>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-select v-model="loginForm.role" placeholder="选择角色" size="large" class="w-full">
+                            <el-option label="学员" value="student"></el-option>
+                            <el-option label="教员" value="instructor"></el-option>
+                            <el-option label="管理员" value="admin"></el-option>
+                        </el-select>
+                    </el-form-item>
+                    <el-button type="primary" size="large" class="w-full" @click="handleLogin" :loading="loginLoading">
+                        登录
+                    </el-button>
+                </el-form>
+            </div>
+        </div>
+
+        <!-- 主平台 -->
+        <div v-else class="min-h-screen">
+            <!-- 顶部导航 -->
+            <header class="bg-white shadow-sm border-b border-gray-200">
+                <div class="px-6 py-4 flex justify-between items-center">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">军</div>
+                        <h1 class="text-xl font-bold text-gray-800">领导力智能测评与训练平台</h1>
+                        <el-tag :type="userRole === 'student' ? 'primary' : 'success'">
+                            {{ userRole === 'student' ? '学员端' : userRole === 'instructor' ? '教员端' : '管理端' }}
+                        </el-tag>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <el-button text @click="showNotification">
+                            <el-badge :value="3" class="item">
+                                <el-icon size="20"><Bell /></el-icon>
+                            </el-badge>
+                        </el-button>
+                        <el-dropdown @command="handleCommand">
+                            <span class="flex items-center cursor-pointer">
+                                <el-avatar :size="32" class="bg-blue-600">{{ userInfo.name?.charAt(0) }}</el-avatar>
+                                <span class="ml-2">{{ userInfo.name }}</span>
+                                <el-icon class="ml-1"><ArrowDown /></el-icon>
+                            </span>
+                            <template #dropdown>
+                                <el-dropdown-menu>
+                                    <el-dropdown-item command="profile">个人中心</el-dropdown-item>
+                                    <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+                                </el-dropdown-menu>
+                            </template>
+                        </el-dropdown>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 学员端界面 -->
+            <div v-if="userRole === 'student'" class="flex">
+                <!-- 侧边导航 -->
+                <aside class="w-64 bg-white shadow-sm min-h-screen">
+                    <el-menu :default-active="activeMenu" class="h-full border-none">
+                        <el-menu-item index="dashboard" @click="activeMenu = 'dashboard'">
+                            <el-icon><Odometer /></el-icon>
+                            <span>能力仪表盘</span>
+                        </el-menu-item>
+                        <el-menu-item index="assessment" @click="activeMenu = 'assessment'">
+                            <el-icon><EditPen /></el-icon>
+                            <span>领导力测评</span>
+                        </el-menu-item>
+                        <el-menu-item index="training" @click="activeMenu = 'training'">
+                            <el-icon><Flag /></el-icon>
+                            <span>智能训练</span>
+                        </el-menu-item>
+                        <el-menu-item index="report" @click="activeMenu = 'report'">
+                            <el-icon><Document /></el-icon>
+                            <span>成长报告</span>
+                        </el-menu-item>
+                    </el-menu>
+                </aside>
+
+                <!-- 主内容区 -->
+                <main class="flex-1 p-6">
+                    <!-- 能力仪表盘 -->
+                    <div v-if="activeMenu === 'dashboard'" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-white rounded-xl p-6 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-gray-600">综合领导力</p>
+                                        <p class="text-3xl font-bold text-blue-600">{{ leadershipScore.toFixed(2) }}</p>
+                                        <p class="text-sm text-green-600">较上月 +0.32</p>
+                                    </div>
+                                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
+                                        <el-icon size="32" color="#3b82f6"><Trophy /></el-icon>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-xl p-6 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-gray-600">已完成案例</p>
+                                        <p class="text-3xl font-bold text-green-600">{{ completedCases }}</p>
+                                        <p class="text-sm text-gray-500">本周 3 个</p>
+                                    </div>
+                                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                                        <el-icon size="32" color="#10b981"><Finished /></el-icon>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-xl p-6 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-gray-600">能力短板</p>
+                                        <p class="text-3xl font-bold text-orange-600">{{ weaknessTags.length }}项</p>
+                                        <p class="text-sm text-gray-500">{{ weaknessTags.join('、') }}</p>
+                                    </div>
+                                    <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center">
+                                        <el-icon size="32" color="#f97316"><Warning /></el-icon>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 能力雷达图 -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm radar-container">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">五维能力评估雷达图</h3>
+                            <div ref="radarChart" class="w-full h-96"></div>
+                        </div>
+
+                        <!-- 个性化推荐 -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">今日推荐训练</h3>
+                            <div class="space-y-3">
+                                <div v-for="rec in recommendations" :key="rec.id" 
+                                     class="case-card bg-gray-50 rounded-lg p-4 cursor-pointer" 
+                                     @click="startTraining(rec)">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h4 class="font-semibold text-gray-800">{{ rec.title }}</h4>
+                                            <p class="text-sm text-gray-600 mt-1">{{ rec.description }}</p>
+                                            <div class="flex space-x-2 mt-2">
+                                                <el-tag size="small" type="warning">难度 {{ rec.difficulty }}/5</el-tag>
+                                                <el-tag size="small" type="info">{{ rec.type }}</el-tag>
+                                                <el-tag size="small" type="success">匹配度 {{ rec.matchScore }}%</el-tag>
+                                            </div>
+                                        </div>
+                                        <el-button type="primary" size="small">开始训练</el-button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 领导力测评 -->
+                    <div v-if="activeMenu === 'assessment'" class="space-y-6">
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="text-lg font-bold text-gray-800">多维领导力测评</h3>
+                                <el-button type="primary" @click="startAssessment" :disabled="assessmentInProgress">
+                                    {{ assessmentInProgress ? '测评中...' : '开始测评' }}
+                                </el-button>
+                            </div>
+                            
+                            <div v-if="assessmentQuestions.length > 0 && currentQuestionIndex < assessmentQuestions.length" 
+                                 class="space-y-4">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-600">进度 {{ currentQuestionIndex + 1 }}/{{ assessmentQuestions.length }}</span>
+                                    <el-progress :percentage="((currentQuestionIndex + 1) / assessmentQuestions.length) * 100" 
+                                                 :stroke-width="8" style="width: 200px"></el-progress>
+                                </div>
+                                
+                                <div class="bg-gray-50 rounded-lg p-6">
+                                    <h4 class="text-lg font-semibold text-gray-800 mb-4">
+                                        {{ assessmentQuestions[currentQuestionIndex].question }}
+                                    </h4>
+                                    <el-radio-group v-model="currentAnswer" class="space-y-3">
+                                        <el-radio v-for="(option, idx) in assessmentQuestions[currentQuestionIndex].options" 
+                                                  :key="idx" :label="idx" class="block">
+                                            {{ option.text }}
+                                        </el-radio>
+                                    </el-radio-group>
+                                </div>
+                                
+                                <div class="flex justify-end space-x-3">
+                                    <el-button @click="saveAndNext" type="primary" :disabled="currentAnswer === null">
+                                        下一题
+                                    </el-button>
+                                </div>
+                            </div>
+                            
+                            <div v-else-if="assessmentCompleted" class="text-center py-12">
+                                <el-icon size="64" color="#10b981" class="mb-4">
+                                    <CircleCheckFilled />
+                                </el-icon>
+                                <h4 class="text-xl font-bold text-gray-800">测评完成</h4>
+                                <p class="text-gray-600 mt-2">系统正在生成您的领导力评估报告...</p>
+                                <el-button type="primary" class="mt-4" @click="viewReport">查看报告</el-button>
+                            </div>
+                            
+                            <div v-else class="text-center py-12 text-gray-500">
+                                <el-icon size="48" class="mb-4"><EditPen /></el-icon>
+                                <p>点击"开始测评"开始您的领导力评估</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 智能训练 -->
+                    <div v-if="activeMenu === 'training'" class="space-y-6">
+                        <!-- 24H AI学伴 -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm mb-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                                    <el-icon size="24" class="mr-2"><ChatDotRound /></el-icon>
+                                    24H AI学伴
+                                </h3>
+                                <el-switch v-model="aiCompanionActive" active-text="启用" inactive-text="关闭"></el-switch>
+                            </div>
+                            <div v-if="aiCompanionActive" class="bg-blue-50 rounded-lg p-4">
+                                <div class="flex space-x-3">
+                                    <el-avatar size="small" class="bg-blue-600">AI</el-avatar>
+                                    <div class="flex-1">
+                                        <p class="text-sm text-gray-800">我是您的专属领导力训练AI助手，随时为您解答问题、提供训练建议。</p>
+                                        <div class="mt-2 flex space-x-2">
+                                            <el-button size="small" text>推荐今日训练</el-button>
+                                            <el-button size="small" text>解读我的报告</el-button>
+                                            <el-button size="small" text>训练建议</el-button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 训练案例列表 -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">定制化训练案例</h3>
+                            <div class="space-y-4">
+                                <div v-for="caseItem in trainingCases" :key="caseItem.id" 
+                                     class="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex-1">
+                                            <h4 class="font-semibold text-gray-800">{{ caseItem.title }}</h4>
+                                            <p class="text-sm text-gray-600 mt-1">{{ caseItem.scenario.slice(0, 100) }}...</p>
+                                            <div class="flex space-x-4 mt-3 text-xs text-gray-500">
+                                                <span>冲突强度: {{ '🔥'.repeat(caseItem.conflictIntensity) }}</span>
+                                                <span>时间压力: {{ '⏱️'.repeat(caseItem.timePressure) }}</span>
+                                                <span>预计时长: {{ caseItem.estimatedTime }}分钟</span>
+                                            </div>
+                                        </div>
+                                        <div class="ml-4 flex flex-col space-y-2">
+                                            <el-button type="primary" size="small" @click="openCase(caseItem)">
+                                                开始训练
+                                            </el-button>
+                                            <el-button size="small" text @click="previewCase(caseItem)">
+                                                预览
+                                            </el-button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 成长报告 -->
+                    <div v-if="activeMenu === 'report'" class="space-y-6">
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="text-lg font-bold text-gray-800">领导力发展报告</h3>
+                                <div class="flex space-x-3">
+                                    <el-select v-model="reportPeriod" size="small" style="width: 120px">
+                                        <el-option label="近一周" value="week"></el-option>
+                                        <el-option label="近一月" value="month"></el-option>
+                                        <el-option label="本学期" value="semester"></el-option>
+                                    </el-select>
+                                    <el-button type="primary" size="small" @click="exportReport">
+                                        <el-icon><Download /></el-icon> 导出PDF
+                                    </el-button>
+                                </div>
+                            </div>
+                            
+                            <!-- 报告内容 -->
+                            <div class="space-y-8">
+                                <!-- 雷达图对比 -->
+                                <div>
+                                    <h4 class="font-semibold text-gray-800 mb-3">能力雷达图对比</h4>
+                                    <div ref="reportRadarChart" class="w-full h-80"></div>
+                                </div>
+                                
+                                <!-- 成长曲线 -->
+                                <div>
+                                    <h4 class="font-semibold text-gray-800 mb-3">成长轨迹</h4>
+                                    <div ref="growthChart" class="w-full h-64"></div>
+                                </div>
+                                
+                                <!-- 短板分析 -->
+                                <div>
+                                    <h4 class="font-semibold text-gray-800 mb-3">能力提升建议</h4>
+                                    <div class="bg-gray-50 rounded-lg p-4 space-y-3">
+                                        <div v-for="(advice, idx) in improvementAdvice" :key="idx"
+                                             class="flex items-start space-x-3">
+                                            <div class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center mt-0.5">
+                                                {{ idx + 1 }}
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-gray-800">{{ advice.dimension }}</p>
+                                                <p class="text-sm text-gray-600">{{ advice.suggestion }}</p>
+                                                <el-button size="small" text type="primary" @click="startTargetedTraining(advice)">
+                                                    针对性训练 →
+                                                </el-button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+
+            <!-- 教员端界面 -->
+            <div v-if="userRole === 'instructor'" class="flex">
+                <aside class="w-64 bg-white shadow-sm min-h-screen">
+                    <el-menu :default-active="instructorActiveMenu" class="h-full border-none">
+                        <el-menu-item index="studentManagement" @click="instructorActiveMenu = 'studentManagement'">
+                            <el-icon><User /></el-icon>
+                            <span>学员管理</span>
+                        </el-menu-item>
+                        <el-menu-item index="caseReview" @click="instructorActiveMenu = 'caseReview'">
+                            <el-icon><DocumentChecked /></el-icon>
+                            <span>案例审核</span>
+                        </el-menu-item>
+                        <el-menu-item index="dataAnalysis" @click="instructorActiveMenu = 'dataAnalysis'">
+                            <el-icon><DataAnalysis /></el-icon>
+                            <span>数据分析</span>
+                        </el-menu-item>
+                    </el-menu>
+                </aside>
+
+                <main class="flex-1 p-6">
+                    <!-- 学员管理 -->
+                    <div v-if="instructorActiveMenu === 'studentManagement'">
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="text-lg font-bold text-gray-800">学员管理</h3>
+                                <el-input v-model="searchStudent" placeholder="搜索学员" style="width: 250px">
+                                    <template #prefix>
+                                        <el-icon><Search /></el-icon>
+                                    </template>
+                                </el-input>
+                            </div>
+                            
+                            <el-table :data="filteredStudents" style="width: 100%">
+                                <el-table-column prop="name" label="姓名" />
+                                <el-table-column prop="studentId" label="学号" />
+                                <el-table-column label="综合得分">
+                                    <template #default="{ row }">
+                                        <el-progress :percentage="row.compositeScore * 20" :color="getScoreColor" />
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="短板维度">
+                                    <template #default="{ row }">
+                                        <el-tag v-for="weakness in row.weaknesses" :key="weakness" size="small" type="warning">
+                                            {{ weakness }}
+                                        </el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="200">
+                                    <template #default="{ row }">
+                                        <el-button size="small" @click="viewStudentDetail(row)">详情</el-button>
+                                        <el-button size="small" type="primary" @click="pushCustomCase(row)">推送案例</el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                        </div>
+                    </div>
+
+                    <!-- 案例审核 -->
+                    <div v-if="instructorActiveMenu === 'caseReview'">
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <h3 class="text-lg font-bold text-gray-800 mb-6">AI生成案例审核</h3>
+                            <div class="space-y-4">
+                                <div v-for="caseItem in pendingCases" :key="caseItem.id" 
+                                     class="border rounded-lg p-4">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex-1">
+                                            <h4 class="font-semibold text-gray-800">{{ caseItem.title }}</h4>
+                                            <p class="text-sm text-gray-600 mt-1">{{ caseItem.scenario.slice(0, 150) }}...</p>
+                                            <div class="flex space-x-2 mt-2">
+                                                <el-tag size="small">匹配学员: {{ caseItem.targetStudentName }}</el-tag>
+                                                <el-tag size="small" type="info">生成时间: {{ caseItem.createdAt }}</el-tag>
+                                            </div>
+                                        </div>
+                                        <div class="ml-4 flex space-x-2">
+                                            <el-button size="small" @click="previewCase(caseItem)">预览</el-button>
+                                            <el-button size="small" type="success" @click="approveCase(caseItem)">
+                                                通过
+                                            </el-button>
+                                            <el-button size="small" type="danger" @click="rejectCase(caseItem)">
+                                                拒绝
+                                            </el-button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 数据分析 -->
+                    <div v-if="instructorActiveMenu === 'dataAnalysis'">
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <h3 class="text-lg font-bold text-gray-800 mb-6">班级数据分析</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="font-semibold text-gray-800 mb-3">班级能力分布</h4>
+                                    <div ref="classRadarChart" class="w-full h-80"></div>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800 mb-3">提升效果趋势</h4>
+                                    <div ref="improvementChart" class="w-full h-80"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- 案例训练弹窗 -->
+        <el-dialog v-model="caseDialogVisible" :title="currentCase.title" width="80%" top="5vh">
+            <div class="max-h-[70vh] overflow-y-auto p-4">
+                <!-- 案例情境 -->
+                <div class="mb-6">
+                    <h4 class="font-semibold text-gray-800 mb-3">🎯 案例情境</h4>
+                    <div class="bg-gray-50 rounded-lg p-4 text-gray-700 leading-relaxed">
+                        {{ currentCase.scenario }}
+                    </div>
+                </div>
+
+                <!-- 决策节点 -->
+                <div class="mb-6" v-if="currentCase.decisionPoints">
+                    <h4 class="font-semibold text-gray-800 mb-3">🤔 决策节点</h4>
+                    <div class="space-y-3">
+                        <div v-for="(point, idx) in currentCase.decisionPoints" :key="idx"
+                             class="bg-blue-50 border-l-4 border-blue-600 p-3">
+                            <p class="font-medium text-gray-800">{{ idx + 1 }}. {{ point.question }}</p>
+                            <el-radio-group v-model="userDecisions[idx]" class="mt-2">
+                                <el-radio v-for="(option, optIdx) in point.options" :key="optIdx" :label="optIdx">
+                                    {{ option }}
+                                </el-radio>
+                            </el-radio-group>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 反思问题 -->
+                <div class="mb-6" v-if="currentCase.reflectionQuestions">
+                    <h4 class="font-semibold text-gray-800 mb-3">💭 反思问题</h4>
+                    <div class="space-y-3">
+                        <div v-for="(question, idx) in currentCase.reflectionQuestions" :key="idx"
+                             class="bg-yellow-50 border-l-4 border-yellow-500 p-3">
+                            <p class="text-gray-700">{{ idx + 1 }}. {{ question }}</p>
+                            <el-input v-model="reflectionAnswers[idx]" type="textarea" rows="2" 
+                                      placeholder="请输入您的思考..." class="mt-2"></el-input>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <template #footer>
+                <div class="flex justify-between items-center">
+                    <div class="text-sm text-gray-500">
+                        预计用时: {{ currentCase.estimatedTime }}分钟 | 难度: {{ '★'.repeat(currentCase.difficulty) }}
+                    </div>
+                    <div class="space-x-3">
+                        <el-button @click="caseDialogVisible = false">取消</el-button>
+                        <el-button type="primary" @click="submitTraining">提交训练</el-button>
+                    </div>
+                </div>
+            </template>
+        </el-dialog>
+    </div>
+
+    <script>
+        const { createApp, ref, reactive, computed, onMounted, watch, nextTick } = Vue;
+        const { ElMessage, ElMessageBox } = ElementPlus;
+
+        createApp({
+            setup() {
+                // ========== 基础状态 ==========
+                const isAuthenticated = ref(false);
+                const loginLoading = ref(false);
+                const loginForm = reactive({
+                    username: '',
+                    password: '',
+                    role: 'student'
+                });
+                const userRole = ref('student');
+                const userInfo = reactive({
+                    name: '张三',
+                    studentId: '2025001',
+                    position: '雷达站长'
+                });
+
+                // ========== 导航状态 ==========
+                const activeMenu = ref('dashboard');
+                const instructorActiveMenu = ref('studentManagement');
+
+                // ========== 核心数据状态 ==========
+                const leadershipScore = ref(4.11);
+                const completedCases = ref(15);
+                const weaknessTags = ref(['信息研判力', '风险承担力']);
+                const recommendations = ref([
+                    {
+                        id: 1,
+                        title: '雷达站遭遇电磁干扰处置',
+                        description: '在复杂电磁环境下，如何快速判断干扰源并做出决策',
+                        difficulty: 4,
+                        type: '危机处理',
+                        matchScore: 95
+                    },
+                    {
+                        id: 2,
+                        title: '战时装备抢修资源调配',
+                        description: '有限资源下多任务优先级判断与人员调度',
+                        difficulty: 3,
+                        type: '装备管理',
+                        matchScore: 88
+                    }
+                ]);
+
+                // ========== 测评状态 ==========
+                const assessmentInProgress = ref(false);
+                const assessmentCompleted = ref(false);
+                const currentQuestionIndex = ref(0);
+                const currentAnswer = ref(null);
+                const assessmentQuestions = ref([
+                    {
+                        question: '在信息不完备的情况下，你通常如何做出决策？',
+                        options: [
+                            { text: '等待更多信息', score: { decision: 2 } },
+                            { text: '基于经验快速判断', score: { decision: 4 } },
+                            { text: '征求多方意见', score: { decision: 3 } },
+                            { text: '向上级请示', score: { decision: 2 } }
+                        ]
+                    },
+                    {
+                        question: '当团队士气低落时，你会首先：',
+                        options: [
+                            { text: '分析原因', score: { charisma: 3 } },
+                            { text: '以身作则', score: { charisma: 4 } },
+                            { text: '组织激励活动', score: { charisma: 4 } },
+                            { text: '个别谈话', score: { charisma: 3 } }
+                        ]
+                    }
+                ]);
+
+                // ========== 训练状态 ==========
+                const aiCompanionActive = ref(true);
+                const trainingCases = ref([
+                    {
+                        id: 'case-001',
+                        title: '雷达站遭遇电磁干扰处置',
+                        scenario: '2025年5月，你作为雷达站站长，正在执行日常空情值班任务。突然，雷达屏幕出现大面积杂波干扰，多个批次目标丢失。此时，上级指挥所要求立即提供准确空情...',
+                        conflictIntensity: 4,
+                        timePressure: 5,
+                        difficulty: 4,
+                        estimatedTime: 25,
+                        decisionPoints: [
+                            {
+                                question: '面对电磁干扰，你的首要行动是？',
+                                options: ['立即切换备用频段', '组织技术人员排查干扰源', '向上级报告情况', '启动抗干扰预案']
+                            }
+                        ],
+                        reflectionQuestions: [
+                            '你的决策依据是什么？',
+                            '如果再次发生类似情况，你会如何改进？'
+                        ]
+                    }
+                ]);
+                const caseDialogVisible = ref(false);
+                const currentCase = ref({});
+                const userDecisions = ref([]);
+                const reflectionAnswers = ref([]);
+
+                // ========== 报表状态 ==========
+                const reportPeriod = ref('month');
+                const improvementAdvice = ref([
+                    {
+                        dimension: '决断力',
+                        suggestion: '在信息不完备情境下，建议多进行压力决策训练，提升风险承担意识。'
+                    },
+                    {
+                        dimension: '控制力',
+                        suggestion: '加强情绪管理训练，可通过冥想练习和高压情境模拟来提升。'
+                    }
+                ]);
+
+                // ========== 教员端状态 ==========
+                const searchStudent = ref('');
+                const students = ref([
+                    {
+                        name: '张三',
+                        studentId: '2025001',
+                        compositeScore: 4.11,
+                        weaknesses: ['信息研判力', '风险承担力']
+                    },
+                    {
+                        name: '李四',
+                        studentId: '2025002',
+                        compositeScore: 3.85,
+                        weaknesses: ['沟通说服力']
+                    }
+                ]);
+                const pendingCases = ref([
+                    {
+                        id: 'gen-001',
+                        title: '导弹发射架故障应急处置',
+                        targetStudentName: '张三',
+                        createdAt: '2025-12-25'
+                    }
+                ]);
+
+                // ========== 图表引用 ==========
+                const radarChart = ref(null);
+                const reportRadarChart = ref(null);
+                const growthChart = ref(null);
+                const classRadarChart = ref(null);
+                const improvementChart = ref(null);
+
+                // ========== 计算属性 ==========
+                const filteredStudents = computed(() => {
+                    if (!searchStudent.value) return students.value;
+                    return students.value.filter(s => 
+                        s.name.includes(searchStudent.value) || 
+                        s.studentId.includes(searchStudent.value)
+                    );
+                });
+
+                // ========== 方法 ==========
+                const handleLogin = () => {
+                    loginLoading.value = true;
+                    setTimeout(() => {
+                        isAuthenticated.value = true;
+                        userRole.value = loginForm.role;
+                        userInfo.name = loginForm.username;
+                        loginLoading.value = false;
+                        ElMessage.success('登录成功');
+                        nextTick(() => {
+                            initRadarChart();
+                        });
+                    }, 1000);
+                };
+
+                const handleCommand = (command) => {
+                    if (command === 'logout') {
+                        isAuthenticated.value = false;
+                        ElMessage.success('已退出登录');
+                    }
+                };
+
+                const initRadarChart = () => {
+                    const chart = echarts.init(radarChart.value);
+                    const option = {
+                        title: { text: '五维能力对比', left: 'center' },
+                        radar: {
+                            indicator: [
+                                { name: '前瞻力', max: 5 },
+                                { name: '感召力', max: 5 },
+                                { name: '影响力', max: 5 },
+                                { name: '决断力', max: 5 },
+                                { name: '控制力', max: 5 }
+                            ],
+                            radius: '70%'
+                        },
+                        series: [{
+                            name: '能力评估',
+                            type: 'radar',
+                            data: [
+                                {
+                                    value: [4.27, 4.12, 4.05, 4.31, 4.18],
+                                    name: '我的能力',
+                                    areaStyle: { color: 'rgba(59, 130, 246, 0.2)' }
+                                },
+                                {
+                                    value: [3.81, 3.65, 3.78, 3.94, 3.82],
+                                    name: '班级平均',
+                                    areaStyle: { color: 'rgba(156, 163, 175, 0.1)' }
+                                }
+                            ]
+                        }]
+                    };
+                    chart.setOption(option);
+                };
+
+                const startAssessment = () => {
+                    assessmentInProgress.value = true;
+                    currentQuestionIndex.value = 0;
+                    currentAnswer.value = null;
+                };
+
+                const saveAndNext = () => {
+                    if (currentAnswer.value !== null) {
+                        if (currentQuestionIndex.value < assessmentQuestions.value.length - 1) {
+                            currentQuestionIndex.value++;
+                            currentAnswer.value = null;
+                        } else {
+                            assessmentCompleted.value = true;
+                            assessmentInProgress.value = false;
+                            ElMessage.success('测评完成！正在生成报告...');
+                            setTimeout(() => {
+                                leadershipScore.value = (Math.random() * 0.5 + 3.8).toFixed(2) * 1;
+                            }, 2000);
+                        }
+                    }
+                };
+
+                const openCase = (caseItem) => {
+                    currentCase.value = caseItem;
+                    userDecisions.value = new Array(caseItem.decisionPoints?.length || 0).fill(null);
+                    reflectionAnswers.value = new Array(caseItem.reflectionQuestions?.length || 0).fill('');
+                    caseDialogVisible.value = true;
+                };
+
+                const submitTraining = () => {
+                    ElMessage.success('训练提交成功！正在分析您的决策...');
+                    caseDialogVisible.value = false;
+                    completedCases.value++;
+                };
+
+                const exportReport = () => {
+                    ElMessage.info('报告生成中，请稍候...');
+                };
+
+                const getScoreColor = (percentage) => {
+                    if (percentage >= 80) return '#10b981';
+                    if (percentage >= 60) return '#eab308';
+                    return '#ef4444';
+                };
+
+                // ========== 生命周期 ==========
+                onMounted(() => {
+                    // 初始化数据
+                });
+
+                return {
+                    // 基础
+                    isAuthenticated,
+                    loginForm,
+                    loginLoading,
+                    userRole,
+                    userInfo,
+                    handleLogin,
+                    handleCommand,
+                    
+                    // 导航
+                    activeMenu,
+                    instructorActiveMenu,
+                    
+                    // 仪表盘
+                    leadershipScore,
+                    completedCases,
+                    weaknessTags,
+                    recommendations,
+                    radarChart,
+                    
+                    // 测评
+                    assessmentInProgress,
+                    assessmentCompleted,
+                    currentQuestionIndex,
+                    currentAnswer,
+                    assessmentQuestions,
+                    startAssessment,
+                    saveAndNext,
+                    
+                    // 训练
+                    aiCompanionActive,
+                    trainingCases,
+                    caseDialogVisible,
+                    currentCase,
+                    userDecisions,
+                    reflectionAnswers,
+                    openCase,
+                    submitTraining,
+                    
+                    // 报告
+                    reportPeriod,
+                    improvementAdvice,
+                    exportReport,
+                    
+                    // 教员端
+                    searchStudent,
+                    students: filteredStudents,
+                    pendingCases,
+                    getScoreColor,
+                    viewStudentDetail: (row) => ElMessage.info('查看学员详情: ' + row.name),
+                    pushCustomCase: (row) => ElMessage.success('已推送自定义案例给: ' + row.name),
+                    approveCase: (item) => ElMessage.success('案例已通过'),
+                    rejectCase: (item) => ElMessage.success('案例已拒绝')
+                };
+            }
+        }).use(ElementPlus).mount('#app');
+    </script>
+</body>
+</html>
